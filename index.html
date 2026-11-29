@@ -277,9 +277,16 @@
         const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
         function criarOnda(e) { const el = e.currentTarget; const rect = el.getBoundingClientRect(); const onda = document.createElement('span'); onda.classList.add('onda-efeito'); const tamanho = Math.max(rect.width, rect.height) * 2; onda.style.width = onda.style.height = `${tamanho}px`; onda.style.left = `${e.clientX - rect.left - tamanho / 2}px`; onda.style.top = `${e.clientY - rect.top - tamanho / 2}px`; el.appendChild(onda); setTimeout(() => { onda.remove(); }, 600); }
         document.querySelectorAll('.menu-link').forEach(link => { link.addEventListener('click', criarOnda); });
-        
-        function abrirMenu() { menuLateral.style.transform = 'translateX(0)'; overlayMenu.style.display = 'block'; } 
-        function fecharMenu() { menuLateral.style.transform = 'translateX(-100%)'; overlayMenu.style.display = 'none'; }
+function abrirMenu() { 
+    overlayMenu.style.display = 'block'; 
+    gsap.to(menuLateral, { x: 0, duration: 0.3, ease: "power3.out" });
+}
+
+function fecharMenu() { 
+    gsap.to(menuLateral, { x: "-100%", duration: 0.25, ease: "power2.in", onComplete: () => {
+        overlayMenu.style.display = 'none'; 
+    }});
+}
         
         btnAbrirMenu.addEventListener('click', abrirMenu); btnFecharMenu.addEventListener('click', fecharMenu); overlayMenu.addEventListener('click', fecharMenu);
         function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
