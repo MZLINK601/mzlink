@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#0f1115">
     <link rel="manifest" href="manifest.json">
     
-    <!-- Fontes Premium -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     
@@ -15,50 +14,29 @@
 
     <style>
         /* ============================================================
-           1. DESIGN TOKENS (Light & Dark)
+           1. DESIGN TOKENS
            ============================================================ */
         :root {
-            --bg: #faf9f6;
-            --surface: #ffffff;
-            --surface-card: #f5f5f5;
-            --border: #eaeaea;
-            --text: #1a1a1a;
-            --text-muted: #666666;
-            --gold: #d4af37;
-            --green: #16a34a;
-            --blue: #1E40AF;
-            --dark-green: #112318;
-            --red: #dc2626;
+            --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
+            --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
         }
-
         body.dark-mode {
-            --bg: #0b0d10;
-            --surface: #16191f;
-            --surface-card: #1e222a;
-            --border: #2a2f38;
-            --text: #f1f5f9;
-            --text-muted: #a1a9b8;
-            --dark-green: #0f1115;
+            --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+            --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
         }
 
         /* ============================================================
-           2. BASE & RESET
+           2. BASE
            ============================================================ */
         * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
-            transition: background-color 0.25s, color 0.25s; overflow-x: hidden; -webkit-font-smoothing: antialiased;
-        }
+        body { font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); transition: 0.25s; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
         h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
         a { text-decoration: none; color: inherit; }
 
         /* ============================================================
            3. TOP BAR & HEADER
            ============================================================ */
-        .top-bar {
-            background: var(--dark-green); color: #fff; font-size: 0.75rem; font-weight: 500;
-            padding: 10px 20px; display: flex; justify-content: center; gap: 30px;
-        }
+        .top-bar { background: var(--dark-green); color: #fff; font-size: 0.75rem; font-weight: 500; padding: 10px 20px; display: flex; justify-content: center; gap: 30px; }
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
         .top-bar-item svg { stroke: #fff; width: 14px; height: 14px; }
 
@@ -78,79 +56,41 @@
         .btn-menu-ios svg { width: 30px; height: 30px; }
 
         /* ============================================================
-           4. HERO CINEMATOGRÁFICO (Código do Claude)
+           4. HERO CINEMATOGRÁFICO (Claude)
            ============================================================ */
         .mz-hero {
-            --mz-night: #0f1115;
-            --mz-ink: #faf9f6;
-            --mz-gold: var(--gold, #d4af37);
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            min-height: 100vh;
-            min-height: 100svh;
-            padding: clamp(96px, 14vh, 160px) clamp(20px, 7vw, 112px);
-            background: var(--mz-night);
-            color: var(--mz-ink);
+            --mz-night: #0f1115; --mz-ink: #faf9f6; --mz-gold: var(--gold, #d4af37);
+            position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
+            min-height: 100vh; min-height: 100svh; padding: clamp(96px, 14vh, 160px) clamp(20px, 7vw, 112px);
+            background: var(--mz-night); color: var(--mz-ink);
         }
         .mz-hero, .mz-hero *, .mz-hero *::before, .mz-hero *::after { box-sizing: border-box; }
-        
         .mz-hero__media, .mz-hero__shade, .mz-hero__glow { position: absolute; inset: 0; pointer-events: none; }
         .mz-hero__media { z-index: -3; }
         .mz-hero__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transform-origin: 60% 45%; will-change: transform; }
-        
         .mz-hero__shade {
             z-index: -2;
-            background:
-                linear-gradient(to top, var(--bg, #0f1115) 0%, transparent 14%),
-                linear-gradient(90deg, rgba(8, 9, 12, .90) 0%, rgba(8, 9, 12, .62) 50%, rgba(8, 9, 12, .28) 100%),
-                linear-gradient(180deg, rgba(8, 9, 12, .65) 0%, rgba(8, 9, 12, .20) 45%, rgba(8, 9, 12, .70) 100%);
+            background: linear-gradient(to top, var(--bg, #0f1115) 0%, transparent 14%), linear-gradient(90deg, rgba(8, 9, 12, .90) 0%, rgba(8, 9, 12, .62) 50%, rgba(8, 9, 12, .28) 100%), linear-gradient(180deg, rgba(8, 9, 12, .65) 0%, rgba(8, 9, 12, .20) 45%, rgba(8, 9, 12, .70) 100%);
         }
         .mz-hero__glow { z-index: -1; background: radial-gradient(ellipse at 18% 62%, var(--mz-gold) 0%, transparent 55%); opacity: .12; }
-
         .mz-hero__content { width: 100%; max-width: 780px; text-align: left; position: relative; z-index: 5; }
         .mz-hero__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        
-        .mz-hero__badge {
-            display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; padding: 8px 16px;
-            border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
-            background: rgba(255, 255, 255, .07); backdrop-filter: blur(12px);
-            font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
-        }
+        .mz-hero__badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; padding: 8px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.07); backdrop-filter: blur(12px); font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
         .mz-hero__badge .mz-hero__icon { color: var(--mz-gold); }
-
-        .mz-hero__title {
-            margin: 0; color: var(--mz-ink); font-family: 'Playfair Display', Georgia, serif;
-            font-size: clamp(2.5rem, 6.4vw, 5.25rem); font-weight: 600; line-height: 1.08;
-            letter-spacing: -.02em; text-shadow: 0 4px 32px rgba(0, 0, 0, .35);
-        }
+        .mz-hero__title { margin: 0; color: var(--mz-ink); font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.5rem, 6.4vw, 5.25rem); font-weight: 600; line-height: 1.08; letter-spacing: -.02em; text-shadow: 0 4px 32px rgba(0,0,0,.35); }
         .mz-hero__mask { display: inline-block; overflow: hidden; vertical-align: top; margin: 0 -.06em -.14em; padding: 0 .06em .14em; }
         .mz-hero__word { display: inline-block; }
         .mz-hero__group { display: inline-block; white-space: nowrap; }
         .mz-hero__word--gold { color: var(--mz-gold); font-style: italic; padding-right: .08em; }
-        
         .mz-hero__rule { display: block; width: 72px; height: 2px; margin: 32px 0 24px; background: var(--mz-gold); transform-origin: left center; }
         .mz-hero__subtitle { max-width: 520px; margin: 0; color: var(--mz-ink); font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.65; opacity: .86; }
-        
         .mz-hero__actions { margin-top: 40px; }
-        .mz-hero__cta {
-            position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
-            gap: 12px; min-height: 56px; padding: 16px 34px; border-radius: 999px; background: var(--mz-gold); color: #0f1115;
-            font-size: 1rem; font-weight: 600; text-decoration: none; box-shadow: 0 10px 30px rgba(212, 175, 55, .28);
-            transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
-        }
-        .mz-hero__cta::after {
-            content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 45%;
-            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent);
-            transform: translateX(-130%) skewX(-18deg); animation: mz-shimmer 3.8s ease-in-out 2.6s infinite;
-        }
+        .mz-hero__cta { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; padding: 16px 34px; border-radius: 999px; background: var(--mz-gold); color: #0f1115; font-size: 1rem; font-weight: 600; text-decoration: none; box-shadow: 0 10px 30px rgba(212,175,55,.28); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease; }
+        .mz-hero__cta::after { content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); transform: translateX(-130%) skewX(-18deg); animation: mz-shimmer 3.8s ease-in-out 2.6s infinite; }
         @keyframes mz-shimmer { 0% { transform: translateX(-130%) skewX(-18deg); } 45%, 100% { transform: translateX(330%) skewX(-18deg); } }
-        .mz-hero__arrow { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
-        .mz-hero__cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 44px rgba(212, 175, 55, .45); }
+        .mz-hero__arrow { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+        .mz-hero__cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 44px rgba(212,175,55,.45); }
         .mz-hero__cta:hover .mz-hero__arrow { transform: translateX(5px); }
-
         .mz-hero__bar { position: absolute; z-index: 10; left: 0; right: 0; height: 50%; background: #000; pointer-events: none; transform: scaleY(0); }
         .mz-hero__bar--top { top: 0; transform-origin: top; }
         .mz-hero__bar--bottom { bottom: 0; transform-origin: bottom; }
@@ -168,21 +108,16 @@
 
         .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; }
         .results-header h2 { font-size: 1.8rem; color: var(--text); margin: 0; }
-        
         #results { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 20px !important; padding: 0 20px 40px !important; max-width: 1300px !important; margin: 0 auto !important; }
 
         .result-card, .card-premium { display: flex !important; flex-direction: column !important; background-color: var(--surface-card) !important; border: 1px solid transparent !important; border-radius: 16px !important; padding: 12px !important; position: relative !important; cursor: pointer; transition: transform 0.2s !important; }
         .result-card:hover { transform: translateY(-4px) !important; }
-        
         .card-image-wrapper { width: 100% !important; height: 220px !important; position: relative !important; background: #fff; border-radius: 12px; overflow: hidden; display: block !important; z-index: 1 !important; }
         .card-image-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         .foto-principal-card { width: 100% !important; height: 100% !important; display: block !important; cursor: pointer !important; }
-        
         .card-info { padding: 12px 0 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; z-index: 2 !important; }
         .card-title { font-size: 1rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; padding-right: 50px; }
-        
         .badge-premium { position: absolute !important; top: 22px !important; left: 22px !important; background: var(--dark-green) !important; color: var(--gold) !important; font-size: 0.6rem !important; font-weight: 800 !important; padding: 4px 8px !important; border-radius: 6px !important; z-index: 10 !important; pointer-events: none !important; }
-        
         .card-price { color: var(--green) !important; font-weight: 800 !important; font-size: 1.2rem !important; margin: 8px 0 0 0 !important; }
         .card-subtext { color: var(--text-muted) !important; font-size: 0.75rem !important; margin: 0 !important; }
         .card-tag { font-size: 0.75rem !important; color: var(--text-muted) !important; }
@@ -190,7 +125,6 @@
 
         .btn-avaliar-clean { background: transparent !important; color: var(--gold) !important; border: 1px solid var(--gold) !important; padding: 4px 10px !important; border-radius: 999px !important; font-size: 0.65rem !important; font-weight: 700 !important; cursor: pointer !important; position: absolute !important; top: 15px !important; right: 15px !important; z-index: 20 !important; transition: all 0.2s !important; }
         .btn-avaliar-clean:hover { background: var(--gold) !important; color: #0f1115 !important; }
-
         .card-actions { display: flex !important; gap: 8px !important; margin-top: 15px !important; position: relative !important; z-index: 10 !important; }
         .btn-card { flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center; display: flex !important; justify-content: center !important; align-items: center !important; border: none; cursor: pointer; height: 40px !important; }
         .btn-comprar { background: var(--dark-green) !important; color: #fff !important; }
@@ -199,7 +133,7 @@
         .btn-whatsapp { background: #25D366 !important; color: #fff !important; }
 
         /* ============================================================
-           6. MENU LATERAL & RESPONSIVO
+           6. MENU LATERAL E RESPONSIVO
            ============================================================ */
         #menuLateral { position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; }
         #overlayMenu { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000; }
@@ -213,7 +147,6 @@
             .header-actions .header-icon { display: none; }
             #btnInstalarApp { display: none !important; }
             
-            /* Hero Mobile */
             .mz-hero { justify-content: center; padding: 96px 20px 112px; min-height: 80vh; }
             .mz-hero__content { text-align: center; }
             .mz-hero__title { font-size: clamp(2.35rem, 11vw, 3.6rem); }
@@ -223,7 +156,6 @@
             .mz-hero__image { object-position: 60% center; }
             .mz-hero__shade { background: linear-gradient(to top, var(--bg, #0f1115) 0%, transparent 12%), linear-gradient(180deg, rgba(8, 9, 12, .72) 0%, rgba(8, 9, 12, .56) 50%, rgba(8, 9, 12, .80) 100%); }
 
-            /* Grelha Mobile */
             #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; padding: 0 12px 30px !important; }
             .card-image-wrapper { height: 150px !important; }
             .card-title { font-size: 0.85rem !important; padding-right: 40px; }
@@ -233,31 +165,28 @@
             .badge-premium { top: 12px !important; left: 12px !important; }
             .btn-avaliar-clean { top: 10px !important; right: 10px !important; padding: 2px 8px !important; font-size: 0.6rem !important; }
         }
-        
         @media (prefers-reduced-motion: reduce) {
             .mz-hero__cta::after { animation: none; }
             .mz-hero__cta, .mz-hero__arrow { transition: none; }
         }
 
-        /* Botões Flutuantes & Galeria */
+        /* BOTÕES FLUTUANTES E GALERIA */
         #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         #btnInstalarApp { position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: var(--dark-green); border: 1px solid var(--border); color: #fff; padding: 10px 20px; border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.85rem; }
-        
         .btn-nav-galeria { position: absolute; background: rgba(255,255,255,0.15); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; z-index: 10010; }
         .galeria-miniatura { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; opacity: 0.5; border: 2px solid transparent; }
         .galeria-miniatura.ativa { opacity: 1; border-color: var(--gold); }
     </style>
 </head>
-<body>
 
-    <!-- TOP BAR -->
+    <body>
+
     <div class="top-bar">
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pagamento Protegido</span>
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte 24/7</span>
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> 100% Moçambicano</span>
     </div>
 
-    <!-- HEADER -->
     <header class="header-premium">
         <div class="header-container">
             <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
@@ -270,9 +199,8 @@
                 <button id="btnAbrirMenu" class="btn-menu-ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
             </div>
         </div>
-        </header>
+    </header>
 
-    <!-- MENU LATERAL -->
     <div id="overlayMenu"></div>
     <div id="menuLateral">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:20px;">
@@ -284,30 +212,25 @@
         <a href="#" class="menu-link" onclick="abrirModalInstalar(); fecharMenu(); return false;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar Aplicação</a>
         <div style="border-bottom: 1px solid var(--border); margin: 10px 0;"></div>
         <a href="publicar.html" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Publicar Anúncio</a>
+        <a href="#" id="linkMenuSuporte" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte MZLINK</a>
         <a href="login.html" class="menu-link" style="color: var(--gold);"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Entrar / Registar</a>
     </div>
 
     <main>
-        <!-- HERO CINEMATOGRÁFICO (Código do Claude) -->
         <section class="mz-hero" aria-labelledby="mz-hero-title">
             <div class="mz-hero__media" aria-hidden="true">
                 <img class="mz-hero__image" src="ponte.jpg" alt="" fetchpriority="high" decoding="async">
             </div>
             <div class="mz-hero__shade" aria-hidden="true"></div>
             <div class="mz-hero__glow" aria-hidden="true"></div>
-
             <div class="mz-hero__bar mz-hero__bar--top" aria-hidden="true"></div>
             <div class="mz-hero__bar mz-hero__bar--bottom" aria-hidden="true"></div>
 
             <div class="mz-hero__content">
                 <p class="mz-hero__badge">
-                    <svg class="mz-hero__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/>
-                        <path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>
-                    </svg>
+                    <svg class="mz-hero__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.5"/></svg>
                     <span>100% Moçambicano</span>
                 </p>
-
                 <h1 class="mz-hero__title" id="mz-hero-title">
                     <span class="mz-hero__mask"><span class="mz-hero__word">Eleve</span></span>
                     <span class="mz-hero__mask"><span class="mz-hero__word">o</span></span>
@@ -323,10 +246,8 @@
                         <span class="mz-hero__mask"><span class="mz-hero__word mz-hero__word--gold">MZLINK.</span></span>
                     </span>
                 </h1>
-
                 <span class="mz-hero__rule" aria-hidden="true"></span>
                 <p class="mz-hero__subtitle">Descubra produtos, serviços e profissionais de confiança em todas as categorias.</p>
-
                 <div class="mz-hero__actions">
                     <a class="mz-hero__cta" href="#results" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'}); return false;">
                         <span>Comprar Agora</span>
@@ -336,7 +257,6 @@
             </div>
         </section>
 
-        <!-- CATEGORIAS CIRCULARES -->
         <section class="categorias-circulos">
             <div class="cat-item" onclick="filtrarCategoria('produtos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span>Produtos</span></div>
             <div class="cat-item" onclick="filtrarCategoria('servicos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><span>Serviços</span></div>
@@ -344,7 +264,6 @@
             <div class="cat-item" onclick="filtrarCategoria('profissionais')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profissionais</span></div>
         </section>
 
-        <!-- FILTROS E TÍTULO -->
         <div class="results-header"><h2>Escolhas Principais Para Ti</h2></div>
         <div style="max-width:1300px; margin: 0 auto 20px; padding: 0 20px; display:flex; gap:10px; flex-wrap:wrap;">
             <select id="filtroCategoria" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; outline:none;">
@@ -368,11 +287,9 @@
                 <option value="Cabo Delgado">Cabo Delgado</option>
             </select>
         </div>
-
         <div id="results"></div>
     </main>
 
-    <!-- RODAPÉ -->
     <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
         <div style="max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
             <div><h3 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK</h3><p style="color: #a1a9b8; font-size: 0.9rem;">A tua plataforma 100% moçambicana.</p></div>
@@ -383,21 +300,46 @@
         <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">© 2026 MZLINK · Feito em Moçambique</div>
     </footer>
 
-    <!-- BOTÕES FLUTUANTES -->
     <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     <button id="btnInstalarApp" onclick="abrirModalInstalar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar App</button>
 
-    <!-- MODAIS -->
+    <!-- MODAL DE SUPORTE (CHAT IA) -->
+    <div id="modalSuporte" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10005; justify-content: center; align-items: flex-end;">
+        <div style="background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; height: 80vh; display: flex; flex-direction: column; color: var(--text); box-shadow: 0 -10px 30px rgba(0,0,0,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border); background: var(--surface); border-radius: 20px 20px 0 0;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--gold); color: #0f1115; display: flex; justify-content: center; align-items: center; font-weight: 800;">MZ</div>
+                    <div><h3 style="margin: 0; font-size: 1rem; font-family: 'Inter', sans-serif;">MZBot (IA)</h3><span style="font-size: 0.7rem; color: var(--green); font-weight: 600;">● Online</span></div>
+                </div>
+                <button id="fecharSuporte" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            </div>
+            <div id="chatHistorico" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; background: var(--bg);">
+                <div style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">
+                    Olá, bem-vindo ao MZLINK! 🇲🇿<br><br>
+                    Aqui tens as nossas maiores vantagens:<br>
+                    🛡️ <strong>Pagamento Protegido:</strong> O teu dinheiro fica seguro connosco até receberes o produto.<br>
+                    💰 <strong>Taxas Justas:</strong> Apenas 4% de comissão.<br>
+                    📱 <strong>Fácil e Local:</strong> M-Pesa, e-Mola e contacto direto no WhatsApp.<br><br>
+                    Em que posso ajudar-te hoje?
+                </div>
+            </div>
+            <div style="padding: 15px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 10px;">
+                <input type="text" id="chatInput" placeholder="Escreve a tua mensagem..." style="flex: 1; padding: 12px 15px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text); outline: none; font-size: 0.9rem;">
+                <button id="btnEnviarChat" style="background: var(--gold); color: #0f1115; border: none; border-radius: 50%; width: 45px; height: 45px; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+        </div>
+            </div>
+
+            <!-- MODAIS RESTANTES -->
     <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10005; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 24px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative;">
             <button onclick="fecharModalInstalar()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
             <h2 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK no Teu Ecrã</h2>
             <div id="instrucoesiPhone" style="display: none; background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin: 20px 0;">
                 <p style="margin: 0 0 10px 0; font-weight: 700;">No iPhone (Safari):</p>
-                <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
-                    <li>Toca em <b>Partilhar</b> (quadrado com seta).</li>
-                    <li>Toca em <b>Adicionar ao Ecrã Principal</b>.</li>
-                </ol>
+                <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;"><li>Toca em <b>Partilhar</b> (quadrado com seta).</li><li>Toca em <b>Adicionar ao Ecrã Principal</b>.</li></ol>
             </div>
             <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: none; width: 100%; background: var(--dark-green); color: #fff; font-weight: 700; padding: 15px; border-radius: 12px; border: none; margin-bottom: 20px;">Instalar Agora</button>
             <div id="qrCodeContainer" style="display: none; margin-bottom: 20px;">
@@ -411,10 +353,7 @@
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
             <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
             <h2 style="color: var(--green); font-family: 'Playfair Display', serif;">Compra Protegida</h2>
-            <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
-                <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
-                <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
-            </div>
+            <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;"><p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p><h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1></div>
             <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>AMÓS ELDIO</small></div>
             <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>CELESTE</small></div>
             <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; background: var(--surface); color: var(--text);">
@@ -460,12 +399,12 @@
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=67"></script> 
+    <script src="script.js?v=70"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
     <script>
-        /* --- LÓGICA DO TEMA --- */
+        /* --- TEMA --- */
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -485,58 +424,57 @@
             else { icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; }
         }
 
-        /* --- LÓGICA DO MENU LATERAL --- */
+        /* --- MENU LATERAL --- */
         const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
         function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
         function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); }
         if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
-                function filtrarCategoria(categoria) { 
-            const dropdown = document.getElementById("filtroCategoria"); 
-            if (dropdown) { 
-                dropdown.value = categoria; 
-                dropdown.dispatchEvent(new Event('change')); 
-            } 
-            fecharMenu(); 
-            document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
-        }
+        function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
 
         /* --- INSTALAR PWA --- */
         let deferredPrompt;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        
-        window.addEventListener('beforeinstallprompt', (e) => { 
-            e.preventDefault(); 
-            deferredPrompt = e; 
-        });
-
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
         function abrirModalInstalar() {
-            const modal = document.getElementById('modalInstalar'); 
-            modal.style.display = 'flex';
-            document.getElementById('qrCodeContainer').style.display = 'block'; 
-            document.getElementById('instrucoesiPhone').style.display = 'none'; 
-            document.getElementById('btnInstalarNativo').style.display = 'none';
-            
-            if (isIOS) { 
-                document.getElementById('instrucoesiPhone').style.display = 'block'; 
-                document.getElementById('qrCodeContainer').style.display = 'none'; 
-            } else if (deferredPrompt) { 
-                document.getElementById('btnInstalarNativo').style.display = 'block'; 
-                document.getElementById('qrCodeContainer').style.display = 'none'; 
+            const modal = document.getElementById('modalInstalar'); modal.style.display = 'flex';
+            document.getElementById('qrCodeContainer').style.display = 'block'; document.getElementById('instrucoesiPhone').style.display = 'none'; document.getElementById('btnInstalarNativo').style.display = 'none';
+            if (isIOS) { document.getElementById('instrucoesiPhone').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; } 
+            else if (deferredPrompt) { document.getElementById('btnInstalarNativo').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; }
+        }
+        function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
+        async function triggerInstalar() { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') { fecharModalInstalar(); } deferredPrompt = null; } }
+
+        /* --- CHAT IA --- */
+        document.getElementById('linkMenuSuporte')?.addEventListener('click', (e) => {
+            e.preventDefault(); fecharMenu();
+            document.getElementById('modalSuporte').style.display = 'flex';
+        });
+        document.getElementById('fecharSuporte')?.addEventListener('click', () => {
+            document.getElementById('modalSuporte').style.display = 'none';
+        });
+        const chatInput = document.getElementById('chatInput'); const btnEnviarChat = document.getElementById('btnEnviarChat'); const chatHistorico = document.getElementById('chatHistorico');
+        async function enviarMensagemIA() {
+            const texto = chatInput.value.trim(); if (!texto) return;
+            chatHistorico.innerHTML += `<div style="align-self: flex-end; background: var(--dark-green); color: #fff; padding: 12px 16px; border-radius: 12px 12px 0 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${texto}</div>`;
+            chatInput.value = ""; chatHistorico.scrollTop = chatHistorico.scrollHeight;
+            const idPensar = "pensar_" + Date.now();
+            chatHistorico.innerHTML += `<div id="${idPensar}" style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; color: var(--text-muted);">A pensar...</div>`;
+            chatHistorico.scrollTop = chatHistorico.scrollHeight;
+            try {
+                const response = await fetch(MZ.url + "/functions/v1/ai-support", {
+                    method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + MZ.key, "apikey": MZ.key },
+                    body: JSON.stringify({ mensagem: texto })
+                });
+                const dados = await response.json(); document.getElementById(idPensar).remove();
+                chatHistorico.innerHTML += `<div style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${dados.resposta}</div>`;
+                chatHistorico.scrollTop = chatHistorico.scrollHeight;
+            } catch (erro) {
+                document.getElementById(idPensar).remove();
+                chatHistorico.innerHTML += `<div style="align-self: flex-start; background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem;">Erro de ligação. Tenta novamente.</div>`;
             }
         }
-
-        function fecharModalInstalar() { 
-            document.getElementById('modalInstalar').style.display = 'none'; 
-        }
-
-        async function triggerInstalar() { 
-            if (deferredPrompt) { 
-                deferredPrompt.prompt(); 
-                const { outcome } = await deferredPrompt.userChoice; 
-                if (outcome === 'accepted') { fecharModalInstalar(); } 
-                deferredPrompt = null; 
-            } 
-        }
+        btnEnviarChat?.addEventListener('click', enviarMensagemIA);
+        chatInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemIA(); });
     </script>
 </body>
-</html>
+    </html>
