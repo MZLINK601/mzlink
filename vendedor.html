@@ -3,86 +3,185 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil do Vendedor - MZLINK</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Loja do Vendedor — MZLINK</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f4f7f6; margin: 0; padding-bottom: 40px; }
-        
-        /* Cabeçalho da Loja */
-        .loja-header { background: linear-gradient(135deg, #0f1115 0%, #1a1d24 100%); color: white; padding: 40px 20px 30px; text-align: center; border-bottom: 4px solid #d4af37; position: relative; }
-        .loja-avatar { width: 100px; height: 100px; border-radius: 50%; background: #1E40AF; color: white; font-size: 3rem; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 4px solid #d4af37; background-size: cover; background-position: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        .loja-nome { font-size: 1.8rem; font-weight: 900; margin: 0 0 5px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .loja-badges { display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-        .badge { padding: 4px 12px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
-        .badge-premium { background: linear-gradient(135deg, #f5d76e, #d4af37); color: #000; box-shadow: 0 0 10px rgba(212,175,55,0.4); }
-        .badge-empresa { background: #E0F2FE; color: #0369A1; }
-        .badge-basico { background: #f0f4f9; color: #667085; }
-        .loja-local { color: #a0a0a0; font-size: 0.9rem; margin-bottom: 15px; display: flex; justify-content: center; align-items: center; gap: 5px; }
-        .loja-avaliacao { color: #d4af37; font-weight: bold; font-size: 1rem; margin-bottom: 20px; }
-        .btn-voltar-loja { display: inline-block; color: #d4af37; text-decoration: none; font-weight: 800; font-size: 0.9rem; margin-top: 10px; }
+        /* Variáveis para o Dark Mode funcionar */
+        :root {
+            --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
+            --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --blue: #1E40AF; --dark-green: #112318;
+        }
+        body.dark-mode {
+            --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+            --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
+        }
 
-        /* Grelha de Anúncios */
-        .container-anuncios { max-width: 1100px; margin: -20px auto 0; padding: 0 15px; position: relative; z-index: 2; }
-        .titulo-seccao { color: #0f2a5c; text-align: center; margin: 30px 0 20px; font-weight: 900; font-size: 1.4rem; }
-        
-        .grid-anuncios { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media(min-width: 768px) { .grid-anuncios { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
+            transition: background-color 0.25s, color 0.25s; -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+        a { text-decoration: none; color: inherit; }
 
-        /* Cartão de Anúncio */
-        .card-anuncio { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eef1f5; display: flex; flex-direction: column; }
-        .card-anuncio img { width: 100%; height: 200px; object-fit: cover; }
-        .card-anuncio .conteudo { padding: 15px; display: flex; flex-direction: column; flex: 1; }
-        .card-anuncio h3 { margin: 0 0 5px; font-size: 1.1rem; color: #0f1115; }
-        .card-anuncio .preco { color: #16a34a; font-weight: 900; font-size: 1.2rem; margin-bottom: 5px; }
-        .card-anuncio .local { color: #667085; font-size: 0.85rem; margin-bottom: 15px; }
+        /* HEADER */
+        .header { background: var(--surface); padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header img { height: 35px; }
+        .header a.voltar { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+
+        /* CAPA DA LOJA */
+        .loja-cover {
+            background: linear-gradient(to right, rgba(15,17,21,0.9), rgba(15,17,21,0.6)), url('ponte.jpg') center/cover;
+            height: 220px;
+            position: relative;
+            border-bottom: 3px solid var(--gold);
+        }
+        .loja-profile {
+            max-width: 1000px; margin: -60px auto 0; padding: 0 20px;
+            display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; z-index: 2;
+        }
+        .loja-avatar {
+            width: 120px; height: 120px; border-radius: 50%; background: var(--dark-green); color: #fff;
+            display: grid; place-items: center; font-size: 3rem; font-weight: 800;
+            border: 4px solid var(--bg); box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            background-size: cover; background-position: center;
+        }
+        .loja-nome { font-size: 2rem; margin: 15px 0 5px; color: var(--text); display: flex; align-items: center; gap: 10px; justify-content: center;}
         
-        .btn-wa { margin-top: auto; display: block; text-align: center; background: #25D366; color: white; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: 800; }
-        .btn-escrow { margin-top: auto; display: block; text-align: center; background: #16a34a; color: white; padding: 12px; border-radius: 8px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; }
+        /* Selos */
+        .badge-premium { background: var(--dark-green); color: var(--gold); font-size: 0.7rem; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-family: 'Inter', sans-serif; letter-spacing: 1px; }
+        .badge-basico { background: var(--surface-card); color: var(--text-muted); font-size: 0.7rem; font-weight: 800; padding: 6px 12px; border-radius: 8px; font-family: 'Inter', sans-serif; }
+        
+        .loja-info { color: var(--text-muted); font-size: 0.9rem; display: flex; gap: 15px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+        .loja-rating { background: var(--surface); border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; font-weight: 700; color: var(--gold); display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+        
+        .loja-acoes { display: flex; gap: 10px; margin-bottom: 30px; }
+        .btn-loja { background: #25D366; color: #fff; padding: 12px 24px; border-radius: 999px; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; text-decoration: none; }
+
+        /* VITRINE DE PRODUTOS */
+        .vitrine-wrap { max-width: 1300px; margin: 0 auto; padding: 0 20px 60px; }
+        .vitrine-titulo { font-size: 1.5rem; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; color: var(--text); }
+        #results { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 20px !important; }
+
+        /* CARTÕES VIVA */
+        .result-card, .card-premium { display: flex !important; flex-direction: column !important; background-color: var(--surface-card) !important; border: 1px solid transparent !important; border-radius: 16px !important; padding: 12px !important; position: relative !important; cursor: pointer; transition: transform 0.2s !important; }
+        .result-card:hover { transform: translateY(-4px) !important; }
+        
+        .card-image-wrapper { width: 100% !important; height: 220px !important; position: relative !important; background: #fff; border-radius: 12px; overflow: hidden; display: block !important; z-index: 1 !important; }
+        .card-image-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+        
+        .card-info { padding: 12px 0 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; z-index: 2 !important; }
+        .card-title { font-size: 1rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; padding-right: 50px; }
+        .card-price { color: var(--green) !important; font-weight: 800 !important; font-size: 1.2rem !important; margin: 8px 0 0 0 !important; }
+        .card-subtext { color: var(--text-muted) !important; font-size: 0.75rem !important; margin: 0 !important; }
+        .card-tag { font-size: 0.75rem !important; color: var(--text-muted) !important; }
+
+        .card-actions { display: flex !important; gap: 8px !important; margin-top: 15px !important; position: relative !important; z-index: 10 !important; }
+        .btn-card { flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center; display: flex !important; justify-content: center !important; align-items: center !important; border: none; cursor: pointer; height: 40px !important; }
+        .btn-comprar { background: var(--dark-green) !important; color: #fff !important; }
+        .btn-orcamento { background: var(--blue) !important; color: #fff !important; }
+
+        @media (max-width: 768px) {
+            .loja-cover { height: 150px; }
+            .loja-nome { font-size: 1.5rem; }
+            #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+            .card-image-wrapper { height: 150px !important; }
+            .card-title { font-size: 0.85rem !important; padding-right: 40px; }
+            .card-price { font-size: 1rem !important; }
+            .btn-card { font-size: 0.7rem !important; height: 32px !important; }
+            .result-card { padding: 8px !important; }
+        }
+        
+        /* O teu Modal de Pagamento (Ajustado para o tema) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; position: relative; color: var(--text); }
+        .box-pagamento { background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin-bottom: 20px; }
+        .box-numero { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left; }
+        .btn-copiar { background: var(--blue); color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; font-weight: bold;}
+        .input-codigo { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: var(--bg); color: var(--text); outline: none; margin-bottom: 15px;}
+        .btn-confirmar { width: 100%; background: var(--green); color: white; font-weight: 800; font-size: 1rem; padding: 15px; border-radius: 10px; border: none; cursor: pointer; }
     </style>
 </head>
 <body>
 
-    <!-- CABEÇALHO DA LOJA -->
-    <header class="loja-header" id="lojaHeader">
-        <p style="color:white;">A carregar loja...</p>
+    <header class="header">
+        <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK"></a>
+        <a href="index.html" class="voltar">Voltar ao Início</a>
     </header>
 
-    <!-- LISTA DE PRODUTOS -->
-    <div class="container-anuncios">
-        <h2 class="titulo-seccao">📦 Anúncios deste Vendedor</h2>
-        <div id="gridAnuncios" class="grid-anuncios">
-            <!-- Os cartões aparecem aqui -->
-        </div>
+    <!-- CABEÇALHO DA LOJA -->
+    <div class="loja-cover"></div>
+    <div class="loja-profile" id="lojaProfile">
+        <!-- O JS vai injetar o perfil aqui -->
+        <p style="color: var(--text-muted); padding: 20px;">A carregar loja...</p>
     </div>
 
-    <!-- ===== MODAL DE PAGAMENTO PROTEGIDO (NOVO) ===== -->
-    <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(5px);">
-        <div style="background: #fff; border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative;">
-            <button onclick="document.getElementById('modalPagamento').style.display='none'" style="position: absolute; top: 10px; right: 15px; background: none; border: none; color: #888; font-size: 1.5rem; cursor: pointer;">&times;</button>
-            <h2 style="color: #16a34a; font-size: 1.4rem; margin-top: 0; font-weight: 900;">🛡️ Compra Protegida</h2>
-            <p style="color: #667085; font-size: 0.9rem; margin-bottom: 15px;">O teu dinheiro está seguro. O vendedor só recebe após confirmares a entrega.</p>
-            <div style="background: #f0fdf4; border: 2px solid #16a34a; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
-                <p style="margin: 0; font-size: 0.8rem; color: #166534; font-weight: 800;">TOTAL A PAGAR</p>
-                <h1 id="valorTotalPagamento" style="color: #16a34a; margin: 5px 0; font-size: 2rem;">0 MT</h1>
-                <p style="margin: 0; font-size: 0.7rem; color: #166534;">Inclui taxa de Proteção MZLINK</p>
-            </div>
-            <p style="font-size: 0.9rem; font-weight: 800; color: #0f1115; text-align: left; margin-bottom: 5px;">Paga para um destes números:</p>
+    <!-- VITRINE DE PRODUTOS -->
+    <div class="vitrine-wrap">
+        <h2 class="vitrine-titulo">Produtos e Serviços</h2>
+        <div id="results"></div>
+    </div>
+
+    <!-- ===== MODAL DE PAGAMENTO ===== -->
+    <div id="modalPagamento" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="fecharModalPagamento()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            <h2 style="color: var(--green); font-family: 'Playfair Display', serif; margin-top: 0;">Compra Protegida</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">O teu dinheiro está seguro. O vendedor só recebe após confirmares a entrega.</p>
             
-            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8f9fb; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-bottom: 10px;">
-                <div style="text-align: left;"><strong style="font-size: 0.9rem; color: #0f1115;">M-Pesa: 85 233 7913</strong><br><small style="color: #667085; font-size: 0.75rem;">Nome: AMÓS ELDIO</small></div>
-                <button onclick="navigator.clipboard.writeText('852337913'); alert('Copiado!')" style="background: #1E40AF; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">📋</button>
+            <div class="box-pagamento">
+                <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
+                <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0,00 MT</h1>
+                <p style="margin: 0; font-size: 0.7rem; color: var(--green);">Inclui taxa de Proteção MZLINK</p>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; background: #f8f9fb; border: 1px solid #e2e8f0; padding: 10px; border-radius: 8px; margin-bottom: 20px;">
-                <div style="text-align: left;"><strong style="font-size: 0.9rem; color: #0f1115;">e-Mola: 87 960 8566</strong><br><small style="color: #667085; font-size: 0.75rem;">Nome: CELESTE</small></div>
-                <button onclick="navigator.clipboard.writeText('879608566'); alert('Copiado!')" style="background: #1E40AF; color: white; border: none; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;">📋</button>
+            
+            <p style="font-size: 0.9rem; font-weight: 800; text-align: left; margin-bottom: 10px;">Paga para um destes números:</p>
+            
+            <div class="box-numero">
+                <div><strong style="font-size: 0.9rem;">M-Pesa: 85 233 7913</strong><br><small style="color: var(--text-muted);">Nome: AMÓS ELDIO</small></div>
+                <button class="btn-copiar" onclick="navigator.clipboard.writeText('852337913'); alert('Copiado!')">Copiar</button>
             </div>
-            <p style="font-size: 0.85rem; font-weight: 800; color: #0f1115; text-align: left; margin-bottom: 5px;">Colar o SMS:</p>
-            <input type="text" id="inputComprovativoCompra" placeholder="Cola o SMS ou o código..." style="width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.9rem; box-sizing: border-box; margin-bottom: 5px;">
-            <p id="msgCodigoCompra" style="text-align: center; font-weight: bold; font-size: 0.8rem; margin-top: 0; margin-bottom: 15px; color: #16a34a;"></p>
-            <button id="btnConfirmarPagamento" style="width: 100%; background: linear-gradient(135deg, #16a34a, #15803d); color: white; font-weight: 900; font-size: 1rem; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">✅ Confirmar Pagamento</button>
+            <div class="box-numero">
+                <div><strong style="font-size: 0.9rem;">e-Mola: 87 960 8566</strong><br><small style="color: var(--text-muted);">Nome: CELESTE</small></div>
+                <button class="btn-copiar" onclick="navigator.clipboard.writeText('879608566'); alert('Copiado!')">Copiar</button>
+            </div>
+            
+            <p style="font-size: 0.85rem; font-weight: 800; text-align: left; margin-bottom: 5px;">Colar o SMS:</p>
+            <input type="text" id="inputComprovativoCompra" class="input-codigo" placeholder="Cola o SMS ou o código...">
+            <p id="msgCodigoCompra" style="text-align: center; font-weight: bold; font-size: 0.8rem; margin-bottom: 15px; color: var(--green);"></p>
+            
+            <button id="btnConfirmarPagamento" class="btn-confirmar">Confirmar Pagamento</button>
         </div>
     </div>
 
-    <script src="vendedor.js?v=3"></script>
+    <!-- ===== MODAL DE ORÇAMENTO ===== -->
+    <div id="modalOrcamento" class="modal-overlay">
+        <div class="modal-content">
+            <button onclick="fecharModalOrcamento()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            <h2 style="color: var(--blue); font-family: 'Playfair Display', serif;">Pedir Orçamento</h2>
+            <textarea id="orcamentoDetalhes" placeholder="O que precisas?" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; background: var(--bg); color: var(--text); resize: none;"></textarea>
+            <input type="text" id="orcamentoLocal" placeholder="Onde?" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; background: var(--bg); color: var(--text);">
+            <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="sessao.js"></script> <!-- ESSENCIAL PARA A LOJA FUNCIONAR -->
+    <script src="vendedor.js?v=4"></script>
+    
+    <script>
+        /* Lógica do Dark Mode */
+        (function initTheme() {
+            const stored = localStorage.getItem('mzlink_tema');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) document.body.classList.add('dark-mode');
+            else if (stored === 'light') document.body.classList.add('light-mode');
+        })();
+    </script>
 </body>
 </html>
