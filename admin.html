@@ -4,234 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard Admin — MZLINK</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <style>
-    /* =========================================
-       DESIGN TOKENS (Light / Dark)
-       ========================================= */
-    :root {
-      --bg: #f4f6f8;
-      --surface: #ffffff;
-      --surface-hover: #f8f9fb;
-      --border: #e2e8f0;
-      --text: #1a1a1a;
-      --text-muted: #64748b;
-      --gold: #d4af37;
-      --green: #16a34a;
-      --red: #dc2626;
-      --blue: #1e40af;
-    }
-
-    body.dark-mode {
-      --bg: #0b0d10;
-      --surface: #16191f;
-      --surface-hover: #1e222a;
-      --border: #2a2f38;
-      --text: #f1f5f9;
-      --text-muted: #a1a9b8;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text);
-      -webkit-font-smoothing: antialiased; transition: background 0.3s, color 0.3s;
-    }
+    :root { --bg: #f4f6f8; --surface: #ffffff; --surface-hover: #f8f9fb; --border: #e2e8f0; --text: #1a1a1a; --text-muted: #64748b; --gold: #d4af37; --green: #16a34a; --red: #dc2626; --blue: #1e40af; }
+    body.dark-mode { --bg: #0b0d10; --surface: #16191f; --surface-hover: #1e222a; --border: #2a2f38; --text: #f1f5f9; --text-muted: #a1a9b8; }
+    * { box-sizing: border-box; } body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text); transition: 0.3s; }
     
-    /* HEADER */
-    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
-    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 800; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
-    .admin-tag { background: var(--gold); color: #000; font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; font-family: 'Inter', sans-serif; letter-spacing: 1px; }
+    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 800; color: var(--text); text-decoration: none; }
+    .admin-tag { background: var(--gold); color: #000; font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; }
     .header nav a { color: var(--text-muted); text-decoration: none; font-weight: 600; margin-left: 15px; font-size: 0.9rem; }
-    .header nav a.ativo { color: var(--gold); }
     
-    /* LAYOUT PRINCIPAL */
     .admin-wrap { max-width: 1300px; margin: 30px auto; padding: 0 20px; }
     h1 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 25px; }
-
-    /* STATS (Topo) */
+    
     .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-    .stat-card strong { font-size: 2rem; font-weight: 800; color: var(--text); line-height: 1; }
-    .stat-card span { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
-    .stat-card.destaque-ouro { border-color: rgba(212, 175, 55, 0.4); background: linear-gradient(180deg, var(--surface) 0%, rgba(212, 175, 55, 0.05) 100%); }
-    .stat-card.destaque-ouro strong { color: var(--gold); }
-
-    /* DASHBOARD GRID (As caixas) */
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 5px; }
+    .stat-card strong { font-size: 2rem; font-weight: 800; }
+    .stat-card span { font-size: 0.85rem; color: var(--text-muted); }
+    
     .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
-    .dashboard-card { 
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; 
-      box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; flex-direction: column;
-    }
+    .dashboard-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; }
     .dashboard-card.full-width { grid-column: 1 / -1; }
     
-    /* Cabeçalho da Caixa com a Bolinha Vermelha */
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
-    .card-title { font-size: 1.1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .card-title { font-size: 1.1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; }
     
-    /* A BOLINHA VERMELHA */
-    .notif-dot { 
-      width: 10px; height: 10px; background: var(--red); border-radius: 50%; display: none; 
-      box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); animation: pulse 2s infinite; 
-    }
-    @keyframes pulse {
-      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
-      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
-      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-    }
+    .notif-dot { width: 10px; height: 10px; background: var(--red); border-radius: 50%; display: none; box-shadow: 0 0 0 0 rgba(220,38,38,0.7); animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220,38,38,0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220,38,38,0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
 
-    /* CARTEIRA (Estilo Cartão de Crédito) */
-    .wallet-card { background: linear-gradient(135deg, #0f1115, #1a1d24); color: #fff; border: 1px solid rgba(212, 175, 55, 0.3); position: relative; overflow: hidden; }
-    .wallet-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 60%); pointer-events: none; }
-    .wallet-card h2 { color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.2rem; margin: 0 0 5px 0; }
-    .wallet-card p { color: #a1a9b8; font-size: 0.85rem; margin: 0; }
-    .wallet-saldo { font-size: 2.5rem; font-weight: 800; color: #fff; margin: 15px 0; font-family: 'Inter', sans-serif; }
-    .btn-saque { background: var(--gold); color: #0f1115; border: none; padding: 12px; border-radius: 8px; font-weight: 700; width: 100%; cursor: pointer; transition: 0.2s; z-index: 2; position: relative;}
-    .btn-saque:hover { opacity: 0.9; transform: translateY(-2px); }
-
-    /* TABELAS E LISTAS */
-    .table-wrap { overflow-x: auto; width: 100%; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
-    th { background: var(--surface-hover); color: var(--text-muted); font-weight: 600; padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
-    tr:hover td { background: var(--surface-hover); }
-
-    /* Botões de Ação */
-    .btn-acao { border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.75rem; transition: 0.2s; }
-    .btn-verde { background: var(--green); color: white; }
-    .btn-vermelho { background: var(--red); color: white; }
-    .btn-azul { background: var(--blue); color: white; }
-    .btn-acao:hover { opacity: 0.8; }
-
-    /* Inputs da Barra de Pesquisa */
-    .admin-barra { display: flex; gap: 10px; margin-bottom: 15px; }
-    .admin-barra input, .admin-barra select { padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; outline: none; }
-    .admin-barra input { flex: 1; }
-
-    /* Aviso */
-    .aviso { background: #fee2e2; color: #dc2626; padding: 15px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
-
-    /* Botão Dark Mode (Temporário) */
-    #btnTemaAdmin { position: fixed; bottom: 20px; right: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 50%; width: 45px; height: 45px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; z-index: 9999; }
-
-    @media (max-width: 600px) {
-      .dashboard-grid { grid-template-columns: 1fr; }
-      .admin-stats { grid-template-columns: repeat(2, 1fr); }
-    }
+    .table-wrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+    th { background: var(--surface-hover); padding: 12px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    td { padding: 12px; border-bottom: 1px solid var(--border); }
+    
+    .btn-acao { border: none; padding: 6px 12px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.75rem; color: #fff; }
+    .btn-verde { background: var(--green); } .btn-vermelho { background: var(--red); } .btn-azul { background: var(--blue); }
+    .btn-saque { background: var(--gold); color: #000; width: 100%; padding: 12px; border-radius: 8px; font-weight: 800; border: none; cursor: pointer; margin-top: 15px; }
+    .wallet-card { background: linear-gradient(135deg, #0f1115, #1a1d24); color: #fff; border: 1px solid rgba(212,175,55,0.3); }
+    .wallet-saldo { font-size: 2.5rem; font-weight: 800; margin: 15px 0; }
   </style>
 </head>
 <body>
-
   <header class="header">
     <a href="index.html" class="logo">MZLINK <span class="admin-tag">ADMIN</span></a>
-    <nav>
-      <a href="admin.html" class="ativo">Painel</a>
-      <a href="index.html">Site</a>
-      <a href="#" id="btnSair">Sair</a>
-    </nav>
+    <nav><a href="index.html">Site</a><a href="#" id="btnSair">Sair</a></nav>
   </header>
-
   <main class="admin-wrap">
-    <div id="avisoAcesso" class="aviso" style="display:none;"></div>
-    
+    <div id="avisoAcesso" style="display:none; background:#fee2e2; color:#dc2626; padding:15px; border-radius:8px;"></div>
     <section id="painelAdmin" style="display:none;">
       <h1>Visão Geral</h1>
-
-      <!-- STATS -->
       <div class="admin-stats">
         <div class="stat-card"><strong id="statUsers">—</strong><span>Utilizadores</span></div>
-        <div class="stat-card destaque-ouro"><strong id="statPremium">—</strong><span>Premium ativos</span></div>
+        <div class="stat-card"><strong id="statPremium" style="color:var(--gold);">—</strong><span>Premium</span></div>
         <div class="stat-card"><strong id="statAnuncios">—</strong><span>Anúncios</span></div>
-        <div class="stat-card"><strong id="statVisitas" style="color: var(--blue);">—</strong><span>Visitas</span></div>
+        <div class="stat-card"><strong id="statVisitas" style="color:var(--blue);">—</strong><span>Visitas</span></div>
       </div>
-
-      <!-- DASHBOARD GRID -->
       <div class="dashboard-grid">
-        
-        <!-- CARTEIRA MZLINK -->
         <div class="dashboard-card wallet-card">
-          <h2>Carteira MZLINK</h2>
-          <p>Comissões de 4% acumuladas</p>
+          <h2 style="color:var(--gold); margin:0;">Carteira MZLINK</h2>
           <div class="wallet-saldo" id="saldoMZLink">0,00 MT</div>
-          <button class="btn-saque" onclick="abrirModalSaque()">Solicitar Saque</button>
+          <button class="btn-saque" onclick="alert('Em breve')">Solicitar Saque</button>
         </div>
-
-        <!-- PEDIDOS PREMIUM PENDENTES -->
         <div class="dashboard-card" style="grid-column: span 2;">
-          <div class="card-header">
-            <h2 class="card-title">Pedidos Premium <span class="notif-dot" id="dotPendentes"></span></h2>
-          </div>
-          <div class="table-wrap" id="tabelaPendentes">
-            <p style="color: var(--text-muted);">A carregar...</p>
-          </div>
+          <div class="card-header"><h2 class="card-title">Pedidos Premium <span class="notif-dot" id="dotPendentes"></span></h2></div>
+          <div class="table-wrap" id="tabelaPendentes">A carregar...</div>
         </div>
-
-        <!-- VENDAS PROTEGIDAS -->
         <div class="dashboard-card full-width">
-          <div class="card-header">
-            <h2 class="card-title">Vendas Protegidas (A Libertar) <span class="notif-dot" id="dotVendas"></span></h2>
-          </div>
-          <div class="table-wrap" id="listaVendasProtegidas">
-            <p style="color: var(--text-muted);">A carregar...</p>
-          </div>
+          <div class="card-header"><h2 class="card-title">Vendas Protegidas <span class="notif-dot" id="dotVendas"></span></h2></div>
+          <div class="table-wrap" id="listaVendasProtegidas">A carregar...</div>
         </div>
-
-        <!-- SUPORTE -->
         <div class="dashboard-card full-width">
-          <div class="card-header">
-            <h2 class="card-title">Mensagens de Suporte <span class="notif-dot" id="dotSuporte"></span></h2>
-          </div>
-          <div class="table-wrap" id="listaSuporte">
-            <p style="color: var(--text-muted);">A carregar...</p>
-          </div>
+          <div class="card-header"><h2 class="card-title">Suporte <span class="notif-dot" id="dotSuporte"></span></h2></div>
+          <div class="table-wrap" id="listaSuporte">A carregar...</div>
         </div>
-
-        <!-- UTILIZADORES -->
         <div class="dashboard-card full-width">
-          <div class="card-header">
-            <h2 class="card-title">Gestão de Utilizadores</h2>
-          </div>
-          <div class="admin-barra">
-            <input type="search" id="busca" placeholder="Pesquisar por email ou nome...">
-            <select id="filtroPlano">
-              <option value="">Todos os planos</option>
-              <option value="basico">Básico</option>
-              <option value="premium">Premium</option>
-            </select>
-          </div>
+          <div class="card-header"><h2 class="card-title">Utilizadores</h2></div>
           <div class="table-wrap">
-            <table>
-              <thead><tr><th>Nome</th><th>WhatsApp</th><th>Plano</th><th>Ações</th></tr></thead>
-              <tbody id="tbodyUsers"><tr><td colspan="4">Carregando...</td></tr></tbody>
-            </table>
+            <table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Plano</th><th>Ações</th></tr></thead><tbody id="tbodyUsers"></tbody></table>
           </div>
         </div>
-
-        <!-- GERIR ANÚNCIOS -->
-        <div class="dashboard-card full-width">
-          <div class="card-header">
-            <h2 class="card-title">Gerir Anúncios (Últimos 20)</h2>
-          </div>
-          <div class="table-wrap" id="listaAnuncios">
-            <p style="color: var(--text-muted);">A carregar...</p>
-          </div>
-        </div>
-
       </div>
     </section>
   </main>
-
-  <!-- Botão Tema Temporário -->
-  <button id="btnTemaAdmin" onclick="toggleDark()">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-  </button>
-
-  <script src="sessao.js"></script>
-  <!-- MUDAR A VERSÃO AQUI PARA v=20 -->
-  <script src="admin.js?v=20"></script> 
-  <script>
-    function toggleDark() { document.body.classList.toggle('dark-mode'); }
-  </script>
+  <script src="sessao.js"></script><script src="admin.js?v=21"></script>
 </body>
 </html>
