@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", async function () {
-    // 1. Verificar Sessão
     if (typeof MZ === "undefined" || !MZ.sessaoValida) return;
     const sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -11,33 +10,26 @@ document.addEventListener("DOMContentLoaded", async function () {
     const SUPABASE_KEY = MZ.key;
 
     try {
-        // 2. Buscar dados do Utilizador
         const userRes = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } });
         const user = await userRes.json();
 
-        // 3. Buscar Perfil na tabela 'profissionais'
         const perfilRes = await fetch(SUPABASE_URL + "/rest/v1/profissionais?user_id=eq." + user.id + "&limit=1", {
             headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token }
         });
         const perfilDados = await perfilRes.json();
         const perfil = perfilDados.length > 0 ? perfilDados[0] : null;
 
-        // 4. Desenhar o Perfil no Ecrã
         renderizarPerfil(user, perfil);
-
-        // 5. Carregar as Vendas Protegidas (para a lista verde)
-        carregarVendasProtegidasVendedor(user.id);
-
-        // 6. Carregar Saldo e Notificações (O Novo Painel de Controlo)
         carregarSaldoENotificacoes(user.id);
+        carregarVendasProtegidasVendedor(user.id);
 
     } catch (e) {
         console.error("Erro ao carregar perfil:", e);
-        document.getElementById("conteudo").innerHTML = "<div class='aviso erro visivel'>Erro ao carregar perfil. Faz login novamente.</div>";
+        document.getElementById("conteudo").innerHTML = "<div style='color:red; text-align:center;'>Erro ao carregar perfil. Faz login novamente.</div>";
     }
 });
 
-// ===== FUNÇÃO QUE DESENHA O PERFIL E OS CARTÕES DE SALDO =====
+// ===== DESENHA O PERFIL E OS CARTÕES DE SALDO =====
 function renderizarPerfil(user, perfil) {
     const nome = perfil?.nome || user.user_metadata?.nome || "Utilizador";
     const email = user.email;
@@ -48,36 +40,29 @@ function renderizarPerfil(user, perfil) {
     const isPremium = plano === "premium";
 
     const iniciais = nome.charAt(0).toUpperCase();
-    const corAvatar = isPremium ? "premium" : "";
     
     const html = `
         <div class="hero">
-            <div class="avatar-grande ${corAvatar}" id="avatarContainer">
+            <div class="avatar-grande ${isPremium ? 'premium' : ''}">
                 ${avatarUrl ? `<img src="${avatarUrl}" style="display:block;">` : iniciais}
                 <div class="icone-camara">📷</div>
             </div>
             <h1>${nome}</h1>
             <p class="email">${email}</p>
-            <div class="badge-moz">🇲🇿 Membro MZLINK</div>
             <div class="plano-badge ${plano}">
-                ${isPremium ? "👑 PREMIUM" : "Básico"}
+                ${isPremium ? "👑 MEMBRO PREMIUM" : "Conta Básica"}
             </div>
-        </div>
-
-        <!-- NOTIFICAÇÕES (Aparece só se tiver vendas para entregar) -->
-        <div id="alertaNotificacao" style="display: none; background: #dc2626; color: white; padding: 12px; border-radius: 8px; font-weight: 800; text-align: center; margin-bottom: 15px; cursor: pointer; box-shadow: 0 4px 10px rgba(220,38,38,0.3);" onclick="document.getElementById('seccaoVendasProtegidas').scrollIntoView({behavior: 'smooth'})">
-            🔔 Tens vendas pendentes! Toca para ver.
         </div>
 
         <!-- CARTÕES DE SALDO -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto;">
-            <div style="background: #0f1115; border: 1px solid #d4af37; border-radius: 12px; padding: 15px; text-align: center; color: white;">
-                <p style="margin: 0; font-size: 0.75rem; color: #c9ccd3; font-weight: 700;">🛡️ Saldo a Receber</p>
-                <h3 id="saldoPendente" style="margin: 5px 0 0 0; color: #d4af37; font-size: 1.2rem;">0.00 MT</h3>
+        <div class="saldo-grid">
+            <div class="saldo-card pendente">
+                <p>Saldo a Receber</p>
+                <h3 id="saldoPendente">0,00 MT</h3>
             </div>
-            <div style="background: #f0fdf4; border: 1px solid #16a34a; border-radius: 12px; padding: 15px; text-align: center;">
-                <p style="margin: 0; font-size: 0.75rem; color: #166534; font-weight: 700;">✅ Saldo Recebido</p>
-                <h3 id="saldoRecebido" style="margin: 5px 0 0 0; color: #16a34a; font-size: 1.2rem;">0.00 MT</h3>
+            <div class="saldo-card recebido">
+                <p>Saldo Recebido</p>
+                <h3 id="saldoRecebido">0,00 MT</h3>
             </div>
         </div>
 
@@ -119,12 +104,10 @@ function renderizarPerfil(user, perfil) {
     document.getElementById("conteudo").innerHTML = html;
 }
 
-// ===== FUNÇÃO QUE CALCULA O SALDO E AS NOTIFICAÇÕES =====
+// ===== CALCULA O SALDO E ACENDE O SININHO =====
 async function carregarSaldoENotificacoes(userId) {
     try {
         const sessao = await MZ.sessaoValida();
-        
-        // Vai buscar todas as vendas onde ele é o vendedor
         const r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?vendedor_id=eq." + userId + "&select=valor_produto,status", {
             headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
         });
@@ -137,32 +120,22 @@ async function carregarSaldoENotificacoes(userId) {
         let vendasPendentes = 0;
 
         vendas.forEach(v => {
-            // Dinheiro que está no Cofre (Pago ou Enviado)
-            if (v.status === 'pago' || v.status === 'enviado') {
-                saldoPendente += Number(v.valor_produto);
-            } 
-            // Dinheiro que já foi libertado para o vendedor
-            else if (v.status === 'concluido') {
-                saldoRecebido += Number(v.valor_produto);
-            }
-
-            // Conta quantas vendas precisam de ação (entregar o produto)
-            if (v.status === 'pago') {
-                vendasPendentes++;
-            }
+            if (v.status === 'pago' || v.status === 'enviado') saldoPendente += Number(v.valor_produto);
+            else if (v.status === 'concluido') saldoRecebido += Number(v.valor_produto);
+            if (v.status === 'pago') vendasPendentes++;
         });
 
-        // Atualiza os valores nos cartões
         const elPendente = document.getElementById("saldoPendente");
         const elRecebido = document.getElementById("saldoRecebido");
-        const elAlerta = document.getElementById("alertaNotificacao");
+        const dot = document.getElementById("dotNotificacao");
 
-        if (elPendente) elPendente.innerText = saldoPendente.toFixed(2) + " MT";
-        if (elRecebido) elRecebido.innerText = saldoRecebido.toFixed(2) + " MT";
+        if (elPendente) elPendente.innerText = saldoPendente.toLocaleString('pt-MZ', { minimumFractionDigits: 2 }) + " MT";
+        if (elRecebido) elRecebido.innerText = saldoRecebido.toLocaleString('pt-MZ', { minimumFractionDigits: 2 }) + " MT";
 
-        if (vendasPendentes > 0 && elAlerta) {
-            elAlerta.style.display = "block";
-            elAlerta.innerHTML = `🔔 Tens ${vendasPendentes} venda(s) paga(s) pronta(s) para entrega!`;
+        if (vendasPendentes > 0 && dot) {
+            dot.style.display = "block";
+        } else if (dot) {
+            dot.style.display = "none";
         }
 
     } catch (e) {
@@ -170,7 +143,7 @@ async function carregarSaldoENotificacoes(userId) {
     }
 }
 
-// ===== LÓGICA DE VENDAS PROTEGIDAS (A LISTA VERDE) =====
+// ===== LISTA DE VENDAS PROTEGIDAS (A LISTA VERDE) =====
 async function carregarVendasProtegidasVendedor(userId) {
     const seccao = document.getElementById('seccaoVendasProtegidas');
     const listaDiv = document.getElementById('listaVendasVendedor');
@@ -178,8 +151,6 @@ async function carregarVendasProtegidasVendedor(userId) {
 
     try {
         const sessao = await MZ.sessaoValida();
-        
-        // Busca as vendas onde o status é 'pago' ou 'enviado'
         const r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?vendedor_id=eq." + userId + "&status=in.(pago,enviado)&order=criado_em.desc", {
             headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
         });
@@ -200,27 +171,26 @@ async function carregarVendasProtegidasVendedor(userId) {
             const msgZap = encodeURIComponent("Olá! Vi que compraste o meu produto no MZLINK (Pedido #" + venda.id + "). Já recebi a confirmação do pagamento. Como combinamos a entrega?");
             
             const jaEnviado = venda.status === 'enviado';
+            
             const botaoEnviado = jaEnviado 
-                ? `<button disabled style="flex: 1; background: #cbd5e1; color: #475569; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">✅ Produto Enviado</button>`
-                : `<button onclick="marcarComoEnviado(${venda.id})" style="flex: 1; background: #1E40AF; color: white; border: none; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; cursor: pointer;">📦 Marcar como Enviado</button>`;
+                ? `<button class="btn-venda btn-desativado" disabled>✅ Produto Enviado</button>`
+                : `<button onclick="marcarComoEnviado(${venda.id})" class="btn-venda btn-enviado">📦 Marcar como Enviado</button>`;
 
             html += `
-                <div style="background: #f0fdf4; border: 1px solid #16a34a; border-radius: 8px; padding: 15px; position: relative; margin-bottom: 10px;">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                        <div>
-                            <strong style="color: #166534; font-size: 1rem;">Venda #${venda.id}</strong>
-                            <p style="margin: 5px 0; font-size: 0.85rem; color: #475569;">
-                                Valor a receber: <strong style="color: #16a34a; font-size: 1.1rem;">${Number(venda.valor_produto).toFixed(2)} MT</strong>
-                            </p>
-                            <p style="margin: 0; font-size: 0.75rem; color: #64748b;">Comprovativo: ${venda.comprovativo}</p>
+                <div class="venda-item">
+                    <div class="venda-header">
+                        <div class="venda-info">
+                            <strong>Venda #${venda.id}</strong>
+                            <p>Valor: <span class="destaque">${Number(venda.valor_produto).toLocaleString('pt-MZ', { minimumFractionDigits: 2 })} MT</span></p>
+                            <p>Comprovativo: ${venda.comprovativo}</p>
                         </div>
-                        <span style="background: ${jaEnviado ? '#1E40AF' : '#16a34a'}; color: white; font-size: 0.7rem; font-weight: bold; padding: 4px 8px; border-radius: 20px;">
-                            ${jaEnviado ? 'ENVIADO 📦' : 'PAGO ✅'}
+                        <span class="venda-status ${jaEnviado ? 'status-enviado' : 'status-pago'}">
+                            ${jaEnviado ? 'ENVIADO' : 'PAGO'}
                         </span>
                     </div>
                     
-                    <div style="margin-top: 15px; display: flex; gap: 10px;">
-                        <a href="https://wa.me/258${numeroComprador}?text=${msgZap}" target="_blank" style="flex: 1; background: #25D366; color: white; text-align: center; padding: 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem; text-decoration: none;">💬 Falar com o Comprador</a>
+                    <div class="venda-actions">
+                        <a href="https://wa.me/258${numeroComprador}?text=${msgZap}" target="_blank" class="btn-venda btn-whats">💬 Falar com Comprador</a>
                         ${botaoEnviado}
                     </div>
                 </div>
@@ -248,11 +218,9 @@ async function marcarComoEnviado(vendaId) {
 
         if (r.ok) {
             alert("✅ Status atualizado! O comprador foi notificado.");
-            const sessao2 = await MZ.sessaoValida();
-            const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao2.access_token } });
+            const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
             const user = await userRes.json();
             
-            // Recarrega as vendas e o saldo
             carregarVendasProtegidasVendedor(user.id); 
             carregarSaldoENotificacoes(user.id);
         } else {
