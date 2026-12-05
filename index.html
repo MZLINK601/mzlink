@@ -7,7 +7,6 @@
     <meta name="theme-color" content="#0f1115">
     <link rel="manifest" href="manifest.json">
     
-    <!-- Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mzlink.co.mz/">
     <meta property="og:title" content="MZLINK - Encontre, Compare, Resolva">
@@ -35,17 +34,15 @@
            1. DESIGN TOKENS (Light, Dark & System)
            ============================================================ */
         :root {
-            --bg: #faf9f6; /* Creme suave */
+            --bg: #faf9f6;
             --surface: #ffffff;
             --surface-2: #f1f5f9;
             --surface-3: #e2e8f0;
             --border: #e2e8f0;
             --border-strong: #cbd5e1;
-            
             --text: #0f1115;
             --text-muted: #475569;
             --text-subtle: #94a3b8;
-            
             --gold: #d4af37;
             --gold-light: #f5d76e;
             --blue: #1E40AF;
@@ -53,11 +50,9 @@
             --green: #16a34a;
             --red: #dc2626;
             --whatsapp: #25D366;
-
             --overlay: rgba(0, 0, 0, 0.6);
             --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06);
             --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.10);
-            
             --gradient-gold: linear-gradient(135deg, #f5d76e, #d4af37);
             --transition-theme: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
         }
@@ -69,11 +64,9 @@
             --surface-3: #2a2f38;
             --border: #2a2f38;
             --border-strong: #3a4049;
-            
             --text: #f1f5f9;
             --text-muted: #a1a9b8;
             --text-subtle: #6b7280;
-            
             --blue-soft: #8ba6ff;
             --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.40);
             --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
@@ -88,7 +81,7 @@
         }
 
         /* ============================================================
-           2. BASE
+           2. BASE & RESET
            ============================================================ */
         body {
             font-family: 'Inter', system-ui, sans-serif;
@@ -99,7 +92,7 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
 
         /* ============================================================
            3. TOP BAR & HEADER PREMIUM
@@ -190,31 +183,46 @@
         @keyframes ondaAgua { 100% { transform: scale(4); opacity: 0; } }
 
         /* ============================================================
-           5. HERO SECTION
+           5. HERO SECTION (Full Width Premium)
            ============================================================ */
         .hero-moz {
-            background: linear-gradient(rgba(15, 17, 21, 0.75), rgba(15, 17, 21, 0.9)), url('ponte.jpg') center/cover no-repeat;
-            padding: 60px 20px; text-align: center; width: 92%; max-width: 1100px;
-            margin: 20px auto; border-radius: 16px; border: 1px solid var(--border);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4); position: relative; overflow: hidden;
+            background: linear-gradient(to bottom, rgba(15, 17, 21, 0.3) 0%, rgba(15, 17, 21, 0.85) 100%), url('ponte.jpg') center/cover no-repeat;
+            width: 100%;
+            min-height: 70vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            box-shadow: inset 0 -80px 60px -20px var(--bg);
+        }
+        .hero-content {
+            max-width: 800px; padding: 40px 20px; position: relative; z-index: 2;
+            display: flex; flex-direction: column; align-items: center;
         }
         .badge-moz {
-            display: inline-flex; align-items: center; gap: 6px; background: #E31937; color: #fff;
+            display: inline-flex; align-items: center; gap: 6px; 
+            background: rgba(227, 25, 55, 0.9); color: #fff;
             font-weight: 700; font-size: 0.75rem; padding: 8px 16px; border-radius: 999px;
-            margin-bottom: 25px; letter-spacing: 0.5px; position: relative; z-index: 2;
+            margin-bottom: 25px; letter-spacing: 0.5px; backdrop-filter: blur(4px);
         }
         .hero-moz h1 {
-            font-size: 3rem; font-weight: 800; color: #fff; line-height: 1.1;
-            margin: 0 0 15px 0; position: relative; z-index: 2;
+            font-size: 4rem; font-weight: 800; color: #fff; line-height: 1.1;
+            margin: 0 0 20px 0; text-shadow: 0 4px 20px rgba(0,0,0,0.5);
         }
         .texto-ouro {
             background: var(--gradient-gold); -webkit-background-clip: text;
             background-clip: text; color: transparent;
         }
         .hero-moz p {
-            font-size: 1rem; color: #e2e8f0; margin: 0 auto; max-width: 500px;
-            position: relative; z-index: 2; font-weight: 400;
+            font-size: 1.1rem; color: #e2e8f0; margin: 0 auto 40px; max-width: 500px;
+            font-weight: 400; text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
+        
+        .hero-trust-badges { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+        .trust-item { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 0.85rem; font-weight: 500; opacity: 0.9; }
+        .trust-item svg { stroke: var(--gold); }
 
         /* ============================================================
            6. FILTROS
@@ -228,32 +236,53 @@
         }
 
         /* ============================================================
-           7. SCAFFOLDING & DARK MODE FIXES
+           7. O NOVO VISUAL DOS CARTÕES (Estilo VIVA)
+           ============================================================ */
+        /* Isto aplica-se aos cartões que o script.js cria automaticamente */
+        #results > div, #listaVistos > div, #listaTopVendedores > div {
+            border: 1px solid var(--border) !important;
+            border-radius: 16px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+            background: var(--surface) !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+            overflow: hidden !important;
+            padding: 12px !important;
+        }
+
+        /* Efeito flutuante suave ao tocar/passar o dedo */
+        #results > div:hover, #listaVistos > div:hover, #listaTopVendedores > div:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+        }
+
+        /* Corrigir imagens dentro dos cartões */
+        #results img, #listaVistos img, #listaTopVendedores img {
+            border-radius: 12px !important;
+            object-fit: cover !important;
+        }
+
+        /* Corrigir textos e preços dentro dos cartões */
+        #results h3, #listaVistos h3, #listaTopVendedores h3 {
+            font-family: 'Inter', sans-serif !important;
+            font-weight: 700 !important;
+            color: var(--text) !important;
+            margin-bottom: 5px !important;
+        }
+
+        /* ============================================================
+           8. SCAFFOLDING DARK MODE (Modais)
            ============================================================ */
         body.dark-mode #modalTermos > div, body.dark-mode #modalOnboarding > div,
         body.dark-mode #modalSuporte > div, body.dark-mode #modalPagamento > div,
-        body.dark-mode #modalOrcamento > div {
+        body.dark-mode #modalOrcamento > div, body.dark-mode #modalInstalar > div {
             background: var(--surface) !important; color: var(--text) !important;
         }
         body.dark-mode #modalTermos h2, body.dark-mode #modalOnboarding h2,
         body.dark-mode #modalSuporte h3, body.dark-mode #modalPagamento h2,
-        body.dark-mode #modalOrcamento h2 { color: var(--text) !important; }
-
-        /* Forçar o Dark Mode nos Cartões (Gerados pelo script.js) */
-        body.dark-mode #listaVistos > div,
-        body.dark-mode #listaTopVendedores > div,
-        body.dark-mode #results > div,
-        body.dark-mode #results > div > div {
-            background-color: var(--surface) !important;
-            border-color: var(--border) !important;
-            color: var(--text) !important;
-        }
-        body.dark-mode #listaVistos h3, body.dark-mode #listaTopVendedores h3,
-        body.dark-mode #results h3 { color: var(--text) !important; }
-        body.dark-mode #listaVistos p, body.dark-mode #listaTopVendedores p { color: var(--text-muted) !important; }
+        body.dark-mode #modalOrcamento h2, body.dark-mode #modalInstalar h2 { color: var(--text) !important; }
 
         /* ============================================================
-           8. CORREÇÕES MOBILE CRÍTICAS
+           9. CORREÇÕES MOBILE CRÍTICAS
            ============================================================ */
         @media (max-width: 768px) {
             .header-container { flex-wrap: wrap; padding: 10px 15px; }
@@ -265,9 +294,10 @@
         }
 
         @media (max-width: 600px) {
-            .hero-moz { width: 95% !important; padding: 40px 15px !important; margin: 15px auto !important; }
-            .hero-moz h1 { font-size: 2rem !important; }
-            .hero-moz p { font-size: 0.9rem !important; }
+            .hero-moz { min-height: 60vh; padding: 40px 20px; }
+            .hero-moz h1 { font-size: 2.5rem !important; }
+            .hero-moz p { font-size: 1rem !important; margin-bottom: 30px; }
+            .hero-trust-badges { gap: 15px; flex-direction: column; align-items: center; }
             .filtros-container { flex-direction: column; }
         }
 
@@ -281,7 +311,8 @@
         }
     </style>
 </head>
-<body>
+
+    <body>
 
     <!-- TOP BAR -->
     <div class="top-bar">
@@ -378,11 +409,29 @@
     </div>
 
     <main>
-        <!-- HERO SECTION (Com a imagem da ponte) -->
+        <!-- HERO SECTION (Full Width Premium com a ponte) -->
         <section class="hero-moz">
-            <div class="badge-moz">100% Moçambicano</div>
-            <h1>Encontre, Compare,<br><span class="texto-ouro">Resolva.</span></h1>
-            <p>Produtos, serviços e profissionais de confiança perto de ti.</p>
+            <div class="hero-content">
+                <div class="badge-moz">100% Moçambicano</div>
+                <h1>Encontre, Compare,<br><span class="texto-ouro">Resolva.</span></h1>
+                <p>Produtos, serviços e profissionais de confiança perto de ti.</p>
+                
+                <!-- Selos de Confiança (Estilo VIVA) -->
+                <div class="hero-trust-badges">
+                    <div class="trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span>Compra Protegida</span>
+                    </div>
+                    <div class="trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <span>Melhores Preços</span>
+                    </div>
+                    <div class="trust-item">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Confiança Total</span>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- PROVA SOCIAL -->
@@ -444,7 +493,7 @@
             </select>
         </div>
 
-        <!-- ONDE OS CARTÕES DE ANÚNCIOS SÃO INJETADOS PELO SCRIPT.JS -->
+        <!-- ONDE OS CARTÕES SÃO INJETADOS PELO SCRIPT.JS -->
         <div id="results"></div>
     </main>
 
@@ -456,8 +505,9 @@
     <!-- BOTÃO DE TESTE PARA O MODO ESCURO (Sol/Lua) -->
     <button id="btnToggleTema" onclick="toggleDarkMode()" aria-label="Alternar Tema">
         <svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                                                                                                                                                  </button>
-    <!-- RODAPÉ -->
+    </button>
+
+            <!-- RODAPÉ -->
     <footer class="rodape-mzlink" style="background: #0f1115; color: #c9ccd3; padding: 40px 20px; text-align: center; margin-top: 60px; border-top: 1px solid var(--gold);">
         <strong style="color: var(--gold); font-size: 1.4rem; font-family: 'Playfair Display', serif;">MZLINK</strong>
         <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 MZLINK · Feito em Moçambique</p>
@@ -466,7 +516,7 @@
         </div>
     </footer>
 
-    <!-- POPUP DE TERMOS -->
+    <!-- MODAL TERMOS -->
     <div id="modalTermos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10010; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative; color: var(--text);">
             <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Termos e Condições</h2>
@@ -694,6 +744,4 @@
         }
     </script>
 </body>
-</html>
-    
-    
+    </html>
