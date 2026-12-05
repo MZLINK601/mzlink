@@ -14,29 +14,60 @@
 
     <style>
         /* ============================================================
-           1. DESIGN TOKENS
+           1. DESIGN TOKENS (Cores do MZLINK)
            ============================================================ */
         :root {
-            --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
-            --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
+            --bg: #faf9f6; 
+            --surface: #ffffff; 
+            --surface-card: #f5f5f5; 
+            --border: #eaeaea;
+            --text: #1a1a1a; 
+            --text-muted: #666666; 
+            --gold: #d4af37; 
+            --green: #16a34a; 
+            --blue: #1E40AF; 
+            --dark-green: #112318; 
+            --red: #dc2626;
         }
         body.dark-mode {
-            --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
-            --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
+            --bg: #0b0d10; 
+            --surface: #16191f; 
+            --surface-card: #1e222a; 
+            --border: #2a2f38;
+            --text: #f1f5f9; 
+            --text-muted: #a1a9b8; 
+            --dark-green: #0f1115;
         }
 
         /* ============================================================
            2. BASE
            ============================================================ */
         * { box-sizing: border-box; }
-        body { font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); transition: 0.25s; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            margin: 0; 
+            background: var(--bg); 
+            color: var(--text); 
+            transition: background 0.3s, color 0.3s; 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased; 
+        }
         h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
         a { text-decoration: none; color: inherit; }
 
         /* ============================================================
            3. TOP BAR & HEADER
            ============================================================ */
-        .top-bar { background: var(--dark-green); color: #fff; font-size: 0.75rem; font-weight: 500; padding: 10px 20px; display: flex; justify-content: center; gap: 30px; }
+        .top-bar { 
+            background: var(--dark-green); 
+            color: #fff; 
+            font-size: 0.75rem; 
+            font-weight: 500; 
+            padding: 10px 20px; 
+            display: flex; 
+            justify-content: center; 
+            gap: 30px; 
+        }
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
         .top-bar-item svg { stroke: #fff; width: 14px; height: 14px; }
 
@@ -56,7 +87,7 @@
         .btn-menu-ios svg { width: 30px; height: 30px; }
 
         /* ============================================================
-           4. HERO CINEMATOGRÁFICO (Claude)
+           4. HERO CINEMATOGRÁFICO
            ============================================================ */
         .mz-hero {
             --mz-night: #0f1115; --mz-ink: #faf9f6; --mz-gold: var(--gold, #d4af37);
@@ -96,7 +127,7 @@
         .mz-hero__bar--bottom { bottom: 0; transform-origin: bottom; }
 
         /* ============================================================
-           5. CATEGORIAS E GRELHA DE CARTÕES
+           5. CATEGORIAS E GRELHA DE CARTÕES (Estilo VIVA)
            ============================================================ */
         .categorias-circulos { display: flex; gap: 25px; justify-content: center; padding: 30px 20px; overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none; }
         .categorias-circulos::-webkit-scrollbar { display: none; }
@@ -177,8 +208,9 @@
         .galeria-miniatura { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; opacity: 0.5; border: 2px solid transparent; }
         .galeria-miniatura.ativa { opacity: 1; border-color: var(--gold); }
     </style>
-</head>
-<body>
+    </head>
+
+    <body>
 
     <div class="top-bar">
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pagamento Protegido</span>
@@ -207,7 +239,8 @@
             <button id="btnFecharMenu" style="background:none; border:none; cursor:pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
         <a href="perfil.html" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> A Minha Conta</a>
-                <a href="#" class="menu-link" onclick="abrirModalInstalar(); fecharMenu(); return false;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar Aplicação</a>
+        <a href="#" class="menu-link" onclick="alert('Favoritos em breve!'); return false;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Favoritos</a>
+        <a href="#" class="menu-link" onclick="abrirModalInstalar(); fecharMenu(); return false;"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar Aplicação</a>
         <div style="border-bottom: 1px solid var(--border); margin: 10px 0;"></div>
         <a href="publicar.html" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Publicar Anúncio</a>
         <a href="#" id="linkMenuSuporte" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte MZLINK</a>
@@ -288,7 +321,7 @@
         <div id="results"></div>
     </main>
 
-    <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
+            <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
         <div style="max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
             <div><h3 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK</h3><p style="color: #a1a9b8; font-size: 0.9rem;">A tua plataforma 100% moçambicana.</p></div>
             <div><h4 style="margin-bottom: 15px;">Comprar</h4><a href="#" style="display:block; color:#a1a9b8; margin-bottom:10px;">Categorias</a></div>
@@ -397,7 +430,7 @@
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=71"></script> 
+    <script src="script.js?v=72"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
@@ -407,138 +440,74 @@
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             if (stored === 'dark' || (!stored && prefersDark)) { document.body.classList.add('dark-mode'); } 
-                        else { document.body.classList.add('light-mode'); }
+            else if (stored === 'light') { document.body.classList.add('light-mode'); }
             atualizarIconeTema();
         })();
-
         function toggleDarkMode() {
             const isDark = document.body.classList.toggle('dark-mode');
             document.body.classList.toggle('light-mode', !isDark);
             localStorage.setItem('mzlink_tema', isDark ? 'dark' : 'light');
             atualizarIconeTema();
         }
-
         function atualizarIconeTema() {
             const icone = document.getElementById('iconeTema'); if (!icone) return;
-            if (document.body.classList.contains('dark-mode')) { 
-                icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'; 
-            } else { 
-                icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; 
-            }
+            if (document.body.classList.contains('dark-mode')) { icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'; } 
+            else { icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; }
         }
 
         /* --- MENU LATERAL --- */
-        const btnAbrirMenu = document.getElementById('btnAbrirMenu'); 
-        const btnFecharMenu = document.getElementById('btnFecharMenu'); 
-        const menuLateral = document.getElementById('menuLateral'); 
-        const overlayMenu = document.getElementById('overlayMenu');
-
-        function abrirMenu() { 
-            overlayMenu.style.display = 'block'; 
-            gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); 
-            gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); 
-        }
-        
-        function fecharMenu() { 
-            gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); 
-            gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); 
-        }
-        
-        if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); 
-        if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); 
-        if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
-
-        function filtrarCategoria(categoria) { 
-            const dropdown = document.getElementById("filtroCategoria"); 
-            if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } 
-            fecharMenu(); 
-            document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
-        }
+        const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
+        function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
+        function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); }
+        if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
+        function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
 
         /* --- INSTALAR PWA --- */
         let deferredPrompt;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        
-        window.addEventListener('beforeinstallprompt', (e) => { 
-            e.preventDefault(); 
-            deferredPrompt = e; 
-        });
-
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
         function abrirModalInstalar() {
             const modal = document.getElementById('modalInstalar'); modal.style.display = 'flex';
-            document.getElementById('qrCodeContainer').style.display = 'block'; 
-            document.getElementById('instrucoesiPhone').style.display = 'none'; 
-            document.getElementById('btnInstalarNativo').style.display = 'none';
-            if (isIOS) { 
-                document.getElementById('instrucoesiPhone').style.display = 'block'; 
-                document.getElementById('qrCodeContainer').style.display = 'none'; 
-            } else if (deferredPrompt) { 
-                document.getElementById('btnInstalarNativo').style.display = 'block'; 
-                document.getElementById('qrCodeContainer').style.display = 'none'; 
-            }
+            document.getElementById('qrCodeContainer').style.display = 'block'; document.getElementById('instrucoesiPhone').style.display = 'none'; document.getElementById('btnInstalarNativo').style.display = 'none';
+            if (isIOS) { document.getElementById('instrucoesiPhone').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; } 
+            else if (deferredPrompt) { document.getElementById('btnInstalarNativo').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; }
         }
-
         function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
-        
-        async function triggerInstalar() { 
-            if (deferredPrompt) { 
-                deferredPrompt.prompt(); 
-                const { outcome } = await deferredPrompt.userChoice; 
-                if (outcome === 'accepted') { fecharModalInstalar(); } 
-                deferredPrompt = null; 
-            } 
-        }
+        async function triggerInstalar() { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') { fecharModalInstalar(); } deferredPrompt = null; } }
 
         /* --- CHAT IA (MZBot) --- */
         document.getElementById('linkMenuSuporte')?.addEventListener('click', (e) => {
-            e.preventDefault(); 
-            fecharMenu();
+            e.preventDefault(); fecharMenu();
             document.getElementById('modalSuporte').style.display = 'flex';
         });
-        
         document.getElementById('fecharSuporte')?.addEventListener('click', () => {
             document.getElementById('modalSuporte').style.display = 'none';
         });
-
-        const chatInput = document.getElementById('chatInput'); 
-        const btnEnviarChat = document.getElementById('btnEnviarChat'); 
-        const chatHistorico = document.getElementById('chatHistorico');
-
+        const chatInput = document.getElementById('chatInput'); const btnEnviarChat = document.getElementById('btnEnviarChat'); const chatHistorico = document.getElementById('chatHistorico');
         async function enviarMensagemIA() {
             const texto = chatInput.value.trim(); if (!texto) return;
-
             chatHistorico.innerHTML += `<div style="align-self: flex-end; background: var(--dark-green); color: #fff; padding: 12px 16px; border-radius: 12px 12px 0 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${texto}</div>`;
-            chatInput.value = ""; 
-            chatHistorico.scrollTop = chatHistorico.scrollHeight;
-
+            chatInput.value = ""; chatHistorico.scrollTop = chatHistorico.scrollHeight;
             const idPensar = "pensar_" + Date.now();
             chatHistorico.innerHTML += `<div id="${idPensar}" style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; color: var(--text-muted);">A processar...</div>`;
             chatHistorico.scrollTop = chatHistorico.scrollHeight;
-
             try {
                 const response = await fetch(MZ.url + "/functions/v1/ai-support", {
-                    method: "POST", 
-                    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + MZ.key, "apikey": MZ.key },
+                    method: "POST", headers: { "Content-Type": "application/json", "apikey": MZ.key },
                     body: JSON.stringify({ mensagem: texto })
                 });
-                
                 if (!response.ok) throw new Error("Erro na resposta do servidor.");
-                
-                const dados = await response.json(); 
-                document.getElementById(idPensar).remove();
-                
+                const dados = await response.json(); document.getElementById(idPensar).remove();
                 chatHistorico.innerHTML += `<div style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${dados.resposta}</div>`;
                 chatHistorico.scrollTop = chatHistorico.scrollHeight;
-
             } catch (erro) {
                 console.error(erro);
                 document.getElementById(idPensar).remove();
                 chatHistorico.innerHTML += `<div style="align-self: flex-start; background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem;">Erro de ligação. Tenta novamente.</div>`;
             }
         }
-
         btnEnviarChat?.addEventListener('click', enviarMensagemIA);
         chatInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemIA(); });
     </script>
 </body>
-</html>
+                </html>
