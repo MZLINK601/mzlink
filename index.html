@@ -34,7 +34,7 @@
            1. DESIGN TOKENS (Light, Dark & System)
            ============================================================ */
         :root {
-            --bg: #faf9f6;
+            --bg: #faf9f6; /* Creme suave Premium */
             --surface: #ffffff;
             --surface-2: #f1f5f9;
             --surface-3: #e2e8f0;
@@ -58,18 +58,9 @@
         }
 
         body.dark-mode {
-            --bg: #0b0d10;
-            --surface: #16191f;
-            --surface-2: #1e222a;
-            --surface-3: #2a2f38;
-            --border: #2a2f38;
-            --border-strong: #3a4049;
-            --text: #f1f5f9;
-            --text-muted: #a1a9b8;
-            --text-subtle: #6b7280;
-            --blue-soft: #8ba6ff;
-            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.40);
-            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
+            --bg: #0b0d10; --surface: #16191f; --surface-2: #1e222a; --surface-3: #2a2f38;
+            --border: #2a2f38; --border-strong: #3a4049; --text: #f1f5f9; --text-muted: #a1a9b8; --text-subtle: #6b7280;
+            --blue-soft: #8ba6ff; --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.40); --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
         }
 
         @media (prefers-color-scheme: dark) {
@@ -84,143 +75,66 @@
            2. BASE & RESET
            ============================================================ */
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            transition: var(--transition-theme);
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
+            transition: var(--transition-theme); -webkit-font-smoothing: antialiased;
         }
-
         h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
 
         /* ============================================================
            3. TOP BAR & HEADER PREMIUM
            ============================================================ */
-        .top-bar {
-            background: #0f1115; color: var(--gold); font-size: 0.75rem;
-            font-weight: 600; padding: 8px 20px; display: flex; justify-content: center;
-        }
+        .top-bar { background: #0f1115; color: var(--gold); font-size: 0.75rem; font-weight: 600; padding: 8px 20px; display: flex; justify-content: center; }
         .top-bar-content { display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; }
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
         .top-bar-item svg { stroke: var(--gold); }
 
-        .header-premium {
-            background: var(--bg); border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 999; transition: background 0.3s;
-        }
-        .header-container {
-            max-width: 1200px; margin: 0 auto; padding: 15px 20px;
-            display: flex; align-items: center; justify-content: space-between; gap: 20px;
-        }
+        .header-premium { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; transition: background 0.3s; }
+        .header-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
         .logo-img { height: 40px; width: auto; object-fit: contain; }
         
-        .header-search {
-            flex: 1; max-width: 600px; display: flex; align-items: center;
-            background: var(--surface); border: 1px solid var(--border-strong);
-            border-radius: 999px; padding: 4px 4px 4px 16px;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
+        .header-search { flex: 1; max-width: 600px; display: flex; align-items: center; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 4px 4px 4px 16px; transition: border-color 0.2s, box-shadow 0.2s; }
         .header-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
         .header-search .search-icon { color: var(--text-subtle); margin-right: 10px; }
-        .header-search input {
-            flex: 1; border: none; background: transparent; padding: 10px 0;
-            font-size: 0.9rem; color: var(--text); outline: none; font-family: inherit;
-        }
+        .header-search input { flex: 1; border: none; background: transparent; padding: 10px 0; font-size: 0.9rem; color: var(--text); outline: none; font-family: inherit; }
         .header-search input::placeholder { color: var(--text-subtle); }
-        .header-search button {
-            background: var(--text); color: var(--bg); border: none; border-radius: 999px;
-            padding: 10px 20px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: opacity 0.2s;
-        }
+        .header-search button { background: var(--text); color: var(--bg); border: none; border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: opacity 0.2s; }
         .header-search button:hover { opacity: 0.8; }
 
         .header-actions { display: flex; align-items: center; gap: 15px; }
         .saudacao { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
         
-        .btn-menu-ios {
-            background: var(--surface); border: 1px solid var(--border); color: var(--text);
-            width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center;
-            justify-content: center; cursor: pointer; transition: transform 0.15s ease, background 0.2s;
-        }
+        .btn-menu-ios { background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s ease, background 0.2s; }
         .btn-menu-ios:hover { background: var(--surface-2); }
         .btn-menu-ios:active { transform: scale(0.95); }
 
         /* ============================================================
            4. MENU LATERAL & OVERLAY
            ============================================================ */
-        #menuLateral {
-            position: fixed; top: 0; left: 0; width: 300px; height: 100%;
-            background: var(--surface); z-index: 10001; transform: translateX(-100%);
-            padding: 20px; box-shadow: 2px 0 15px rgba(0,0,0,0.1);
-            display: flex; flex-direction: column; overflow-y: auto;
-            box-sizing: border-box; will-change: transform;
-        }
-        #overlayMenu {
-            display: none; position: fixed; inset: 0; background: var(--overlay); z-index: 10000;
-            opacity: 0; transition: opacity 0.3s ease;
-        }
-        .menu-link {
-            position: relative; overflow: hidden; text-decoration: none;
-            color: var(--text); font-weight: 600; font-size: 0.95rem;
-            padding: 12px 10px; border-bottom: 1px solid var(--surface-2);
-            display: flex; align-items: center; gap: 12px; border-radius: 8px;
-            background: transparent; border-left: none; border-right: none; border-top: none;
-            transition: background 0.2s, color 0.2s; cursor: pointer; width: 100%;
-            text-align: left; font-family: inherit;
-        }
+        #menuLateral { position: fixed; top: 0; left: 0; width: 300px; height: 100%; background: var(--surface); z-index: 10001; transform: translateX(-100%); padding: 20px; box-shadow: 2px 0 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow-y: auto; box-sizing: border-box; will-change: transform; }
+        #overlayMenu { display: none; position: fixed; inset: 0; background: var(--overlay); z-index: 10000; opacity: 0; transition: opacity 0.3s ease; }
+        .menu-link { position: relative; overflow: hidden; text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.95rem; padding: 12px 10px; border-bottom: 1px solid var(--surface-2); display: flex; align-items: center; gap: 12px; border-radius: 8px; background: transparent; border-left: none; border-right: none; border-top: none; transition: background 0.2s, color 0.2s; cursor: pointer; width: 100%; text-align: left; font-family: inherit; }
         .menu-link:hover { background: var(--surface-2); color: var(--blue-soft); }
         .menu-link svg { stroke: var(--text-subtle); width: 20px; height: 20px; transition: stroke 0.2s; }
         .menu-link:hover svg { stroke: var(--blue-soft); }
-        
-        .menu-titulo {
-            font-size: 0.75rem; font-weight: 800; color: var(--text-subtle);
-            text-transform: uppercase; letter-spacing: 1px; margin-top: 25px; margin-bottom: 5px; padding-left: 10px;
-        }
-        .onda-efeito {
-            position: absolute; border-radius: 50%; background: rgba(212, 175, 55, 0.4);
-            transform: scale(0); animation: ondaAgua 0.6s ease-out; pointer-events: none; z-index: 10;
-        }
+        .menu-titulo { font-size: 0.75rem; font-weight: 800; color: var(--text-subtle); text-transform: uppercase; letter-spacing: 1px; margin-top: 25px; margin-bottom: 5px; padding-left: 10px; }
+        .onda-efeito { position: absolute; border-radius: 50%; background: rgba(212, 175, 55, 0.4); transform: scale(0); animation: ondaAgua 0.6s ease-out; pointer-events: none; z-index: 10; }
         @keyframes ondaAgua { 100% { transform: scale(4); opacity: 0; } }
 
         /* ============================================================
-           5. HERO SECTION (Full Width Premium)
+           5. HERO SECTION (Formato VIVA)
            ============================================================ */
         .hero-moz {
-            background: linear-gradient(to bottom, rgba(15, 17, 21, 0.3) 0%, rgba(15, 17, 21, 0.85) 100%), url('ponte.jpg') center/cover no-repeat;
-            width: 100%;
-            min-height: 70vh;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            position: relative;
-            box-shadow: inset 0 -80px 60px -20px var(--bg);
+            background: linear-gradient(to right, rgba(15, 17, 21, 0.9) 0%, rgba(15, 17, 21, 0.6) 100%), url('ponte.jpg') center/cover no-repeat;
+            width: 92%; max-width: 1200px; min-height: 450px; margin: 25px auto; border-radius: 24px;
+            display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 40px 50px; box-sizing: border-box;
+            position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
         }
-        .hero-content {
-            max-width: 800px; padding: 40px 20px; position: relative; z-index: 2;
-            display: flex; flex-direction: column; align-items: center;
-        }
-        .badge-moz {
-            display: inline-flex; align-items: center; gap: 6px; 
-            background: rgba(227, 25, 55, 0.9); color: #fff;
-            font-weight: 700; font-size: 0.75rem; padding: 8px 16px; border-radius: 999px;
-            margin-bottom: 25px; letter-spacing: 0.5px; backdrop-filter: blur(4px);
-        }
-        .hero-moz h1 {
-            font-size: 4rem; font-weight: 800; color: #fff; line-height: 1.1;
-            margin: 0 0 20px 0; text-shadow: 0 4px 20px rgba(0,0,0,0.5);
-        }
-        .texto-ouro {
-            background: var(--gradient-gold); -webkit-background-clip: text;
-            background-clip: text; color: transparent;
-        }
-        .hero-moz p {
-            font-size: 1.1rem; color: #e2e8f0; margin: 0 auto 40px; max-width: 500px;
-            font-weight: 400; text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-        }
-        
-        .hero-trust-badges { display: flex; gap: 30px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+        .hero-content { max-width: 600px; position: relative; z-index: 2; text-align: left; }
+        .badge-moz { display: inline-flex; align-items: center; gap: 6px; background: rgba(227, 25, 55, 0.9); color: #fff; font-weight: 700; font-size: 0.75rem; padding: 8px 16px; border-radius: 999px; margin-bottom: 20px; letter-spacing: 0.5px; backdrop-filter: blur(4px); }
+        .hero-moz h1 { font-size: 3.8rem; font-weight: 800; color: #fff; line-height: 1.1; margin: 0 0 15px 0; text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .texto-ouro { background: var(--gradient-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero-moz p { font-size: 1.1rem; color: #e2e8f0; margin: 0 0 30px 0; max-width: 450px; font-weight: 400; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .hero-trust-badges { display: flex; gap: 25px; flex-wrap: wrap; margin-top: 10px; }
         .trust-item { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 0.85rem; font-weight: 500; opacity: 0.9; }
         .trust-item svg { stroke: var(--gold); }
 
@@ -228,62 +142,56 @@
            6. FILTROS
            ============================================================ */
         .filtros-container { display: flex; gap: 10px; margin: 30px auto; max-width: 90%; flex-wrap: wrap; }
-        .filtro-select {
-            flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 8px;
-            border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600;
-            color: var(--text); background-color: var(--surface); outline: none; appearance: none;
-            font-family: inherit; transition: var(--transition-theme);
-        }
+        .filtro-select { flex: 1; min-width: 120px; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600; color: var(--text); background-color: var(--surface); outline: none; appearance: none; font-family: inherit; transition: var(--transition-theme); }
 
         /* ============================================================
-           7. O NOVO VISUAL DOS CARTÕES (Estilo VIVA)
+           7. NOVO VISUAL DOS CARTÕES (Gerados pelo script.js)
            ============================================================ */
-        /* Isto aplica-se aos cartões que o script.js cria automaticamente */
-        #results > div, #listaVistos > div, #listaTopVendedores > div {
-            border: 1px solid var(--border) !important;
-            border-radius: 16px !important;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
-            background: var(--surface) !important;
-            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
-            overflow: hidden !important;
-            padding: 12px !important;
-        }
+        .result-card { display: flex; flex-direction: row; padding: 12px; gap: 15px; align-items: stretch; margin-bottom: 15px; cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; transition: transform 0.2s, box-shadow 0.2s; }
+        .result-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .card-image-wrapper { width: 110px; min-width: 110px; height: 130px; position: relative; }
+        .card-image-wrapper img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+        .foto-contador { position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.7); color: white; font-size: 0.6rem; padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+        
+        .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        .card-title { margin: 0; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Inter', sans-serif !important; font-weight: 700; color: var(--text); }
+        .card-tag { font-size: 0.65rem; background: var(--surface-2); padding: 3px 6px; border-radius: 4px; color: var(--text-muted); font-weight: 600; }
+        .card-location { font-size: 0.7rem; color: var(--text-muted); margin-left: 6px; }
+        .card-price { color: var(--green); font-weight: 900; font-size: 1.1rem; margin: 0; }
+        .card-subtext { color: var(--text-subtle); font-size: 0.65rem; margin: 0; }
+        
+        .card-actions { display: flex; gap: 6px; margin-top: 6px; }
+        .btn-card { flex: 1; border: none; border-radius: 8px; font-weight: 800; font-size: 0.75rem; cursor: pointer; padding: 8px 0; display: flex; justify-content: center; align-items: center; transition: opacity 0.2s; text-decoration: none; }
+        .btn-card:hover { opacity: 0.85; }
+        .btn-comprar { background: var(--green); color: white; }
+        .btn-orcamento { background: var(--blue); color: white; }
+        .btn-ligar { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-whatsapp { background: var(--whatsapp); color: white; }
+        .btn-avaliar-clean { background: transparent; color: var(--gold); border: 1px solid var(--gold); padding: 3px 8px; border-radius: 20px; font-size: 0.65rem; font-weight: 800; cursor: pointer; }
+        .badge-premium { background: var(--gradient-gold); color: #0f1115; font-size: 0.6rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; letter-spacing: 0.5px; }
+        .badge-empresa { background: #E0F2FE; color: #0369A1; font-size: 0.6rem; font-weight: 800; padding: 4px 8px; border-radius: 4px; }
+        
+        .card-top-vendedor { min-width: 130px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
+        .card-top-vendedor:hover { transform: translateY(-3px); }
+        .top-avatar { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid var(--gold); }
+        .top-avatar-initial { width: 55px; height: 55px; border-radius: 50%; background: var(--blue); color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem; margin-bottom: 10px; }
+        .top-nome { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px; }
+        .top-rating { color: var(--gold); font-weight: 800; font-size: 0.9rem; margin-top: 4px; }
+        .top-aval { font-size: 0.65rem; color: var(--text-subtle); }
 
-        /* Efeito flutuante suave ao tocar/passar o dedo */
-        #results > div:hover, #listaVistos > div:hover, #listaTopVendedores > div:hover {
-            transform: translateY(-5px) !important;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
-        }
-
-        /* Corrigir imagens dentro dos cartões */
-        #results img, #listaVistos img, #listaTopVendedores img {
-            border-radius: 12px !important;
-            object-fit: cover !important;
-        }
-
-        /* Corrigir textos e preços dentro dos cartões */
-        #results h3, #listaVistos h3, #listaTopVendedores h3 {
-            font-family: 'Inter', sans-serif !important;
-            font-weight: 700 !important;
-            color: var(--text) !important;
-            margin-bottom: 5px !important;
-        }
+        .card-visto { min-width: 140px; max-width: 140px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.2s; }
+        .card-visto:hover { transform: translateY(-3px); }
+        .card-visto img { width: 100%; height: 100px; object-fit: cover; }
+        .card-visto-content { padding: 10px; }
+        .card-visto-title { font-size: 0.75rem; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+        .card-visto-price { font-size: 0.8rem; color: var(--green); font-weight: 900; margin: 4px 0 0 0; }
 
         /* ============================================================
-           8. SCAFFOLDING DARK MODE (Modais)
+           8. SCAFFOLDING MODAIS E MOBILE FIXES
            ============================================================ */
-        body.dark-mode #modalTermos > div, body.dark-mode #modalOnboarding > div,
-        body.dark-mode #modalSuporte > div, body.dark-mode #modalPagamento > div,
-        body.dark-mode #modalOrcamento > div, body.dark-mode #modalInstalar > div {
-            background: var(--surface) !important; color: var(--text) !important;
-        }
-        body.dark-mode #modalTermos h2, body.dark-mode #modalOnboarding h2,
-        body.dark-mode #modalSuporte h3, body.dark-mode #modalPagamento h2,
-        body.dark-mode #modalOrcamento h2, body.dark-mode #modalInstalar h2 { color: var(--text) !important; }
+        body.dark-mode #modalTermos > div, body.dark-mode #modalOnboarding > div, body.dark-mode #modalSuporte > div, body.dark-mode #modalPagamento > div, body.dark-mode #modalOrcamento > div, body.dark-mode #modalInstalar > div { background: var(--surface) !important; color: var(--text) !important; }
+        body.dark-mode #modalTermos h2, body.dark-mode #modalOnboarding h2, body.dark-mode #modalSuporte h3, body.dark-mode #modalPagamento h2, body.dark-mode #modalOrcamento h2, body.dark-mode #modalInstalar h2 { color: var(--text) !important; }
 
-        /* ============================================================
-           9. CORREÇÕES MOBILE CRÍTICAS
-           ============================================================ */
         @media (max-width: 768px) {
             .header-container { flex-wrap: wrap; padding: 10px 15px; }
             .logo-img { height: 32px; }
@@ -294,21 +202,15 @@
         }
 
         @media (max-width: 600px) {
-            .hero-moz { min-height: 60vh; padding: 40px 20px; }
-            .hero-moz h1 { font-size: 2.5rem !important; }
-            .hero-moz p { font-size: 1rem !important; margin-bottom: 30px; }
-            .hero-trust-badges { gap: 15px; flex-direction: column; align-items: center; }
+            .hero-moz { width: 92% !important; min-height: 400px; padding: 30px 20px; align-items: center; text-align: center; border-radius: 20px; }
+            .hero-content { text-align: center; display: flex; flex-direction: column; align-items: center; }
+            .hero-moz h1 { font-size: 2.4rem !important; }
+            .hero-moz p { font-size: 1rem !important; }
+            .hero-trust-badges { justify-content: center; gap: 12px; flex-direction: column; }
             .filtros-container { flex-direction: column; }
         }
 
-        /* Botão Temporário de Tema (Sol/Lua) */
-        #btnToggleTema {
-            position: fixed; bottom: 20px; left: 20px; z-index: 9999;
-            background: var(--surface); border: 1px solid var(--border);
-            color: var(--text); width: 45px; height: 45px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: var(--shadow-md); cursor: pointer;
-        }
+        #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); cursor: pointer; }
     </style>
 </head>
 
@@ -317,18 +219,9 @@
     <!-- TOP BAR -->
     <div class="top-bar">
         <div class="top-bar-content">
-            <span class="top-bar-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Pagamento Protegido
-            </span>
-            <span class="top-bar-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Suporte 24/7
-            </span>
-            <span class="top-bar-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                100% Moçambicano
-            </span>
+            <span class="top-bar-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pagamento Protegido</span>
+            <span class="top-bar-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte 24/7</span>
+            <span class="top-bar-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> 100% Moçambicano</span>
         </div>
     </div>
 
@@ -338,18 +231,14 @@
             <a href="index.html" class="logo-header">
                 <img src="logo-mzlink.png" alt="MZLINK" class="logo-img">
             </a>
-
             <div class="header-search">
                 <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                 <input type="text" id="searchInput" placeholder="O que você procura?">
                 <button id="searchButton" aria-label="Pesquisar">Pesquisar</button>
             </div>
-
             <div class="header-actions">
                 <span class="saudacao">Olá, <span id="nomeUserTopo">...</span></span>
-                <span id="sinoNotificacoes" class="sino-notificacao" onclick="window.location.href='perfil.html'" style="display: none;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </span>
+                <span id="sinoNotificacoes" class="sino-notificacao" onclick="window.location.href='perfil.html'" style="display: none;"></span>
                 <span data-badge-premium></span>
                 <button id="btnAbrirMenu" class="btn-menu-ios" aria-label="Abrir Menu">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -363,73 +252,34 @@
     <div id="menuLateral">
         <div style="background: var(--gradient-gold); padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <strong style="font-size: 1.4rem; color: #0f1115; letter-spacing: 2px; font-family: 'Playfair Display', serif;">MZLINK</strong>
-            <button id="btnFecharMenu" style="background: #0f1115; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; color: var(--gold); display: flex; justify-content: center; align-items: center;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+            <button id="btnFecharMenu" style="background: #0f1115; border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; color: var(--gold); display: flex; justify-content: center; align-items: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-        
-        <a href="publicar.html" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Publicar Anúncio
-        </a>
-        <a href="perfil.html" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> O Meu Perfil
-        </a>
-        <a href="#" class="menu-link" id="linkMenuSuporte">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte MZLINK
-        </a>
-        <a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Comunidade VIP
-        </a>
-        
+        <a href="publicar.html" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Publicar Anúncio</a>
+        <a href="perfil.html" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> O Meu Perfil</a>
+        <a href="#" class="menu-link" id="linkMenuSuporte"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte MZLINK</a>
+        <a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Comunidade VIP</a>
         <div class="menu-titulo">Área Premium</div>
-        <a href="premium.html" class="menu-link" id="linkMenuPremium">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Ativar Premium
-        </a>
-        
+        <a href="premium.html" class="menu-link" id="linkMenuPremium"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Ativar Premium</a>
         <div class="menu-titulo">Categorias</div>
-        <a href="#" onclick="filtrarCategoria('produtos'); return false;" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Produtos
-        </a>
-        <a href="#" onclick="filtrarCategoria('servicos'); return false;" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Serviços
-        </a>
-        <a href="#" onclick="filtrarCategoria('vendedores'); return false;" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Vendedores
-        </a>
-        <a href="#" onclick="filtrarCategoria('profissionais'); return false;" class="menu-link">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profissionais
-        </a>
-        
-        <a href="login.html" class="menu-link" style="margin-top: 20px; border-top: 1px solid var(--border);">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Entrar / Registar
-        </a>
-        <a href="#" id="btnSairMenu" class="menu-link" style="color: var(--red);">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke: var(--red);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Terminar Sessão
-        </a>
+        <a href="#" onclick="filtrarCategoria('produtos'); return false;" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Produtos</a>
+        <a href="#" onclick="filtrarCategoria('servicos'); return false;" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Serviços</a>
+        <a href="#" onclick="filtrarCategoria('vendedores'); return false;" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Vendedores</a>
+        <a href="#" onclick="filtrarCategoria('profissionais'); return false;" class="menu-link"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profissionais</a>
+        <a href="login.html" class="menu-link" style="margin-top: 20px; border-top: 1px solid var(--border);"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Entrar / Registar</a>
+        <a href="#" id="btnSairMenu" class="menu-link" style="color: var(--red);"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke: var(--red);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Terminar Sessão</a>
     </div>
 
     <main>
-        <!-- HERO SECTION (Full Width Premium com a ponte) -->
+        <!-- HERO SECTION (VIVA Style) -->
         <section class="hero-moz">
             <div class="hero-content">
                 <div class="badge-moz">100% Moçambicano</div>
                 <h1>Encontre, Compare,<br><span class="texto-ouro">Resolva.</span></h1>
                 <p>Produtos, serviços e profissionais de confiança perto de ti.</p>
-                
-                <!-- Selos de Confiança (Estilo VIVA) -->
                 <div class="hero-trust-badges">
-                    <div class="trust-item">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span>Compra Protegida</span>
-                    </div>
-                    <div class="trust-item">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        <span>Melhores Preços</span>
-                    </div>
-                    <div class="trust-item">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        <span>Confiança Total</span>
-                    </div>
+                    <div class="trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>Compra Protegida</span></div>
+                    <div class="trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Melhores Preços</span></div>
+                    <div class="trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Confiança Total</span></div>
                 </div>
             </div>
         </section>
@@ -493,16 +343,14 @@
             </select>
         </div>
 
-        <!-- ONDE OS CARTÕES SÃO INJETADOS PELO SCRIPT.JS -->
+        <!-- ONDE OS CARTÕES SÃO INJETADOS -->
         <div id="results"></div>
     </main>
 
-    <!-- BOTÃO VOLTAR AO TOPO -->
+    <!-- BOTÕES FLUTUANTES -->
     <button id="btnTopo" title="Voltar ao topo" style="position: fixed; bottom: 20px; right: 20px; z-index: 99; background-color: var(--gold); color: #0f1115; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; display: none; box-shadow: var(--shadow-md);">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top: 5px;"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
-
-    <!-- BOTÃO DE TESTE PARA O MODO ESCURO (Sol/Lua) -->
     <button id="btnToggleTema" onclick="toggleDarkMode()" aria-label="Alternar Tema">
         <svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
@@ -532,7 +380,6 @@
         <div style="background: var(--surface); border-radius: 20px; padding: 30px 20px; max-width: 420px; width: 100%; text-align: center; border-top: 6px solid var(--gold); color: var(--text);">
             <h2 style="font-size: 1.6rem; margin-bottom: 10px;">Bem-vindo ao MZLINK!</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Siga estes 3 passos para começar a vender com segurança.</p>
-            
             <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid var(--blue);">
                 <div style="background: var(--blue); color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">1</div>
                 <div><strong style="color: var(--text); font-size: 0.9rem;">Cria o teu Perfil</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">Menu > "O Meu Perfil".</p></div>
@@ -549,9 +396,8 @@
         </div>
     </div>
 
-    <!-- BOTÃO E MODAL DE INSTALAR -->
+    <!-- INSTALAR -->
     <button id="btnInstalarApp" onclick="abrirModalInstalar()" style="position: fixed; top: 75px; right: 15px; z-index: 9999; background: var(--gradient-gold); color: #0f1115; font-weight: 800; font-size: 0.75rem; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 4px;">Instalar App</button>
-
     <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center;">
         <div style="background: var(--surface); border: 2px solid var(--gold); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <button onclick="fecharModalInstalar()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -561,7 +407,7 @@
         </div>
     </div>
 
-    <!-- MODAL SUPORTE -->
+    <!-- SUPORTE -->
     <div id="modalSuporte" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10005; justify-content: center; align-items: flex-end;">
         <div style="background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; padding: 25px; color: var(--text);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
@@ -573,7 +419,7 @@
         </div>
     </div>
 
-    <!-- MODAL PAGAMENTO -->
+    <!-- PAGAMENTO -->
     <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -591,7 +437,7 @@
         </div>
     </div>
 
-    <!-- MODAL ORÇAMENTO -->
+    <!-- ORÇAMENTO -->
     <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -604,26 +450,22 @@
             <button id="btnEnviarOrcamento" style="width: 100%; background: var(--whatsapp); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
         </div>
     </div>
-    
+
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="sessao.js" charset="UTF-8"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=23"></script>
+    <script src="script.js?v=24"></script>
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
     <script>
-        /* Lógica do Tema (Dark Mode) */
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (stored === 'dark' || (!stored && prefersDark)) {
-                document.body.classList.add('dark-mode');
-            } else if (stored === 'light') {
-                document.body.classList.add('light-mode');
-            }
+            if (stored === 'dark' || (!stored && prefersDark)) { document.body.classList.add('dark-mode'); } 
+            else if (stored === 'light') { document.body.classList.add('light-mode'); }
             atualizarIconeTema();
         })();
 
@@ -644,104 +486,32 @@
             }
         }
 
-        /* Menu Lateral (GSAP) */
-        const btnAbrirMenu = document.getElementById('btnAbrirMenu'); 
-        const btnFecharMenu = document.getElementById('btnFecharMenu'); 
-        const menuLateral = document.getElementById('menuLateral'); 
-        const overlayMenu = document.getElementById('overlayMenu');
-        
-        function criarOnda(e) { 
-            const el = e.currentTarget; 
-            const rect = el.getBoundingClientRect(); 
-            const onda = document.createElement('span'); 
-            onda.classList.add('onda-efeito'); 
-            const tamanho = Math.max(rect.width, rect.height) * 2; 
-            onda.style.width = onda.style.height = `${tamanho}px`; 
-            onda.style.left = `${e.clientX - rect.left - tamanho / 2}px`; 
-            onda.style.top = `${e.clientY - rect.top - tamanho / 2}px`; 
-            el.appendChild(onda); 
-            setTimeout(() => { onda.remove(); }, 600); 
-        }
-        
+        const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
+        function criarOnda(e) { const el = e.currentTarget; const rect = el.getBoundingClientRect(); const onda = document.createElement('span'); onda.classList.add('onda-efeito'); const tamanho = Math.max(rect.width, rect.height) * 2; onda.style.width = onda.style.height = `${tamanho}px`; onda.style.left = `${e.clientX - rect.left - tamanho / 2}px`; onda.style.top = `${e.clientY - rect.top - tamanho / 2}px`; el.appendChild(onda); setTimeout(() => { onda.remove(); }, 600); }
         document.querySelectorAll('.menu-link').forEach(link => { link.addEventListener('click', criarOnda); });
+        function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3, ease: "power2.out" }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
+        function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3, ease: "power2.in" }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, ease: "power2.in", onComplete: () => { overlayMenu.style.display = 'none'; }}); }
+        btnAbrirMenu.addEventListener('click', abrirMenu); btnFecharMenu.addEventListener('click', fecharMenu); overlayMenu.addEventListener('click', fecharMenu);
+        function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
 
-        function abrirMenu() { 
-            overlayMenu.style.display = 'block'; 
-            gsap.to(overlayMenu, { opacity: 1, duration: 0.3, ease: "power2.out" });
-            gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); 
-        }
-
-        function fecharMenu() { 
-            gsap.to(overlayMenu, { opacity: 0, duration: 0.3, ease: "power2.in" });
-            gsap.to(menuLateral, { x: "-100%", duration: 0.3, ease: "power2.in", onComplete: () => {
-                overlayMenu.style.display = 'none'; 
-            }});
-        }
-        
-        btnAbrirMenu.addEventListener('click', abrirMenu); 
-        btnFecharMenu.addEventListener('click', fecharMenu); 
-        overlayMenu.addEventListener('click', fecharMenu);
-        
-        function filtrarCategoria(categoria) { 
-            const dropdown = document.getElementById("filtroCategoria"); 
-            if (dropdown) { 
-                dropdown.value = categoria; 
-                dropdown.dispatchEvent(new Event('change')); 
-            } 
-            fecharMenu(); 
-            document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
-        }
-
-        /* Modais & Suporte */
         function aceitarTermos() { localStorage.setItem('mzlink_termos_aceites', 'sim'); document.getElementById('modalTermos').style.display = 'none'; }
         function aceitarTutorial() { localStorage.setItem('mzlink_tutorial_visto', 'sim'); document.getElementById('modalOnboarding').style.display = 'none'; }
-        
         document.addEventListener("DOMContentLoaded", () => { 
             const aceite = localStorage.getItem('mzlink_termos_aceites'); 
             if (aceite !== 'sim') document.getElementById('modalTermos').style.display = 'flex'; 
-            else {
-                const sessao = localStorage.getItem('mzlink_sessao');
-                const tutorialVisto = localStorage.getItem('mzlink_tutorial_visto');
-                if (sessao && tutorialVisto !== 'sim') { setTimeout(() => { document.getElementById('modalOnboarding').style.display = 'flex'; }, 1500); }
-            }
+            else { const sessao = localStorage.getItem('mzlink_sessao'); const tutorialVisto = localStorage.getItem('mzlink_tutorial_visto'); if (sessao && tutorialVisto !== 'sim') { setTimeout(() => { document.getElementById('modalOnboarding').style.display = 'flex'; }, 1500); } }
         });
 
         document.getElementById('linkMenuSuporte').onclick = (e) => { e.preventDefault(); fecharMenu(); document.getElementById('modalSuporte').style.display = 'flex'; };
         document.getElementById('fecharSuporte').onclick = () => { document.getElementById('modalSuporte').style.display = 'none'; };
-        
         document.getElementById('btnEnviarSuporte').onclick = async () => { 
-            const btn = document.getElementById('btnEnviarSuporte'); 
-            const msg = document.getElementById('txtMensagemSuporte').value.trim(); 
-            if (!msg) return alert("Escreve uma mensagem!"); 
-            btn.innerText = "A enviar..."; btn.disabled = true; 
-            try { 
-                const sessao = await MZ.sessaoValida(); 
-                if (!sessao) { alert("Precisas de fazer login!"); window.location.href = "login.html"; return; } 
-                const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } }); 
-                const user = await userRes.json(); 
-                const r = await fetch(MZ.url + "/rest/v1/suporte", { method: "POST", headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ user_id: user.id, email: user.email, mensagem: msg }) }); 
-                if (r.ok) { alert("Enviado com sucesso!"); document.getElementById('txtMensagemSuporte').value = ""; document.getElementById('modalSuporte').style.display = 'none'; } 
-                else { alert("Erro ao enviar."); } 
-            } catch (e) { alert("Erro de rede."); } 
-            finally { btn.innerText = "Enviar Mensagem"; btn.disabled = false; } 
+            const btn = document.getElementById('btnEnviarSuporte'); const msg = document.getElementById('txtMensagemSuporte').value.trim(); if (!msg) return alert("Escreve uma mensagem!"); btn.innerText = "A enviar..."; btn.disabled = true; 
+            try { const sessao = await MZ.sessaoValida(); if (!sessao) { alert("Precisas de fazer login!"); window.location.href = "login.html"; return; } const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } }); const user = await userRes.json(); const r = await fetch(MZ.url + "/rest/v1/suporte", { method: "POST", headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ user_id: user.id, email: user.email, mensagem: msg }) }); if (r.ok) { alert("Enviado com sucesso!"); document.getElementById('txtMensagemSuporte').value = ""; document.getElementById('modalSuporte').style.display = 'none'; } else { alert("Erro ao enviar."); } } catch (e) { alert("Erro de rede."); } finally { btn.innerText = "Enviar Mensagem"; btn.disabled = false; } 
         };
 
-        let deferredPrompt; 
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-        
-        function abrirModalInstalar() { document.getElementById('modalInstalar').style.display = 'flex'; } 
-        function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
-        
-        async function triggerInstalar() { 
-            if (deferredPrompt) { 
-                deferredPrompt.prompt(); 
-                const { outcome } = await deferredPrompt.userChoice; 
-                if (outcome === 'accepted') { fecharModalInstalar(); } 
-                deferredPrompt = null; 
-            } else { 
-                alert("Para instalar:\n\n1. Toque nos 3 pontinhos do Chrome.\n2. Escolha 'Instalar aplicação'."); 
-            } 
-        }
+        let deferredPrompt; window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+        function abrirModalInstalar() { document.getElementById('modalInstalar').style.display = 'flex'; } function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
+        async function triggerInstalar() { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') { fecharModalInstalar(); } deferredPrompt = null; } else { alert("Para instalar:\n\n1. Toque nos 3 pontinhos do Chrome.\n2. Escolha 'Instalar aplicação'."); } }
     </script>
 </body>
-    </html>
+                                                                                                                                                                         </html>
