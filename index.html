@@ -14,7 +14,7 @@
     <meta property="og:description" content="A plataforma 100% Moçambicana.">
     <meta property="og:image" content="https://mzlink.co.mz/ponte.jpg">
     
-    <!-- Fontes Premium: Inter (texto) + Playfair Display (títulos) -->
+    <!-- Fontes Premium -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
            1. DESIGN TOKENS (Light, Dark & System)
            ============================================================ */
         :root {
-            --bg: #faf9f6; /* Creme suave estilo VIVA */
+            --bg: #faf9f6; /* Creme suave */
             --surface: #ffffff;
             --surface-2: #f1f5f9;
             --surface-3: #e2e8f0;
@@ -81,18 +81,9 @@
 
         @media (prefers-color-scheme: dark) {
             body:not(.light-mode):not(.dark-mode) {
-                --bg: #0b0d10;
-                --surface: #16191f;
-                --surface-2: #1e222a;
-                --surface-3: #2a2f38;
-                --border: #2a2f38;
-                --border-strong: #3a4049;
-                --text: #f1f5f9;
-                --text-muted: #a1a9b8;
-                --text-subtle: #6b7280;
-                --blue-soft: #8ba6ff;
-                --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.40);
-                --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
+                --bg: #0b0d10; --surface: #16191f; --surface-2: #1e222a; --surface-3: #2a2f38;
+                --border: #2a2f38; --border-strong: #3a4049; --text: #f1f5f9; --text-muted: #a1a9b8; --text-subtle: #6b7280;
+                --blue-soft: #8ba6ff; --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.40); --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
             }
         }
 
@@ -111,49 +102,30 @@
         h1, h2, h3 { font-family: 'Playfair Display', serif; }
 
         /* ============================================================
-           3. TOP BAR & HEADER PREMIUM (Estilo VIVA / iOS)
+           3. TOP BAR & HEADER PREMIUM
            ============================================================ */
         .top-bar {
-            background: #0f1115;
-            color: var(--gold);
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 8px 20px;
-            display: flex;
-            justify-content: center;
+            background: #0f1115; color: var(--gold); font-size: 0.75rem;
+            font-weight: 600; padding: 8px 20px; display: flex; justify-content: center;
         }
         .top-bar-content { display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; }
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
         .top-bar-item svg { stroke: var(--gold); }
 
         .header-premium {
-            background: var(--bg);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 999;
-            transition: background 0.3s;
+            background: var(--bg); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 999; transition: background 0.3s;
         }
         .header-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 15px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
+            max-width: 1200px; margin: 0 auto; padding: 15px 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
         }
         .logo-img { height: 40px; width: auto; object-fit: contain; }
         
         .header-search {
-            flex: 1;
-            max-width: 600px;
-            display: flex;
-            align-items: center;
-            background: var(--surface);
-            border: 1px solid var(--border-strong);
-            border-radius: 999px;
-            padding: 4px 4px 4px 16px;
+            flex: 1; max-width: 600px; display: flex; align-items: center;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: 999px; padding: 4px 4px 4px 16px;
             transition: border-color 0.2s, box-shadow 0.2s;
         }
         .header-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
@@ -218,7 +190,7 @@
         @keyframes ondaAgua { 100% { transform: scale(4); opacity: 0; } }
 
         /* ============================================================
-           5. HERO SECTION (Limpo, sem search duplicada)
+           5. HERO SECTION
            ============================================================ */
         .hero-moz {
             background: linear-gradient(rgba(15, 17, 21, 0.75), rgba(15, 17, 21, 0.9)), url('ponte.jpg') center/cover no-repeat;
@@ -245,7 +217,7 @@
         }
 
         /* ============================================================
-           6. FILTROS E RESTANTE UI (Scaffolding)
+           6. FILTROS
            ============================================================ */
         .filtros-container { display: flex; gap: 10px; margin: 30px auto; max-width: 90%; flex-wrap: wrap; }
         .filtro-select {
@@ -255,7 +227,9 @@
             font-family: inherit; transition: var(--transition-theme);
         }
 
-        /* Modais & Footer Scaffolding (Dark Mode) */
+        /* ============================================================
+           7. SCAFFOLDING & DARK MODE FIXES
+           ============================================================ */
         body.dark-mode #modalTermos > div, body.dark-mode #modalOnboarding > div,
         body.dark-mode #modalSuporte > div, body.dark-mode #modalPagamento > div,
         body.dark-mode #modalOrcamento > div {
@@ -265,27 +239,45 @@
         body.dark-mode #modalSuporte h3, body.dark-mode #modalPagamento h2,
         body.dark-mode #modalOrcamento h2 { color: var(--text) !important; }
 
-        /* Botão Temporário de Tema (Para testares no telemóvel) */
+        /* Forçar o Dark Mode nos Cartões (Gerados pelo script.js) */
+        body.dark-mode #listaVistos > div,
+        body.dark-mode #listaTopVendedores > div,
+        body.dark-mode #results > div,
+        body.dark-mode #results > div > div {
+            background-color: var(--surface) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+        }
+        body.dark-mode #listaVistos h3, body.dark-mode #listaTopVendedores h3,
+        body.dark-mode #results h3 { color: var(--text) !important; }
+        body.dark-mode #listaVistos p, body.dark-mode #listaTopVendedores p { color: var(--text-muted) !important; }
+
+        /* ============================================================
+           8. CORREÇÕES MOBILE CRÍTICAS
+           ============================================================ */
+        @media (max-width: 768px) {
+            .header-container { flex-wrap: wrap; padding: 10px 15px; }
+            .logo-img { height: 32px; }
+            .header-actions { margin-left: auto; }
+            .saudacao, #btnInstalarApp { display: none !important; }
+            .header-search { order: 3; width: 100%; max-width: 100%; margin-top: 10px; }
+            .top-bar-content { gap: 10px; font-size: 0.65rem; }
+        }
+
+        @media (max-width: 600px) {
+            .hero-moz { width: 95% !important; padding: 40px 15px !important; margin: 15px auto !important; }
+            .hero-moz h1 { font-size: 2rem !important; }
+            .hero-moz p { font-size: 0.9rem !important; }
+            .filtros-container { flex-direction: column; }
+        }
+
+        /* Botão Temporário de Tema (Sol/Lua) */
         #btnToggleTema {
             position: fixed; bottom: 20px; left: 20px; z-index: 9999;
             background: var(--surface); border: 1px solid var(--border);
             color: var(--text); width: 45px; height: 45px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             box-shadow: var(--shadow-md); cursor: pointer;
-        }
-
-        /* ============================================================
-           7. RESPONSIVO
-           ============================================================ */
-        @media (max-width: 768px) {
-            .saudacao { display: none; }
-            .hero-moz h1 { font-size: 2.2rem; }
-            .top-bar-content { gap: 10px; font-size: 0.65rem; }
-            .header-container { padding: 10px 15px; gap: 10px; }
-            .header-search { padding: 2px 2px 2px 12px; }
-            .header-search button { padding: 8px 14px; font-size: 0.75rem; }
-            .filtros-container { flex-direction: column; }
-            .hero-moz { width: 88%; padding: 40px 15px; }
         }
     </style>
 </head>
@@ -335,7 +327,7 @@
         </div>
     </header>
 
-    <!-- MENU LATERAL (Com SVGs em vez de Emojis) -->
+    <!-- MENU LATERAL -->
     <div id="overlayMenu"></div>
     <div id="menuLateral">
         <div style="background: var(--gradient-gold); padding: 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -381,328 +373,327 @@
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Entrar / Registar
         </a>
         <a href="#" id="btnSairMenu" class="menu-link" style="color: var(--red);">
-                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke: var(--red);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Terminar Sessão
-            </a>
-        </div> <!-- Fim do Menu Lateral -->
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke: var(--red);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Terminar Sessão
+        </a>
+    </div>
 
-        <main>
-            <!-- HERO SECTION (Com a imagem da ponte) -->
-            <section class="hero-moz">
-                <div class="badge-moz">100% Moçambicano</div>
-                <h1>Encontre, Compare,<br><span class="texto-ouro">Resolva.</span></h1>
-                <p>Produtos, serviços e profissionais de confiança perto de ti.</p>
-            </section>
+    <main>
+        <!-- HERO SECTION (Com a imagem da ponte) -->
+        <section class="hero-moz">
+            <div class="badge-moz">100% Moçambicano</div>
+            <h1>Encontre, Compare,<br><span class="texto-ouro">Resolva.</span></h1>
+            <p>Produtos, serviços e profissionais de confiança perto de ti.</p>
+        </section>
 
-            <!-- PROVA SOCIAL -->
-            <section style="padding: 10px 20px 20px; text-align: center; max-width: 900px; margin: 0 auto;">
-                <div id="provaSocial" style="background: var(--surface); color: var(--text); padding: 10px 20px; border-radius: 999px; display: inline-block; font-weight: 700; font-size: 0.85rem; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">A carregar...</div>
-            </section>
+        <!-- PROVA SOCIAL -->
+        <section style="padding: 10px 20px 20px; text-align: center; max-width: 900px; margin: 0 auto;">
+            <div id="provaSocial" style="background: var(--surface); color: var(--text); padding: 10px 20px; border-radius: 999px; display: inline-block; font-weight: 700; font-size: 0.85rem; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: var(--shadow-sm);">A carregar...</div>
+        </section>
 
-            <!-- VISTOS RECENTEMENTE -->
-            <section id="seccaoVistos" style="display: none; padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;">
-                <h2 style="color: var(--text); font-size: 1.5rem; margin-bottom: 15px;">Vistos Recentemente</h2>
-                <div id="listaVistos" style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; text-align: left;"></div>
-            </section>
+        <!-- VISTOS RECENTEMENTE -->
+        <section id="seccaoVistos" style="display: none; padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;">
+            <h2 style="color: var(--text); font-size: 1.5rem; margin-bottom: 15px;">Vistos Recentemente</h2>
+            <div id="listaVistos" style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; text-align: left;"></div>
+        </section>
 
-            <!-- TOP VENDEDORES -->
-            <section id="seccaoTopVendedores" style="display: none; padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;">
-                <h2 style="color: var(--text); font-size: 1.5rem; margin-bottom: 20px;">Top Vendedores do Mês</h2>
-                <div id="listaTopVendedores" style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px;"></div>
-            </section>
+        <!-- TOP VENDEDORES -->
+        <section id="seccaoTopVendedores" style="display: none; padding: 20px; max-width: 900px; margin: 0 auto; text-align: center;">
+            <h2 style="color: var(--text); font-size: 1.5rem; margin-bottom: 20px;">Top Vendedores do Mês</h2>
+            <div id="listaTopVendedores" style="display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px;"></div>
+        </section>
 
-            <!-- BANNER COMUNIDADE WHATSAPP -->
-            <section style="padding: 10px 20px 30px; max-width: 900px; margin: 0 auto;">
-                <div style="background: linear-gradient(135deg, #075E54, #128C7E); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: 200px; text-align: left;">
-                        <h3 style="color: #fff; margin: 0 0 5px 0; font-size: 1.2rem;">Comunidade MZLINK</h3>
-                        <p style="color: #d1fae5; margin: 0; font-size: 0.85rem;">Entre no nosso grupo VIP para novidades e suporte exclusivo.</p>
-                    </div>
-                    <a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" style="background: #25D366; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.9rem;">Entrar no Grupo</a>
+        <!-- BANNER COMUNIDADE WHATSAPP -->
+        <section style="padding: 10px 20px 30px; max-width: 900px; margin: 0 auto;">
+            <div style="background: linear-gradient(135deg, #075E54, #128C7E); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 200px; text-align: left;">
+                    <h3 style="color: #fff; margin: 0 0 5px 0; font-size: 1.2rem;">Comunidade MZLINK</h3>
+                    <p style="color: #d1fae5; margin: 0; font-size: 0.85rem;">Entre no nosso grupo VIP para novidades e suporte exclusivo.</p>
                 </div>
-            </section>
-
-            <!-- FILTROS -->
-            <div class="filtros-container">
-                <select id="filtroCategoria" class="filtro-select">
-                    <option value="">Todas as Categorias</option>
-                    <option value="produtos">Produtos</option>
-                    <option value="servicos">Serviços</option>
-                    <option value="vendedores">Vendedores</option>
-                    <option value="profissionais">Profissionais</option>
-                    <option value="instituicoes">Instituições</option>
-                    <option value="empresas">Empresas</option>
-                </select>
-                <select id="filtroProvincia" class="filtro-select">
-                    <option value="">Todas as Províncias</option>
-                    <option value="Maputo">Maputo</option>
-                    <option value="Gaza">Gaza</option>
-                    <option value="Inhambane">Inhambane</option>
-                    <option value="Sofala">Sofala</option>
-                    <option value="Manica">Manica</option>
-                    <option value="Tete">Tete</option>
-                    <option value="Zambézia">Zambézia</option>
-                    <option value="Nampula">Nampula</option>
-                    <option value="Niassa">Niassa</option>
-                    <option value="Cabo Delgado">Cabo Delgado</option>
-                </select>
-                <select id="filtroOrdenacao" class="filtro-select">
-                    <option value="recentes">Mais Recentes</option>
-                    <option value="menor_preco">Preço: Menor</option>
-                    <option value="maior_preco">Preço: Maior</option>
-                </select>
+                <a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" style="background: #25D366; color: #fff; padding: 12px 20px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 0.9rem;">Entrar no Grupo</a>
             </div>
+        </section>
 
-            <!-- ONDE OS CARTÕES DE ANÚNCIOS SÃO INJETADOS PELO SCRIPT.JS -->
-            <div id="results"></div>
-        </main>
-
-        <!-- BOTÃO VOLTAR AO TOPO -->
-        <button id="btnTopo" title="Voltar ao topo" style="position: fixed; bottom: 20px; right: 20px; z-index: 99; background-color: var(--gold); color: #0f1115; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; display: none; box-shadow: var(--shadow-md);">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top: 5px;"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        </button>
-
-        <!-- BOTÃO DE TESTE PARA O MODO ESCURO (Sol/Lua) -->
-        <button id="btnToggleTema" onclick="toggleDarkMode()" aria-label="Alternar Tema" style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md); cursor: pointer;">
-            <svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-
-        <!-- RODAPÉ -->
-        <footer class="rodape-mzlink" style="background: #0f1115; color: #c9ccd3; padding: 40px 20px; text-align: center; margin-top: 60px; border-top: 1px solid var(--gold);">
-            <strong style="color: var(--gold); font-size: 1.4rem; font-family: 'Playfair Display', serif;">MZLINK</strong>
-            <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 MZLINK · Feito em Moçambique</p>
-            <div style="margin-top: 20px;">
-                <a href="termos.html" style="color: #94a3b8; text-decoration: none; font-size: 0.85rem;">Termos e Condições</a>
-            </div>
-        </footer>
-
-        <!-- POPUP DE TERMOS -->
-        <div id="modalTermos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10010; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-            <div style="background: var(--surface); border-radius: 20px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative; color: var(--text);">
-                <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Termos e Condições</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; text-align: left; line-height: 1.5;">Para usar o MZLINK e comprar com <strong>Pagamento Protegido</strong>, precisas de aceitar as nossas regras de segurança, taxas de comissão (4%) e política de privacidade.</p>
-                <a href="termos.html" target="_blank" style="display: block; margin-bottom: 20px; color: var(--blue-soft); font-weight: 600;">Ler os Termos Completos</a>
-                <button onclick="aceitarTermos()" style="width: 100%; background: var(--text); color: var(--bg); font-weight: 700; padding: 15px; border-radius: 10px; border: none; cursor: pointer; margin-bottom: 10px;">Aceito os Termos</button>
-                <button onclick="window.location.href='https://www.google.com'" style="width: 100%; background: none; color: var(--text-subtle); font-weight: 600; padding: 10px 0; border: none; cursor: pointer;">Não aceito (Sair)</button>
-            </div>
+        <!-- FILTROS -->
+        <div class="filtros-container">
+            <select id="filtroCategoria" class="filtro-select">
+                <option value="">Todas as Categorias</option>
+                <option value="produtos">Produtos</option>
+                <option value="servicos">Serviços</option>
+                <option value="vendedores">Vendedores</option>
+                <option value="profissionais">Profissionais</option>
+                <option value="instituicoes">Instituições</option>
+                <option value="empresas">Empresas</option>
+            </select>
+            <select id="filtroProvincia" class="filtro-select">
+                <option value="">Todas as Províncias</option>
+                <option value="Maputo">Maputo</option>
+                <option value="Gaza">Gaza</option>
+                <option value="Inhambane">Inhambane</option>
+                <option value="Sofala">Sofala</option>
+                <option value="Manica">Manica</option>
+                <option value="Tete">Tete</option>
+                <option value="Zambézia">Zambézia</option>
+                <option value="Nampula">Nampula</option>
+                <option value="Niassa">Niassa</option>
+                <option value="Cabo Delgado">Cabo Delgado</option>
+            </select>
+            <select id="filtroOrdenacao" class="filtro-select">
+                <option value="recentes">Mais Recentes</option>
+                <option value="menor_preco">Preço: Menor</option>
+                <option value="maior_preco">Preço: Maior</option>
+            </select>
         </div>
 
-        <!-- TUTORIAL DE BOAS-VINDAS -->
-        <div id="modalOnboarding" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10020; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-            <div style="background: var(--surface); border-radius: 20px; padding: 30px 20px; max-width: 420px; width: 100%; text-align: center; border-top: 6px solid var(--gold); color: var(--text);">
-                <h2 style="font-size: 1.6rem; margin-bottom: 10px;">Bem-vindo ao MZLINK!</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Siga estes 3 passos para começar a vender com segurança.</p>
-                
-                <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid var(--blue);">
-                    <div style="background: var(--blue); color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">1</div>
-                    <div><strong style="color: var(--text); font-size: 0.9rem;">Cria o teu Perfil</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">Menu > "O Meu Perfil".</p></div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid var(--gold);">
-                    <div style="background: var(--gold); color: #0f1115; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">2</div>
-                    <div><strong style="color: var(--text); font-size: 0.9rem;">Publica o teu Anúncio</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">Menu > "Publicar Anúncio".</p></div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 25px; border-left: 4px solid var(--green);">
-                    <div style="background: var(--green); color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">3</div>
-                    <div><strong style="color: var(--text); font-size: 0.9rem;">Vende com Proteção</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">O dinheiro fica seguro no MZLINK.</p></div>
-                </div>
-                <button onclick="aceitarTutorial()" style="width: 100%; background: var(--gradient-gold); color: #0f1115; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Entendi, Vamos a Isso!</button>
-            </div>
-        </div>
+        <!-- ONDE OS CARTÕES DE ANÚNCIOS SÃO INJETADOS PELO SCRIPT.JS -->
+        <div id="results"></div>
+    </main>
 
-        <!-- BOTÃO E MODAL DE INSTALAR -->
-        <button id="btnInstalarApp" onclick="abrirModalInstalar()" style="position: fixed; top: 75px; right: 15px; z-index: 9999; background: var(--gradient-gold); color: #0f1115; font-weight: 800; font-size: 0.75rem; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 4px;">Instalar App</button>
+    <!-- BOTÃO VOLTAR AO TOPO -->
+    <button id="btnTopo" title="Voltar ao topo" style="position: fixed; bottom: 20px; right: 20px; z-index: 99; background-color: var(--gold); color: #0f1115; border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; display: none; box-shadow: var(--shadow-md);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-top: 5px;"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
 
-        <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center;">
-            <div style="background: var(--surface); border: 2px solid var(--gold); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
-                <button onclick="fecharModalInstalar()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
-                <h2 style="color: var(--gold); font-size: 1.4rem;">Instalar MZLINK</h2>
-                <div style="background: #fff; padding: 15px; border-radius: 12px; display: inline-block; margin: 15px 0;"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mzlink.co.mz" style="width: 150px; height: 150px;"></div>
-                <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: flex; background: var(--gradient-gold); color: #0f1115; font-weight: 800; padding: 15px; border-radius: 12px; border: none; cursor: pointer; width: 100%; justify-content: center; align-items: center; gap: 10px;">Instalar Agora</button>
-            </div>
+    <!-- BOTÃO DE TESTE PARA O MODO ESCURO (Sol/Lua) -->
+    <button id="btnToggleTema" onclick="toggleDarkMode()" aria-label="Alternar Tema">
+        <svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                                                                                                                                  </button>
+    <!-- RODAPÉ -->
+    <footer class="rodape-mzlink" style="background: #0f1115; color: #c9ccd3; padding: 40px 20px; text-align: center; margin-top: 60px; border-top: 1px solid var(--gold);">
+        <strong style="color: var(--gold); font-size: 1.4rem; font-family: 'Playfair Display', serif;">MZLINK</strong>
+        <p style="font-size: 0.8rem; margin-top: 10px;">© 2026 MZLINK · Feito em Moçambique</p>
+        <div style="margin-top: 20px;">
+            <a href="termos.html" style="color: #94a3b8; text-decoration: none; font-size: 0.85rem;">Termos e Condições</a>
         </div>
+    </footer>
 
-        <!-- MODAL SUPORTE -->
-        <div id="modalSuporte" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10005; justify-content: center; align-items: flex-end;">
-            <div style="background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; padding: 25px; color: var(--text);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin: 0;">Suporte MZLINK</h3>
-                    <button id="fecharSuporte" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-subtle);">&times;</button>
-                </div>
-                <textarea id="txtMensagemSuporte" placeholder="Escreve a tua mensagem..." style="width: 100%; height: 100px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; resize: none; margin-bottom: 15px; box-sizing: border-box; background: var(--surface-2); color: var(--text);"></textarea>
-                <button id="btnEnviarSuporte" style="width: 100%; background: var(--text); color: var(--bg); padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none;">Enviar Mensagem</button>
-            </div>
+    <!-- POPUP DE TERMOS -->
+    <div id="modalTermos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10010; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative; color: var(--text);">
+            <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Termos e Condições</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; text-align: left; line-height: 1.5;">Para usar o MZLINK e comprar com <strong>Pagamento Protegido</strong>, precisas de aceitar as nossas regras de segurança, taxas de comissão (4%) e política de privacidade.</p>
+            <a href="termos.html" target="_blank" style="display: block; margin-bottom: 20px; color: var(--blue-soft); font-weight: 600;">Ler os Termos Completos</a>
+            <button onclick="aceitarTermos()" style="width: 100%; background: var(--text); color: var(--bg); font-weight: 700; padding: 15px; border-radius: 10px; border: none; cursor: pointer; margin-bottom: 10px;">Aceito os Termos</button>
+            <button onclick="window.location.href='https://www.google.com'" style="width: 100%; background: none; color: var(--text-subtle); font-weight: 600; padding: 10px 0; border: none; cursor: pointer;">Não aceito (Sair)</button>
         </div>
+    </div>
 
-        <!-- MODAL PAGAMENTO -->
-        <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-            <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
-                <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
-                <h2 style="color: var(--green); font-size: 1.4rem;">Compra Protegida</h2>
-                <div style="background: var(--surface-2); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
-                    <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
-                    <p style="margin: 8px 0 0 0; font-size: 0.75rem; color: var(--red); font-weight: 700;">É OBRIGATÓRIO pagar este valor exato.</p>
-                </div>
-                <div style="background: var(--surface-2); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>Nome: AMÓS ELDIO</small></div>
-                <div style="background: var(--surface-2); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>Nome: CELESTE</small></div>
-                <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
-                <p id="msgCodigoCompra" style="text-align: center; font-weight: bold; font-size: 0.8rem; margin-bottom: 15px; color: var(--green);"></p>
-                <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Confirmar Pagamento</button>
+    <!-- TUTORIAL DE BOAS-VINDAS -->
+    <div id="modalOnboarding" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10020; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 30px 20px; max-width: 420px; width: 100%; text-align: center; border-top: 6px solid var(--gold); color: var(--text);">
+            <h2 style="font-size: 1.6rem; margin-bottom: 10px;">Bem-vindo ao MZLINK!</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Siga estes 3 passos para começar a vender com segurança.</p>
+            
+            <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid var(--blue);">
+                <div style="background: var(--blue); color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">1</div>
+                <div><strong style="color: var(--text); font-size: 0.9rem;">Cria o teu Perfil</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">Menu > "O Meu Perfil".</p></div>
             </div>
+            <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid var(--gold);">
+                <div style="background: var(--gold); color: #0f1115; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">2</div>
+                <div><strong style="color: var(--text); font-size: 0.9rem;">Publica o teu Anúncio</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">Menu > "Publicar Anúncio".</p></div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface-2); padding: 12px; border-radius: 10px; margin-bottom: 25px; border-left: 4px solid var(--green);">
+                <div style="background: var(--green); color: white; width: 25px; height: 25px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold;">3</div>
+                <div><strong style="color: var(--text); font-size: 0.9rem;">Vende com Proteção</strong><p style="margin: 0; font-size: 0.75rem; color: var(--text-subtle);">O dinheiro fica seguro no MZLINK.</p></div>
+            </div>
+            <button onclick="aceitarTutorial()" style="width: 100%; background: var(--gradient-gold); color: #0f1115; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Entendi, Vamos a Isso!</button>
         </div>
+    </div>
 
-        <!-- MODAL ORÇAMENTO -->
-        <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-            <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
-                <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
-                <h2 style="color: var(--blue-soft); font-size: 1.3rem;">Pedir Orçamento</h2>
-                <textarea id="orcamentoDetalhes" placeholder="O que precisas? (ex: instalar tomadas)" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; resize: none; box-sizing: border-box; background: var(--surface-2); color: var(--text);"></textarea>
-                <input type="text" id="orcamentoLocal" placeholder="Onde? (ex: Polana)" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
-                <select id="orcamentoUrgencia" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
-                    <option value="Hoje / Urgente">Hoje / Urgente</option><option value="Esta semana">Esta semana</option><option value="Este mês">Este mês</option>
-                </select>
-                <button id="btnEnviarOrcamento" style="width: 100%; background: var(--whatsapp); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
-            </div>
+    <!-- BOTÃO E MODAL DE INSTALAR -->
+    <button id="btnInstalarApp" onclick="abrirModalInstalar()" style="position: fixed; top: 75px; right: 15px; z-index: 9999; background: var(--gradient-gold); color: #0f1115; font-weight: 800; font-size: 0.75rem; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; gap: 4px;">Instalar App</button>
+
+    <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center;">
+        <div style="background: var(--surface); border: 2px solid var(--gold); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <button onclick="fecharModalInstalar()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--gold); font-size: 1.4rem;">Instalar MZLINK</h2>
+            <div style="background: #fff; padding: 15px; border-radius: 12px; display: inline-block; margin: 15px 0;"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mzlink.co.mz" style="width: 150px; height: 150px;"></div>
+            <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: flex; background: var(--gradient-gold); color: #0f1115; font-weight: 800; padding: 15px; border-radius: 12px; border: none; cursor: pointer; width: 100%; justify-content: center; align-items: center; gap: 10px;">Instalar Agora</button>
         </div>
+    </div>
+
+    <!-- MODAL SUPORTE -->
+    <div id="modalSuporte" style="display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10005; justify-content: center; align-items: flex-end;">
+        <div style="background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; padding: 25px; color: var(--text);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="margin: 0;">Suporte MZLINK</h3>
+                <button id="fecharSuporte" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-subtle);">&times;</button>
+            </div>
+            <textarea id="txtMensagemSuporte" placeholder="Escreve a tua mensagem..." style="width: 100%; height: 100px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; resize: none; margin-bottom: 15px; box-sizing: border-box; background: var(--surface-2); color: var(--text);"></textarea>
+            <button id="btnEnviarSuporte" style="width: 100%; background: var(--text); color: var(--bg); padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; border: none;">Enviar Mensagem</button>
+        </div>
+    </div>
+
+    <!-- MODAL PAGAMENTO -->
+    <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--green); font-size: 1.4rem;">Compra Protegida</h2>
+            <div style="background: var(--surface-2); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
+                <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
+                <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
+                <p style="margin: 8px 0 0 0; font-size: 0.75rem; color: var(--red); font-weight: 700;">É OBRIGATÓRIO pagar este valor exato.</p>
+            </div>
+            <div style="background: var(--surface-2); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>Nome: AMÓS ELDIO</small></div>
+            <div style="background: var(--surface-2); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>Nome: CELESTE</small></div>
+            <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
+            <p id="msgCodigoCompra" style="text-align: center; font-weight: bold; font-size: 0.8rem; margin-bottom: 15px; color: var(--green);"></p>
+            <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Confirmar Pagamento</button>
+        </div>
+    </div>
+
+    <!-- MODAL ORÇAMENTO -->
+    <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; color: var(--text-subtle); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--blue-soft); font-size: 1.3rem;">Pedir Orçamento</h2>
+            <textarea id="orcamentoDetalhes" placeholder="O que precisas? (ex: instalar tomadas)" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; resize: none; box-sizing: border-box; background: var(--surface-2); color: var(--text);"></textarea>
+            <input type="text" id="orcamentoLocal" placeholder="Onde? (ex: Polana)" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
+            <select id="orcamentoUrgencia" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; background: var(--surface-2); color: var(--text);">
+                <option value="Hoje / Urgente">Hoje / Urgente</option><option value="Esta semana">Esta semana</option><option value="Este mês">Este mês</option>
+            </select>
+            <button id="btnEnviarOrcamento" style="width: 100%; background: var(--whatsapp); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
+        </div>
+    </div>
+    
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="sessao.js" charset="UTF-8"></script>
+    <script src="header.js"></script>
+    <script src="modo-premium.js"></script>
+    <script src="script.js?v=23"></script>
+    <script src="avaliações.js" defer></script>
+    <script src="galeria.js" defer></script>
+
+    <script>
+        /* Lógica do Tema (Dark Mode) */
+        (function initTheme() {
+            const stored = localStorage.getItem('mzlink_tema');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) {
+                document.body.classList.add('dark-mode');
+            } else if (stored === 'light') {
+                document.body.classList.add('light-mode');
+            }
+            atualizarIconeTema();
+        })();
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            document.body.classList.toggle('light-mode', !isDark);
+            localStorage.setItem('mzlink_tema', isDark ? 'dark' : 'light');
+            atualizarIconeTema();
+        }
+
+        function atualizarIconeTema() {
+            const icone = document.getElementById('iconeTema');
+            if (!icone) return;
+            if (document.body.classList.contains('dark-mode')) {
+                icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+            } else {
+                icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        }
+
+        /* Menu Lateral (GSAP) */
+        const btnAbrirMenu = document.getElementById('btnAbrirMenu'); 
+        const btnFecharMenu = document.getElementById('btnFecharMenu'); 
+        const menuLateral = document.getElementById('menuLateral'); 
+        const overlayMenu = document.getElementById('overlayMenu');
         
-        <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-        <script src="sessao.js" charset="UTF-8"></script>
-        <script src="header.js"></script>
-        <script src="modo-premium.js"></script>
-        <script src="script.js?v=23"></script>
-        <script src="avaliações.js" defer></script>
-        <script src="galeria.js" defer></script>
+        function criarOnda(e) { 
+            const el = e.currentTarget; 
+            const rect = el.getBoundingClientRect(); 
+            const onda = document.createElement('span'); 
+            onda.classList.add('onda-efeito'); 
+            const tamanho = Math.max(rect.width, rect.height) * 2; 
+            onda.style.width = onda.style.height = `${tamanho}px`; 
+            onda.style.left = `${e.clientX - rect.left - tamanho / 2}px`; 
+            onda.style.top = `${e.clientY - rect.top - tamanho / 2}px`; 
+            el.appendChild(onda); 
+            setTimeout(() => { onda.remove(); }, 600); 
+        }
+        
+        document.querySelectorAll('.menu-link').forEach(link => { link.addEventListener('click', criarOnda); });
 
-        <script>
-            (function initTheme() {
-                const stored = localStorage.getItem('mzlink_tema');
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                if (stored === 'dark' || (!stored && prefersDark)) {
-                    document.body.classList.add('dark-mode');
-                } else if (stored === 'light') {
-                    document.body.classList.add('light-mode');
-                }
-                atualizarIconeTema();
-            })();
+        function abrirMenu() { 
+            overlayMenu.style.display = 'block'; 
+            gsap.to(overlayMenu, { opacity: 1, duration: 0.3, ease: "power2.out" });
+            gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); 
+        }
 
-            function toggleDarkMode() {
-                const isDark = document.body.classList.toggle('dark-mode');
-                document.body.classList.toggle('light-mode', !isDark);
-                localStorage.setItem('mzlink_tema', isDark ? 'dark' : 'light');
-                            atualizarIconeTema();
+        function fecharMenu() { 
+            gsap.to(overlayMenu, { opacity: 0, duration: 0.3, ease: "power2.in" });
+            gsap.to(menuLateral, { x: "-100%", duration: 0.3, ease: "power2.in", onComplete: () => {
+                overlayMenu.style.display = 'none'; 
+            }});
+        }
+        
+        btnAbrirMenu.addEventListener('click', abrirMenu); 
+        btnFecharMenu.addEventListener('click', fecharMenu); 
+        overlayMenu.addEventListener('click', fecharMenu);
+        
+        function filtrarCategoria(categoria) { 
+            const dropdown = document.getElementById("filtroCategoria"); 
+            if (dropdown) { 
+                dropdown.value = categoria; 
+                dropdown.dispatchEvent(new Event('change')); 
+            } 
+            fecharMenu(); 
+            document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
+        }
+
+        /* Modais & Suporte */
+        function aceitarTermos() { localStorage.setItem('mzlink_termos_aceites', 'sim'); document.getElementById('modalTermos').style.display = 'none'; }
+        function aceitarTutorial() { localStorage.setItem('mzlink_tutorial_visto', 'sim'); document.getElementById('modalOnboarding').style.display = 'none'; }
+        
+        document.addEventListener("DOMContentLoaded", () => { 
+            const aceite = localStorage.getItem('mzlink_termos_aceites'); 
+            if (aceite !== 'sim') document.getElementById('modalTermos').style.display = 'flex'; 
+            else {
+                const sessao = localStorage.getItem('mzlink_sessao');
+                const tutorialVisto = localStorage.getItem('mzlink_tutorial_visto');
+                if (sessao && tutorialVisto !== 'sim') { setTimeout(() => { document.getElementById('modalOnboarding').style.display = 'flex'; }, 1500); }
             }
+        });
 
-            function atualizarIconeTema() {
-                const icone = document.getElementById('iconeTema');
-                if (!icone) return;
-                if (document.body.classList.contains('dark-mode')) {
-                    icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
-                } else {
-                    icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-                }
-            }
+        document.getElementById('linkMenuSuporte').onclick = (e) => { e.preventDefault(); fecharMenu(); document.getElementById('modalSuporte').style.display = 'flex'; };
+        document.getElementById('fecharSuporte').onclick = () => { document.getElementById('modalSuporte').style.display = 'none'; };
+        
+        document.getElementById('btnEnviarSuporte').onclick = async () => { 
+            const btn = document.getElementById('btnEnviarSuporte'); 
+            const msg = document.getElementById('txtMensagemSuporte').value.trim(); 
+            if (!msg) return alert("Escreve uma mensagem!"); 
+            btn.innerText = "A enviar..."; btn.disabled = true; 
+            try { 
+                const sessao = await MZ.sessaoValida(); 
+                if (!sessao) { alert("Precisas de fazer login!"); window.location.href = "login.html"; return; } 
+                const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } }); 
+                const user = await userRes.json(); 
+                const r = await fetch(MZ.url + "/rest/v1/suporte", { method: "POST", headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ user_id: user.id, email: user.email, mensagem: msg }) }); 
+                if (r.ok) { alert("Enviado com sucesso!"); document.getElementById('txtMensagemSuporte').value = ""; document.getElementById('modalSuporte').style.display = 'none'; } 
+                else { alert("Erro ao enviar."); } 
+            } catch (e) { alert("Erro de rede."); } 
+            finally { btn.innerText = "Enviar Mensagem"; btn.disabled = false; } 
+        };
 
-            /* ==========================================
-               2. MENU LATERAL (GSAP)
-               ========================================== */
-            const btnAbrirMenu = document.getElementById('btnAbrirMenu'); 
-            const btnFecharMenu = document.getElementById('btnFecharMenu'); 
-            const menuLateral = document.getElementById('menuLateral'); 
-            const overlayMenu = document.getElementById('overlayMenu');
-            
-            function criarOnda(e) { 
-                const el = e.currentTarget; 
-                const rect = el.getBoundingClientRect(); 
-                const onda = document.createElement('span'); 
-                onda.classList.add('onda-efeito'); 
-                const tamanho = Math.max(rect.width, rect.height) * 2; 
-                onda.style.width = onda.style.height = `${tamanho}px`; 
-                onda.style.left = `${e.clientX - rect.left - tamanho / 2}px`; 
-                onda.style.top = `${e.clientY - rect.top - tamanho / 2}px`; 
-                el.appendChild(onda); 
-                setTimeout(() => { onda.remove(); }, 600); 
-            }
-            
-            document.querySelectorAll('.menu-link').forEach(link => { link.addEventListener('click', criarOnda); });
-
-            function abrirMenu() { 
-                overlayMenu.style.display = 'block'; 
-                gsap.to(overlayMenu, { opacity: 1, duration: 0.3, ease: "power2.out" });
-                gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); 
-            }
-
-            function fecharMenu() { 
-                gsap.to(overlayMenu, { opacity: 0, duration: 0.3, ease: "power2.in" });
-                gsap.to(menuLateral, { x: "-100%", duration: 0.3, ease: "power2.in", onComplete: () => {
-                    overlayMenu.style.display = 'none'; 
-                }});
-            }
-            
-            btnAbrirMenu.addEventListener('click', abrirMenu); 
-            btnFecharMenu.addEventListener('click', fecharMenu); 
-            overlayMenu.addEventListener('click', fecharMenu);
-            
-            function filtrarCategoria(categoria) { 
-                const dropdown = document.getElementById("filtroCategoria"); 
-                if (dropdown) { 
-                    dropdown.value = categoria; 
-                    dropdown.dispatchEvent(new Event('change')); 
-                } 
-                fecharMenu(); 
-                document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
-            }
-
-            /* ==========================================
-               3. MODAIS & SUPORTE
-               ========================================== */
-            function aceitarTermos() { localStorage.setItem('mzlink_termos_aceites', 'sim'); document.getElementById('modalTermos').style.display = 'none'; }
-            function aceitarTutorial() { localStorage.setItem('mzlink_tutorial_visto', 'sim'); document.getElementById('modalOnboarding').style.display = 'none'; }
-            
-            document.addEventListener("DOMContentLoaded", () => { 
-                const aceite = localStorage.getItem('mzlink_termos_aceites'); 
-                if (aceite !== 'sim') document.getElementById('modalTermos').style.display = 'flex'; 
-                else {
-                    const sessao = localStorage.getItem('mzlink_sessao');
-                    const tutorialVisto = localStorage.getItem('mzlink_tutorial_visto');
-                    if (sessao && tutorialVisto !== 'sim') { setTimeout(() => { document.getElementById('modalOnboarding').style.display = 'flex'; }, 1500); }
-                }
-            });
-
-            document.getElementById('linkMenuSuporte').onclick = (e) => { e.preventDefault(); fecharMenu(); document.getElementById('modalSuporte').style.display = 'flex'; };
-            document.getElementById('fecharSuporte').onclick = () => { document.getElementById('modalSuporte').style.display = 'none'; };
-            
-            document.getElementById('btnEnviarSuporte').onclick = async () => { 
-                const btn = document.getElementById('btnEnviarSuporte'); 
-                const msg = document.getElementById('txtMensagemSuporte').value.trim(); 
-                if (!msg) return alert("Escreve uma mensagem!"); 
-                btn.innerText = "A enviar..."; btn.disabled = true; 
-                try { 
-                    const sessao = await MZ.sessaoValida(); 
-                    if (!sessao) { alert("Precisas de fazer login!"); window.location.href = "login.html"; return; } 
-                    const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } }); 
-                    const user = await userRes.json(); 
-                    const r = await fetch(MZ.url + "/rest/v1/suporte", { method: "POST", headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ user_id: user.id, email: user.email, mensagem: msg }) }); 
-                    if (r.ok) { alert("Enviado com sucesso!"); document.getElementById('txtMensagemSuporte').value = ""; document.getElementById('modalSuporte').style.display = 'none'; } 
-                    else { alert("Erro ao enviar."); } 
-                } catch (e) { alert("Erro de rede."); } 
-                finally { btn.innerText = "Enviar Mensagem"; btn.disabled = false; } 
-            };
-
-            let deferredPrompt; 
-            window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-            
-            function abrirModalInstalar() { document.getElementById('modalInstalar').style.display = 'flex'; } 
-            function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
-            
-            async function triggerInstalar() { 
-                if (deferredPrompt) { 
-                    deferredPrompt.prompt(); 
-                    const { outcome } = await deferredPrompt.userChoice; 
-                    if (outcome === 'accepted') { fecharModalInstalar(); } 
-                    deferredPrompt = null; 
-                } else { 
-                    alert("Para instalar:\n\n1. Toque nos 3 pontinhos do Chrome.\n2. Escolha 'Instalar aplicação'."); 
-                } 
-            }
-        </script>
-    </body>
+        let deferredPrompt; 
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+        
+        function abrirModalInstalar() { document.getElementById('modalInstalar').style.display = 'flex'; } 
+        function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
+        
+        async function triggerInstalar() { 
+            if (deferredPrompt) { 
+                deferredPrompt.prompt(); 
+                const { outcome } = await deferredPrompt.userChoice; 
+                if (outcome === 'accepted') { fecharModalInstalar(); } 
+                deferredPrompt = null; 
+            } else { 
+                alert("Para instalar:\n\n1. Toque nos 3 pontinhos do Chrome.\n2. Escolha 'Instalar aplicação'."); 
+            } 
+        }
+    </script>
+</body>
 </html>
+    
+    
