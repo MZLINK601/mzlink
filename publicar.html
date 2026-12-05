@@ -3,36 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Publicar anúncio - MZLINK</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="fotos.css">
-    <link rel="stylesheet" href="modo-premium.css">
+    <title>Publicar Anúncio — MZLINK</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="favicon.png">
+    
     <style>
-        /* Estilos extras para os novos campos */
-        .linha-preco { display: flex; flex-direction: column; margin-bottom: 15px; }
-        .linha-preco input[type="number"] { width: 100%; margin-bottom: 5px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
-        .aviso-preco { font-size: 0.75rem; color: #16a34a; font-weight: 700; display: flex; align-items: center; gap: 5px; margin-top: 5px; }
-        
-        .estado-select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; font-weight: 600; margin-bottom: 15px; background: #fff; }
-        .btn-partilhar-wa { display: none; background: #25D366; color: white; text-align: center; padding: 15px; border-radius: 8px; font-weight: 800; text-decoration: none; margin-top: 15px; box-shadow: 0 4px 12px rgba(37,211,102,0.3); }
+        :root {
+            --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
+            --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --blue: #1E40AF; --dark-green: #112318;
+        }
+        body.dark-mode {
+            --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+            --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
+        }
 
-        /* ===== ESTILOS DA PRÉ-VISUALIZAÇÃO DAS FOTOS ===== */
-        #previewFotos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; margin-bottom: 15px; }
-        .foto-item { position: relative; width: 90px; height: 90px; border-radius: 8px; overflow: hidden; border: 2px solid #e2e8f0; background: #fff; }
-        .foto-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .foto-item .remover { position: absolute; top: 4px; right: 4px; background: #E31937; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 14px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 2; }
-        .foto-item .principal { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 9px; text-align: center; padding: 3px 0; font-weight: 800; letter-spacing: 0.5px; z-index: 2; }
-        .foto-item .numero { position: absolute; top: 4px; left: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 10px; padding: 2px 4px; border-radius: 4px; font-weight: bold; z-index: 2; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
+            transition: background-color 0.25s, color 0.25s; -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+        a { text-decoration: none; color: inherit; }
+
+        /* HEADER */
+        .header { background: var(--surface); padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header img { height: 35px; }
+        .header a.voltar { color: var(--text); font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px; }
+
+        /* WRAPPER */
+        .publicar-wrap { max-width: 600px; margin: 30px auto; padding: 0 20px 60px; }
         
-        /* Botão de cancelar edição */
-        #btnCancelarEdicao { display: none; background: #fee2e2; color: #E31937; border: 1px solid #fecaca; margin-top: 10px; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-family: inherit;}
+        /* CAIXAS (Cards) */
+        .auth-card {
+            background: var(--surface); border-radius: 20px; padding: 30px; margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid var(--border);
+        }
+        .auth-card h2 { font-size: 1.8rem; margin-bottom: 25px; color: var(--text); }
+
+        /* INPUTS */
+        label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; margin-top: 20px; }
+        label:first-of-type { margin-top: 0; }
+        
+        input[type="text"], input[type="tel"], input[type="number"], select, textarea {
+            width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+        textarea { resize: vertical; height: 100px; }
+
+        /* PREÇO */
+        .linha-preco { display: flex; flex-direction: column; }
+        .aviso-preco { font-size: 0.75rem; color: var(--green); font-weight: 600; display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+        
+        #dicaPreco { display: none; background: rgba(30, 64, 175, 0.1); border: 1px solid rgba(30, 64, 175, 0.2); padding: 12px; border-radius: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--blue); font-weight: 600; }
+
+        /* FOTOS */
+        .fotos-section { margin-top: 30px; background: var(--bg); border-radius: 16px; padding: 20px; border: 1px solid var(--border); }
+        .fotos-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .fotos-titulo { font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif; }
+        .fotos-titulo svg { width: 20px; height: 20px; stroke: var(--text); }
+        .fotos-contador-badge { background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        
+        .fotos-info { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 15px; }
+        .fotos-info a { color: var(--gold); font-weight: 700; }
+
+        .btn-add-foto {
+            width: 100%; padding: 15px; border: 2px dashed var(--border); background: transparent;
+            color: var(--text-muted); border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; font-family: inherit;
+        }
+        .btn-add-foto:hover { border-color: var(--gold); color: var(--gold); background: rgba(212, 175, 55, 0.05); }
+
+        #previewFotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 15px; }
+        .foto-item { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+        .foto-item img { width: 100%; height: 100%; object-fit: cover; }
+        .foto-item .remover { position: absolute; top: 5px; right: 5px; background: rgba(220,38,38,0.9); color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 14px; }
+        .foto-item .principal { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; font-size: 0.6rem; text-align: center; padding: 3px; font-weight: bold; }
+
+        /* BOTÕES DE AÇÃO */
+        .btn-submit {
+            width: 100%; padding: 18px; background: var(--dark-green); color: white; border: none;
+            border-radius: 12px; font-size: 1rem; font-weight: 800; cursor: pointer; margin-top: 30px;
+            transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-submit:hover { transform: translateY(-2px); opacity: 0.9; }
+        
+        #btnCancelarEdicao { display: none; width: 100%; padding: 15px; background: rgba(220,38,38,0.1); color: #dc2626; border: none; border-radius: 12px; font-weight: 700; margin-top: 10px; cursor: pointer; }
+
+        .btn-partilhar-wa { display: none; background: #25D366; color: white; text-align: center; padding: 15px; border-radius: 12px; font-weight: 800; margin-top: 15px; }
+
+        /* MEUS ANÚNCIOS */
+        .anuncio-item { display: flex; gap: 15px; background: var(--bg); padding: 15px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px; }
+        .anuncio-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+        .anuncio-item-info { flex: 1; }
+        .anuncio-item-info h4 { margin: 0 0 5px 0; font-size: 0.95rem; }
+        .anuncio-item-info p { margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 700; }
     </style>
 </head>
-<body class="auth-page">
+<body>
+
+    <header class="header">
+        <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK"></a>
+        <a href="index.html" class="voltar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Início
+        </a>
+    </header>
 
     <div class="publicar-wrap">
         <div class="auth-card">
-            <a href="index.html" class="auth-logo">MZLINK</a>
             <h2 id="tituloFormulario">Publicar anúncio</h2>
 
             <form id="publicarForm">
@@ -43,18 +124,17 @@
                 <input type="text" id="tipo" placeholder="Ex: iPhone 13 64GB ou Eletricista" required maxlength="60">
 
                 <label for="descricao">Descrição detalhada</label>
-                <textarea id="descricao" placeholder="Ex: Telemóvel em ótimo estado... / Faço instalações elétricas..." required maxlength="300" style="width:100%; padding:12px; border-radius:8px; border:1px solid #ccc; font-family:inherit; font-size:0.95rem; resize:vertical; height:80px; margin-bottom:15px;"></textarea>
+                <textarea id="descricao" placeholder="Descreve o produto ou serviço..." required maxlength="300"></textarea>
 
-                <!-- ESTE BLOCO COMEÇA ESCONDIDO -->
                 <div id="divEstado" style="display: none;">
                     <label for="estado">Estado do Produto</label>
-                    <select id="estado" class="estado-select">
+                    <select id="estado">
                         <option value="Novo">Novo</option>
                         <option value="Usado">Usado</option>
                     </select>
                 </div>
 
-                <label for="local">Local</label>
+                <label for="local">Localização</label>
                 <input type="text" id="local" placeholder="Ex: Maputo, Matola" required maxlength="60">
 
                 <label for="categoria">Categoria</label>
@@ -74,55 +154,63 @@
                 <label for="preco">Preço (MT) - Obrigatório</label>
                 <div class="linha-preco">
                     <input type="number" id="preco" placeholder="Ex: 1500" required min="1">
-                    <span class="aviso-preco">🛡️ Obrigatório para ativar o Pagamento Protegido MZLINK.</span>
-                    <!-- CAIXA DE DICA INTELIGENTE (SMART PRICING) -->
-                    <div id="dicaPreco" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 0.8rem; color: #1E40AF; font-weight: 600;"></div>
+                    <span class="aviso-preco">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Obrigatório para ativar o Pagamento Protegido.
+                    </span>
+                    <div id="dicaPreco"></div>
                 </div>
 
-                <!-- ===== Secção de Fotos ===== -->
-                <div class="fotos-section" id="fotosSection">
+                <!-- SECÇÃO DE FOTOS -->
+                <div class="fotos-section">
                     <div class="fotos-header">
-                        <h3 class="fotos-titulo"><span class="icone">📸</span> Fotos do anúncio</h3>
+                        <h3 class="fotos-titulo">
+                            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            Fotos
+                        </h3>
                         <span class="fotos-contador-badge" id="contadorFotos">0/4</span>
                     </div>
                     <div class="fotos-info" id="fotosInfo">
-                        🆓 Plano <strong>Básico</strong>: até 4 fotos. <a href="premium.html">Tornar-se Premium</a>
+                        Plano <strong>Básico</strong>: até 4 fotos. <a href="premium.html">Tornar-se Premium</a>
                     </div>
-                    <div class="fotos-vazio" id="fotosVazio">
-                        <div class="icone-vazio">🖼️</div>
-                        <div class="texto-vazio">Ainda não adicionaste fotos.<br>Adiciona até <strong id="limiteTexto">4 fotos</strong> para o teu anúncio.</div>
-                    </div>
+                    
                     <input type="file" id="inputFotos" accept="image/*" multiple hidden>
                     
                     <div id="previewFotos"></div>
 
-                    <button type="button" id="btnAdicionarFoto" class="btn-add-foto">Adicionar foto</button>
-                    
-                    <div class="fotos-aviso" id="fotosAviso" style="display: none;">
-                        <span class="emoji">👑</span>
-                        <span>Limite atingido! <a href="premium.html">Torna-te Premium</a> para publicar até <strong>20 fotos</strong>.</span>
-                    </div>
+                    <button type="button" id="btnAdicionarFoto" class="btn-add-foto" style="margin-top: 15px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Adicionar Fotos
+                    </button>
                 </div>
 
-                <button type="submit" id="btnSubmit" style="margin-top: 20px;">🚀 Publicar Anúncio</button>
+                <button type="submit" id="btnSubmit" class="btn-submit">Publicar Anúncio</button>
                 <button type="button" id="btnCancelarEdicao">Cancelar Edição</button>
-                <p id="message"></p>
+                <p id="message" style="text-align: center; font-weight: bold; margin-top: 15px;"></p>
                 
-                <a href="#" id="btnPartilharWa" class="btn-partilhar-wa" target="_blank">📲 Partilhar no WhatsApp / Status</a>
+                <a href="#" id="btnPartilharWa" class="btn-partilhar-wa" target="_blank">Partilhar no WhatsApp</a>
             </form>
-        </div>
+    </div>
 
+                <!-- OS MEUS ANÚNCIOS -->
         <div class="auth-card">
             <h2>Os meus anúncios</h2>
-            <div id="meusAnuncios"><p>A carregar...</p></div>
+            <div id="meusAnuncios"><p style="color: var(--text-muted);">A carregar...</p></div>
         </div>
-
-        <a class="voltar" href="index.html">Voltar à página inicial</a>
     </div>
 
     <script src="sessao.js" charset="UTF-8"></script>
-    <!-- SCRIPT ATUALIZADO PARA v=32 PARA LER O SMART PRICING -->
-    <script src="publicar.js?v=34" charset="UTF-8"></script>
+    <script src="publicar.js?v=35" charset="UTF-8"></script>
     <script src="modo-premium.js"></script>
+
+    <script>
+        /* Ativar Modo Escuro */
+        (function initTheme() {
+            const stored = localStorage.getItem('mzlink_tema');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) document.body.classList.add('dark-mode');
+            else if (stored === 'light') document.body.classList.add('light-mode');
+        })();
+    </script>
 </body>
 </html>
