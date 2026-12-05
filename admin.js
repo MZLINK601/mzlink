@@ -66,7 +66,7 @@
       var ehPremium = u.plano === "premium";
       var textoPremium = "⭐ Premium";
       if (ehPremium && u.premium_ate) { var dataExpiracao = new Date(u.premium_ate); textoPremium += " (até " + dataExpiracao.toLocaleDateString('pt-MZ') + ")"; }
-      html += "<tr><td><strong>" + (esc(u.nome) || "—") + "</strong></td><td>" + (esc(u.whatsapp) || "—") + "</td><td><span class='tag-plano " + (ehPremium ? "premium" : "basico") + "'>" + (ehPremium ? textoPremium : "Básico") + "</span></td><td>" + (ehPremium ? '<button class="btn-acao btn-rebaixar" data-id="' + esc(u.id) + '" data-acao="rebaixar">Rebaixar</button>' : '<button class="btn-acao btn-promover" data-id="' + esc(u.id) + '" data-acao="promover">⭐ Promover</button>') + "</td></tr>";
+      html += "<tr><td><strong>" + (esc(u.nome) || "—") + "</strong></td><td>" + (esc(u.whatsapp) || "—") + "</td><td><span class='tag-plano " + (ehPremium ? "premium" : "basico") + "'>" + (ehPremium ? textoPremium : "Básico") + "</span></td><td>" + (ehPremium ? '<button class="btn-acao btn-vermelho btn-rebaixar" data-id="' + esc(u.id) + '" data-acao="rebaixar">Rebaixar</button>' : '<button class="btn-acao btn-azul btn-promover" data-id="' + esc(u.id) + '" data-acao="promover">Promover</button>') + "</td></tr>";
     }
     tbody.innerHTML = html;
     var botoes = tbody.querySelectorAll("[data-id]");
@@ -99,10 +99,15 @@
         var r = await fetch(MZ.url + "/rest/v1/profissionais?select=id, nome, preco, criado_em&order=criado_em.desc&limit=20", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         if (!r.ok) { div.innerHTML = "<p style='color:red;'>Erro ao carregar.</p>"; return; }
         var anuncios = await r.json();
-        if (anuncios.length === 0) { div.innerHTML = "<p style='padding:15px; color:#16a34a; font-weight:bold;'>✅ Nenhum anúncio publicado ainda.</p>"; return; }
-        var html = `<table style="width:100%; table-layout: fixed; border-collapse: collapse; text-align: left;"><tr style="background: #f8f9fb; border-bottom: 2px solid #eee;"><th style="padding: 8px 5px; font-size: 0.8rem; width: 50%;">Título</th><th style="padding: 8px 5px; font-size: 0.8rem; width: 25%;">Preço</th><th style="padding: 8px 5px; font-size: 0.8rem; width: 25%; text-align: center;">Ação</th></tr>`;
+        if (anuncios.length === 0) { div.innerHTML = "<p style='padding:15px; color:var(--green); font-weight:bold;'>✅ Nenhum anúncio publicado ainda.</p>"; return; }
+        
+        var html = `<table><tr><th>Título</th><th>Preço</th><th style="text-align:center;">Ação</th></tr>`;
         anuncios.forEach(function(a) {
-            html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px 5px; font-weight: bold; font-size: 0.8rem; word-wrap: break-word;">${esc(a.nome)}</td><td style="padding: 8px 5px; color: #16a34a; font-weight: bold; font-size: 0.8rem; word-wrap: break-word;">${esc(a.preco || 'A combinar')} MT</td><td style="padding: 8px 5px; text-align: center;"><button onclick="window.apagarAnuncio('${a.id}')" style="background: #dc2626; color: white; border: none; padding: 6px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.7rem;">🗑 Apagar</button></td></tr>`;
+            html += `<tr>
+                        <td style="font-weight: 600;">${esc(a.nome)}</td>
+                        <td style="color: var(--green); font-weight: 700;">${esc(a.preco || 'A combinar')} MT</td>
+                        <td style="text-align:center;"><button class="btn-acao btn-vermelho" onclick="window.apagarAnuncio('${a.id}')">Apagar</button></td>
+                     </tr>`;
         });
         html += `</table>`; div.innerHTML = html;
     } catch (e) { div.innerHTML = "<p style='color:red;'>Erro de ligação.</p>"; }
@@ -117,18 +122,28 @@
 
   async function carregarPendentes() {
     var div = document.getElementById("tabelaPendentes");
+    var dot = document.getElementById("dotPendentes");
     if (!div) return;
     try {
       var sessao = await MZ.sessaoValida();
       var r = await fetch(MZ.url + "/rest/v1/pedidos_premium?status=eq.pendente&select=*", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
       if (!r.ok) return;
       var pedidos = await r.json();
-      if (pedidos.length === 0) { div.innerHTML = "<p style='padding:20px; color:#16a34a; font-weight:bold;'>✅ Nenhum pedido pendente.</p>"; return; }
-      var html = `<table style="width:100%; border-collapse: collapse; text-align: left;"><tr style="background: #f8f9fb; border-bottom: 2px solid #eee;"><th style="padding: 15px;">Loja</th><th style="padding: 15px;">Comprovativo</th><th style="padding: 15px;">Ação</th></tr>`;
+      
+      if (pedidos.length > 0 && dot) { dot.style.display = "block"; } else if (dot) { dot.style.display = "none"; }
+
+      if (pedidos.length === 0) { div.innerHTML = "<p style='padding:15px; color:var(--green); font-weight:bold;'>✅ Nenhum pedido pendente.</p>"; return; }
+      
+      var html = `<table><tr><th>Loja</th><th>Comprovativo</th><th>Ação</th></tr>`;
       pedidos.forEach(function(p) {
-          html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 15px; font-weight: bold;">${esc(p.nome_loja) || 'Sem nome'}</td><td style="padding: 15px; color: #d4af37; font-weight: bold; font-size: 1.1rem;">${esc(p.numero_comprovativo)}</td><td style="padding: 15px;"><button class="btn-aprovar-pedido" data-id="${esc(p.id)}" data-user="${esc(p.user_id)}" style="background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer;">✅ Aprovar</button></td></tr>`;
+          html += `<tr>
+                    <td style="font-weight: 600;">${esc(p.nome_loja) || 'Sem nome'}</td>
+                    <td style="color: var(--gold); font-weight: 700;">${esc(p.numero_comprovativo)}</td>
+                    <td><button class="btn-aprovar-pedido btn-acao btn-verde" data-id="${esc(p.id)}" data-user="${esc(p.user_id)}">Aprovar</button></td>
+                   </tr>`;
       });
       html += `</table>`; div.innerHTML = html;
+      
       var btns = div.querySelectorAll(".btn-aprovar-pedido");
       for (var i = 0; i < btns.length; i++) { btns[i].addEventListener("click", function() { aprovarPremium(this.getAttribute("data-id"), this.getAttribute("data-user")); }); }
     } catch (e) { console.error(e); }
@@ -143,20 +158,29 @@
       await fetch(MZ.url + "/rest/v1/profissionais?user_id=eq." + userId, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ plano: "premium", premium_ate: dataFutura.toISOString() }) });
       alert("✅ Promovido!"); await carregarTudo(); await carregarPendentes(); 
     } catch (e) { alert("Erro ao aprovar."); }
-      }
+  }
 
-   async function carregarSuporte() {
+  async function carregarSuporte() {
     var div = document.getElementById("listaSuporte");
+    var dot = document.getElementById("dotSuporte");
     if (!div) return;
     try {
         var sessao = await MZ.sessaoValida();
         var r = await fetch(MZ.url + "/rest/v1/suporte?status=eq.pendente&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         if (!r.ok) { div.innerHTML = `<p style="color:red;">Erro ao carregar suporte.</p>`; return; }
         var tickets = await r.json();
-        if (tickets.length === 0) { div.innerHTML = "<p style='padding:15px; color:#16a34a; font-weight:bold;'>✅ Nenhuma mensagem pendente.</p>"; return; }
-        var html = `<table style="width:100%; table-layout: fixed; border-collapse: collapse; text-align: left;"><tr style="background: #f8f9fb; border-bottom: 2px solid #eee;"><th style="padding: 8px 5px; font-size: 0.8rem; width: 30%;">Email</th><th style="padding: 8px 5px; font-size: 0.8rem; width: 50%;">Mensagem</th><th style="padding: 8px 5px; font-size: 0.8rem; width: 20%; text-align: center;">Ação</th></tr>`;
+
+        if (tickets.length > 0 && dot) { dot.style.display = "block"; } else if (dot) { dot.style.display = "none"; }
+
+        if (tickets.length === 0) { div.innerHTML = "<p style='padding:15px; color:var(--green); font-weight:bold;'>✅ Nenhuma mensagem pendente.</p>"; return; }
+        
+        var html = `<table><tr><th>Email</th><th>Mensagem</th><th style="text-align:center;">Ação</th></tr>`;
         tickets.forEach(function(t) {
-            html += `<tr style="border-bottom: 1px solid #eee;"><td style="padding: 8px 5px; font-size: 0.75rem; word-break: break-all;">${esc(t.email)}</td><td style="padding: 8px 5px; font-size: 0.8rem; word-wrap: break-word;">${esc(t.mensagem)}</td><td style="padding: 8px 5px; text-align: center;"><button onclick="window.resolverTicket('${t.id}')" style="background: #16a34a; color: white; border: none; padding: 6px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.7rem;">✅ Resolver</button></td></tr>`;
+            html += `<tr>
+                      <td style="font-size: 0.75rem;">${esc(t.email)}</td>
+                      <td>${esc(t.mensagem)}</td>
+                      <td style="text-align:center;"><button class="btn-acao btn-verde" onclick="window.resolverTicket('${t.id}')">Resolver</button></td>
+                     </tr>`;
         });
         html += `</table>`; div.innerHTML = html;
     } catch (e) { div.innerHTML = `<p style="color:red;">Erro de ligação.</p>`; }
@@ -172,15 +196,13 @@
   async function carregarVendasProtegidas() {
     var divVendas = document.getElementById("listaVendasProtegidas");
     var divSaldo = document.getElementById("saldoMZLink");
-    var divDevedor = document.getElementById("valorDevedor");
+    var dot = document.getElementById("dotVendas");
     if (!divVendas) return;
 
     try {
         var sessao = await MZ.sessaoValida();
 
-        var rSaldo = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.concluido&select=taxa_mzlink", {
-            headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
-        });
+        var rSaldo = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.concluido&select=taxa_mzlink", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         if (rSaldo.ok) {
             var vendasConcluidas = await rSaldo.json();
             var saldoTotal = 0;
@@ -188,77 +210,46 @@
             if (divSaldo) divSaldo.innerText = saldoTotal.toFixed(2) + " MT";
         }
 
-        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=in.(pago,enviado)&order=criado_em.desc", {
-            headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
-        });
-
+        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=in.(pago,enviado)&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         if (!r.ok) { divVendas.innerHTML = "<p style='color:red;'>Erro ao carregar vendas.</p>"; return; }
         var vendas = await r.json();
 
-        var valorDevedorTotal = 0;
-        vendas.forEach(v => valorDevedorTotal += Number(v.valor_produto));
-        if (divDevedor) divDevedor.innerText = valorDevedorTotal.toFixed(2) + " MT";
+        if (vendas.length > 0 && dot) { dot.style.display = "block"; } else if (dot) { dot.style.display = "none"; }
 
         if (vendas.length === 0) {
-            divVendas.innerHTML = "<p style='padding:15px; color:#16a34a; font-weight:bold;'>✅ Nenhuma venda pendente de libertação.</p>";
+            divVendas.innerHTML = "<p style='padding:15px; color:var(--green); font-weight:bold;'>✅ Nenhuma venda pendente de libertação.</p>";
             return;
         }
 
         var produtosIds = vendas.map(v => v.produto_id).filter(id => id);
         var vendedoresIds = vendas.map(v => v.vendedor_id).filter(id => id);
-
-        var mapProdutos = {};
-        var mapVendedores = {};
+        var mapProdutos = {}; var mapVendedores = {};
 
         if (produtosIds.length > 0) {
             var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + produtosIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
-            if (rProds.ok) {
-                var prods = await rProds.json();
-                prods.forEach(p => mapProdutos[p.id] = p.tipo);
-            }
+            if (rProds.ok) { var prods = await rProds.json(); prods.forEach(p => mapProdutos[p.id] = p.tipo); }
         }
-
         if (vendedoresIds.length > 0) {
-            // AQUI ESTÁ A CORREÇÃO: Removemos o filtro da categoria para ele procurar em todos
             var rVends = await fetch(MZ.url + "/rest/v1/profissionais?user_id=in.(" + vendedoresIds.join(',') + ")&select=user_id,nome", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
-            if (rVends.ok) {
-                var vends = await rVends.json();
-                vends.forEach(v => mapVendedores[v.user_id] = v.nome);
-            }
+            if (rVends.ok) { var vends = await rVends.json(); vends.forEach(v => mapVendedores[v.user_id] = v.nome); }
         }
 
-        var html = `<table style="width:100%; table-layout: fixed; border-collapse: collapse; text-align: left;">
-            <tr style="background: #f8f9fb; border-bottom: 2px solid #eee;">
-                <th style="padding: 8px 5px; font-size: 0.75rem; width: 35%;">Produto</th>
-                <th style="padding: 8px 5px; font-size: 0.75rem; width: 25%;">Vendedor</th>
-                <th style="padding: 8px 5px; font-size: 0.75rem; width: 20%;">Valor</th>
-                <th style="padding: 8px 5px; font-size: 0.75rem; width: 20%; text-align: center;">Ação</th>
-            </tr>`;
+        var html = `<table>
+            <tr><th>Produto</th><th>Vendedor</th><th>Valor</th><th style="text-align:center;">Ação</th></tr>`;
 
         vendas.forEach(function(v) {
             var nomeProduto = mapProdutos[v.produto_id] || "Produto #" + v.produto_id;
             var nomeVendedor = mapVendedores[v.vendedor_id] || "Vendedor";
-            var iniciaisVendedor = nomeVendedor.charAt(0).toUpperCase();
 
-            html += `<tr style="border-bottom: 1px solid #eee;">
-                <td style="padding: 10px 5px; font-size: 0.8rem; font-weight: 700; color: #0f1115;">
-                    ${esc(nomeProduto)}
-                    <br><small style="color: #16a34a; font-weight: bold;">#${v.id}</small>
+            html += `<tr>
+                <td style="font-weight: 700;">${esc(nomeProduto)}<br><small style="color: var(--green);">#${v.id}</small></td>
+                <td>
+                    <div style="font-weight: 600;">${esc(nomeVendedor)}</div>
+                    <small style="color: var(--text-muted); font-size: 0.7rem;">${esc(v.whatsapp_vendedor)}</small>
                 </td>
-                <td style="padding: 10px 5px; font-size: 0.8rem;">
-                    <div style="display: flex; align-items: center; gap: 5px;">
-                        <div style="width: 24px; height: 24px; background: #1E40AF; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.7rem; font-weight: bold;">
-                            ${iniciaisVendedor}
-                        </div>
-                        <span style="color: #475569;">${esc(nomeVendedor)}</span>
-                    </div>
-                    <small style="color: #667085; font-size: 0.7rem; display: block; margin-top: 3px;">📞 ${esc(v.whatsapp_vendedor)}</small>
-                </td>
-                <td style="padding: 10px 5px; font-size: 0.85rem; font-weight: bold; color: #1E40AF;">
-                    ${Number(v.valor_produto).toFixed(2)} MT
-                </td>
-                <td style="padding: 10px 5px; text-align: center;">
-                    <button onclick="window.libertarPagamento('${v.id}', '${v.produto_id}', '${v.whatsapp_vendedor}')" style="background: #16a34a; color: white; border: none; padding: 6px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.7rem; width: 100%;">✅ Pago</button>
+                <td style="font-weight: 700; color: var(--blue);">${Number(v.valor_produto).toFixed(2)} MT</td>
+                <td style="text-align:center;">
+                    <button class="btn-acao btn-verde" onclick="window.libertarPagamento('${v.id}', '${v.produto_id}', '${v.whatsapp_vendedor}')">Pago</button>
                 </td>
             </tr>`;
         });
@@ -290,7 +281,6 @@
             if (whatsappVendedor) {
                 let numLimpo = String(whatsappVendedor).replace(/\D/g, "");
                 if (numLimpo && !numLimpo.startsWith("258")) numLimpo = "258" + numLimpo;
-                
                 const msgTexto = `MZLINK: Venda do pedido #${vendaId} concluida! O teu dinheiro foi enviado. O anuncio foi removido da loja. Obrigado! 🇲🇿`;
                 const msgZap = encodeURIComponent(msgTexto);
                 
@@ -301,7 +291,7 @@
                 } else {
                     try {
                         await navigator.clipboard.writeText(msgTexto);
-                        alert(`✅ Mensagem copiada!\n\nO número é: ${numLimpo}\n\nVai à app de SMS e cola (Ctrl+V / manter premido).`);
+                        alert(`✅ Mensagem copiada!\n\nO número é: ${numLimpo}\n\nVai à app de SMS e cola.`);
                     } catch (e) {
                         alert(`Número: ${numLimpo}\n\nMensagem: ${msgTexto}`);
                     }
@@ -309,7 +299,6 @@
             } else {
                 alert("✅ Pagamento libertado! (O vendedor não tem número registado.)");
             }
-            
             carregarVendasProtegidas(); 
             carregarTudo(); 
         } else {
