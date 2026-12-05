@@ -2,15 +2,15 @@ document.addEventListener("DOMContentLoaded", async function () {
     const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vd6DmOxZuXD0cVhIJMtbfQ_-8cWtU7P";
 
-    const lojaHeader = document.getElementById("lojaHeader");
-    const gridAnuncios = document.getElementById("gridAnuncios");
+    const lojaProfile = document.getElementById("lojaProfile");
+    const results = document.getElementById("results");
 
     // 1. Pega o ID do vendedor na URL
     const urlParams = new URLSearchParams(window.location.search);
     const vendedorId = urlParams.get('id');
 
     if (!vendedorId) {
-        lojaHeader.innerHTML = "<h1 style='color:white;'>Vendedor não encontrado.</h1><a href='index.html' class='btn-voltar-loja'>Voltar ao Início</a>";
+        lojaProfile.innerHTML = "<h2>Vendedor não encontrado.</h2><a href='index.html' class='btn-loja' style='background:var(--dark-green); margin-top:20px;'>Voltar ao Início</a>";
         return;
     }
 
@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const todosDados = await res.json();
 
         if (todosDados.length === 0) {
-            lojaHeader.innerHTML = "<h1 style='color:white;'>Loja sem anúncios.</h1><a href='index.html' class='btn-voltar-loja'>Voltar ao Início</a>";
+            lojaProfile.innerHTML = "<h2>Loja sem anúncios.</h2><a href='index.html' class='btn-loja' style='background:var(--dark-green); margin-top:20px;'>Voltar ao Início</a>";
             return;
         }
 
@@ -39,21 +39,21 @@ document.addEventListener("DOMContentLoaded", async function () {
         const perfilLoja = todosDados.find(item => item.categoria === 'loja') || todosDados[0];
         const listaAnuncios = todosDados.filter(item => item.categoria !== 'loja');
 
-        // 4. Monta o Cabeçalho da Loja
+        // 4. Monta o Cabeçalho da Loja (NOVO DESIGN VIVA)
         const isPremium = perfilLoja.plano === "premium";
         const isEmpresa = perfilLoja.tipo_conta === "empresa";
         const inicial = perfilLoja.nome.charAt(0).toUpperCase();
         
         let badgesHTML = `
-            <span class="badge ${isPremium ? 'badge-premium' : 'badge-basico'}">${isPremium ? '⭐ PREMIUM' : '🆓 Básico'}</span>
-            ${isEmpresa ? '<span class="badge badge-empresa">🏢 EMPRESA</span>' : ''}
+            <span class="${isPremium ? 'badge-premium' : 'badge-basico'}">${isPremium ? 'PREMIUM' : 'Básico'}</span>
+            ${isEmpresa ? '<span class="badge-basico" style="background:#E0F2FE; color:#0369A1;">EMPRESA</span>' : ''}
         `;
 
         let avaliacaoHTML = "";
         if (perfilLoja.total_avaliacoes > 0) {
-            avaliacaoHTML = `⭐ ${Number(perfilLoja.media_estrelas).toFixed(1)} (${perfilLoja.total_avaliacoes} avaliações)`;
+            avaliacaoHTML = `<div class="loja-rating">★ ${Number(perfilLoja.media_estrelas).toFixed(1)} <span style="color:var(--text-muted); font-size:0.8rem; font-weight:normal;">(${perfilLoja.total_avaliacoes} avaliações)</span></div>`;
         } else {
-            avaliacaoHTML = `Ainda sem avaliações`;
+            avaliacaoHTML = `<div class="loja-rating" style="color:var(--text-muted);">Sem avaliações ainda</div>`;
         }
 
         let numLoja = String(perfilLoja.whatsapp || "").replace(/\D/g, "");
@@ -61,41 +61,39 @@ document.addEventListener("DOMContentLoaded", async function () {
         
         const msgLoja = encodeURIComponent("Olá " + perfilLoja.nome + ", vi a sua loja no MZLINK e gostaria de falar consigo.");
 
-        lojaHeader.innerHTML = `
-            <a href="index.html" style="position:absolute; top:20px; left:20px; color:#d4af37; text-decoration:none; font-weight:bold;">← Início</a>
-            
-            <div class="loja-avatar" style="${isPremium ? 'border-color: #1a1a1a;' : ''}">
-                ${inicial}
+        lojaProfile.innerHTML = `
+            <div class="loja-avatar">${inicial}</div>
+            <h1 class="loja-nome">
+                ${perfilLoja.nome}
+                ${badgesHTML}
+            </h1>
+            <div class="loja-info">
+                <span>📍 ${perfilLoja.local}</span>
             </div>
+            ${avaliacaoHTML}
             
-            <h1 class="loja-nome">${perfilLoja.nome}</h1>
-            
-            <div class="loja-badges">${badgesHTML}</div>
-            
-            <div class="loja-local">📍 ${perfilLoja.local}</div>
-            <div class="loja-avaliacao">${avaliacaoHTML}</div>
-            
-            <a href="https://wa.me/${numLoja}?text=${msgLoja}" target="_blank" style="display:inline-block; background:#25D366; color:white; padding:10px 25px; border-radius:8px; text-decoration:none; font-weight:800; font-size:0.9rem; margin-top:10px;">💬 Falar com a Loja</a>
+            <div class="loja-acoes">
+                <a href="https://wa.me/${numLoja}?text=${msgLoja}" target="_blank" class="btn-loja">Falar com a Loja</a>
+            </div>
         `;
 
-        // 5. Monta a grelha de anúncios
-        gridAnuncios.innerHTML = ""; 
+        // 5. Monta a grelha de anúncios (NOVO DESIGN VIVA)
+        results.innerHTML = ""; 
 
         if (listaAnuncios.length === 0) {
-            gridAnuncios.innerHTML = "<p style='text-align:center; color:#667085; grid-column: 1/-1;'>Este vendedor ainda não publicou produtos.</p>";
+            results.innerHTML = "<p style='text-align:center; color:var(--text-muted); grid-column: 1/-1;'>Este vendedor ainda não publicou produtos.</p>";
         }
 
         listaAnuncios.forEach(item => {
             const fotos = item.fotos || [];
             const imgHTML = fotos.length > 0 
                 ? `<img src="${fotos[0]}" alt="${item.tipo}" loading="lazy">` 
-                : `<div style="height:200px; background:#eef1f5; display:flex; align-items:center; justify-content:center; color:#a0a0a0;">Sem foto</div>`;
+                : `<div style="height:100%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.8rem;">Sem foto</div>`;
             
             let numAnuncio = String(item.whatsapp || "").replace(/\D/g, "");
             if (numAnuncio && !numAnuncio.startsWith("258")) numAnuncio = "258" + numAnuncio;
             const msgAnuncio = encodeURIComponent("Olá " + item.nome + ", vi o seu anúncio '" + item.tipo + "' no MZLINK e gostaria de saber mais.");
 
-            // ===== AQUI ESTÁ A MÁGICA DA PROTEÇÃO =====
             let precoHTML = "";
             let botoesHTML = "";
 
@@ -106,22 +104,28 @@ document.addEventListener("DOMContentLoaded", async function () {
                 if (taxa > 500) taxa = 500; 
                 const precoFinal = precoBase + taxa;
 
-                precoHTML = `<div class="preco">💰 ${precoFinal.toFixed(2)} MT</div><p style="font-size:0.7rem; color:#667085; margin-top:-10px; margin-bottom:10px;">🛡️ Inclui taxa de Proteção</p>`;
-                botoesHTML = `<button onclick="iniciarCompraProtegida('${item.id}', ${precoFinal})" class="btn-escrow">🛡️ Comprar Protegido</button>`;
+                precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>`;
+                botoesHTML = `<button onclick="iniciarCompraProtegida('${item.id}', ${precoFinal})" class="btn-card btn-comprar">Comprar</button>`;
             } else {
-                // Preço a Combinar -> WhatsApp
-                precoHTML = `<div class="preco" style="color:#667085;">Preço a combinar</div>`;
-                botoesHTML = `<a href="https://wa.me/${numAnuncio}?text=${msgAnuncio}" class="btn-wa" target="_blank">Contactar Vendedor</a>`;
+                // Preço a Combinar -> Orçamento
+                precoHTML = `<p class="card-price" style="color:var(--text-muted); font-size:1rem;">Preço a combinar</p>`;
+                botoesHTML = `<a href="https://wa.me/${numAnuncio}?text=${msgAnuncio}" class="btn-card btn-orcamento" target="_blank" style="text-decoration:none;">Orçamento</a>`;
             }
 
-            gridAnuncios.innerHTML += `
-                <div class="card-anuncio">
-                    ${imgHTML}
-                    <div class="conteudo">
-                        <h3>${item.tipo}</h3>
-                        ${precoHTML}
-                        <div class="local">📍 ${item.local} | ${item.estado || 'Usado'}</div>
-                        ${botoesHTML}
+            results.innerHTML += `
+                <div class="result-card">
+                    <div class="card-image-wrapper">
+                        <div class="foto-principal-card">${imgHTML}</div>
+                    </div>
+                    <div class="card-info">
+                        <div>
+                            <h3 class="card-title">${item.tipo}</h3>
+                            <div style="margin: 4px 0;"><span class="card-tag">${item.estado || 'Usado'}</span></div>
+                        </div>
+                        <div>
+                            ${precoHTML}
+                            <div class="card-actions">${botoesHTML}</div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -129,9 +133,18 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     } catch (erro) {
         console.error("Erro ao carregar perfil do vendedor:", erro);
-        lojaHeader.innerHTML = "<h1 style='color:white;'>Erro ao carregar a loja.</h1><a href='index.html' class='btn-voltar-loja'>Voltar ao Início</a>";
+        lojaProfile.innerHTML = "<h2>Erro ao carregar a loja.</h2>";
     }
 });
+
+// Função Auxiliar de Preço
+function formatarPreco(valor) {
+    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT";
+}
+
+function fecharModalPagamento() { 
+    document.getElementById('modalPagamento').style.display = 'none'; 
+}
 
 // ==========================================
 // LÓGICA DO MODAL DE PAGAMENTO PROTEGIDO
@@ -144,7 +157,7 @@ window.iniciarCompraProtegida = function(produtoId, valorTotal) {
     try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao")); } catch(e) {}
 
     if (!sessao || !sessao.access_token) {
-        alert("⚠️ Para comprar com Proteção MZLINK, precisas de estar logado.\n\nVais ser redirecionado para o login.");
+        alert("Para comprar com Proteção MZLINK, precisas de estar logado.\n\nVais ser redirecionado para o login.");
         window.location.href = "login.html";
         return;
     }
@@ -152,7 +165,7 @@ window.iniciarCompraProtegida = function(produtoId, valorTotal) {
     produtoAtualCompra = produtoId;
     valorAtualCompra = valorTotal;
 
-    document.getElementById('valorTotalPagamento').innerText = valorTotal.toFixed(2) + " MT";
+    document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorTotal);
     document.getElementById('inputComprovativoCompra').value = "";
     document.getElementById('msgCodigoCompra').innerText = "";
     document.getElementById('modalPagamento').style.display = 'flex';
@@ -185,14 +198,17 @@ document.getElementById('inputComprovativoCompra')?.addEventListener('input', fu
     if (codigo) {
         this.value = codigo; 
         if (valido) {
-            msg.innerText = "✅ Código detetado com sucesso!";
-            msg.style.color = "#16a34a";
+            msg.innerText = "Código detetado com sucesso!";
+            msg.style.color = "var(--green)";
+            msg.dataset.valido = "true";
         } else {
-            msg.innerText = "⚠️ Pagamento para outro número! Verifica.";
-            msg.style.color = "#dc2626";
+            msg.innerText = "Pagamento para outro número! Verifica.";
+            msg.style.color = "var(--red)";
+            msg.dataset.valido = "false";
         }
     } else {
         msg.innerText = "";
+        msg.dataset.valido = "false";
     }
 });
 
@@ -201,7 +217,7 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
     const msg = document.getElementById('msgCodigoCompra');
     
     if (!comprovativo) return alert("Cola o código do comprovativo primeiro.");
-    if (msg.style.color === 'rgb(220, 38, 38)') return alert("❌ O pagamento não foi feito para os números do MZLINK.");
+    if (msg.dataset.valido === "false") return alert("O pagamento não foi feito para os números do MZLINK.");
 
     this.innerText = "A processar...";
     this.disabled = true;
@@ -239,17 +255,27 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         });
 
         if (vendaRes.ok) {
-            alert("🎉 Pagamento Confirmado!\n\nO vendedor foi notificado.");
-            document.getElementById('modalPagamento').style.display = 'none';
+            alert("Pagamento Confirmado!\n\nO vendedor foi notificado.");
+            fecharModalPagamento();
         } else {
             throw new Error("Erro ao registar no banco de dados.");
         }
 
     } catch (err) {
         console.error(err);
-        alert("❌ Erro ao processar pagamento. Tenta novamente.");
+        alert("Erro ao processar pagamento. Tenta novamente.");
     } finally {
-        this.innerText = "✅ Confirmar Pagamento";
+        this.innerText = "Confirmar Pagamento";
         this.disabled = false;
     }
+});
+
+// Fechar o modal de Orçamento (se existir na página)
+function fecharModalOrcamento() {
+    const modal = document.getElementById('modalOrcamento');
+    if (modal) modal.style.display = 'none';
+}
+document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() {
+    alert("Orçamento enviado via WhatsApp (simulação)"); 
+    fecharModalOrcamento();
 });
