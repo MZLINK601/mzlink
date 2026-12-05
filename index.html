@@ -7,14 +7,15 @@
     <meta name="theme-color" content="#0f1115">
     <link rel="manifest" href="manifest.json">
     
+    <!-- Fontes Premium -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     
     <link rel="icon" type="image/png" href="favicon.png">
 
     <style>
         /* ============================================================
-           1. DESIGN TOKENS
+           1. DESIGN TOKENS (Light & Dark)
            ============================================================ */
         :root {
             --bg: #faf9f6;
@@ -41,7 +42,7 @@
         }
 
         /* ============================================================
-           2. BASE
+           2. BASE & RESET
            ============================================================ */
         * { box-sizing: border-box; }
         body {
@@ -77,30 +78,82 @@
         .btn-menu-ios svg { width: 30px; height: 30px; }
 
         /* ============================================================
-           4. O NOVO HERO ÚNICO (Fundo Ponte + Texto)
+           4. HERO CINEMATOGRÁFICO (Código do Claude)
            ============================================================ */
-        .hero-single { max-width: 1300px; margin: 20px auto; padding: 0 20px; }
-        .hero-inner {
-            background: linear-gradient(to right, rgba(11, 13, 16, 0.95) 0%, rgba(11, 13, 16, 0.4) 100%), url('ponte.jpg') center/cover no-repeat;
-            border-radius: 24px;
-            min-height: 480px;
-            padding: 60px 50px;
+        .mz-hero {
+            --mz-night: #0f1115;
+            --mz-ink: #faf9f6;
+            --mz-gold: var(--gold, #d4af37);
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: clamp(96px, 14vh, 160px) clamp(20px, 7vw, 112px);
+            background: var(--mz-night);
+            color: var(--mz-ink);
         }
-        .hero-content { max-width: 550px; }
-        .hero-inner h1 { font-size: 3.5rem; font-weight: 800; color: #ffffff; line-height: 1.1; margin-bottom: 20px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .hero-inner p { font-size: 1.1rem; color: #e2e8f0; margin-bottom: 30px; line-height: 1.5; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
-        .btn-hero { 
-            background: var(--gold); color: #0f1115; padding: 15px 30px; border-radius: 999px; 
-            font-weight: 800; font-size: 1rem; border: none; cursor: pointer; 
-            display: inline-flex; align-items: center; gap: 10px; transition: 0.2s;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        .mz-hero, .mz-hero *, .mz-hero *::before, .mz-hero *::after { box-sizing: border-box; }
+        
+        .mz-hero__media, .mz-hero__shade, .mz-hero__glow { position: absolute; inset: 0; pointer-events: none; }
+        .mz-hero__media { z-index: -3; }
+        .mz-hero__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; transform-origin: 60% 45%; will-change: transform; }
+        
+        .mz-hero__shade {
+            z-index: -2;
+            background:
+                linear-gradient(to top, var(--bg, #0f1115) 0%, transparent 14%),
+                linear-gradient(90deg, rgba(8, 9, 12, .90) 0%, rgba(8, 9, 12, .62) 50%, rgba(8, 9, 12, .28) 100%),
+                linear-gradient(180deg, rgba(8, 9, 12, .65) 0%, rgba(8, 9, 12, .20) 45%, rgba(8, 9, 12, .70) 100%);
         }
-        .btn-hero:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5); }
+        .mz-hero__glow { z-index: -1; background: radial-gradient(ellipse at 18% 62%, var(--mz-gold) 0%, transparent 55%); opacity: .12; }
+
+        .mz-hero__content { width: 100%; max-width: 780px; text-align: left; position: relative; z-index: 5; }
+        .mz-hero__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        
+        .mz-hero__badge {
+            display: inline-flex; align-items: center; gap: 8px; margin: 0 0 24px; padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
+            background: rgba(255, 255, 255, .07); backdrop-filter: blur(12px);
+            font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+        }
+        .mz-hero__badge .mz-hero__icon { color: var(--mz-gold); }
+
+        .mz-hero__title {
+            margin: 0; color: var(--mz-ink); font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2.5rem, 6.4vw, 5.25rem); font-weight: 600; line-height: 1.08;
+            letter-spacing: -.02em; text-shadow: 0 4px 32px rgba(0, 0, 0, .35);
+        }
+        .mz-hero__mask { display: inline-block; overflow: hidden; vertical-align: top; margin: 0 -.06em -.14em; padding: 0 .06em .14em; }
+        .mz-hero__word { display: inline-block; }
+        .mz-hero__group { display: inline-block; white-space: nowrap; }
+        .mz-hero__word--gold { color: var(--mz-gold); font-style: italic; padding-right: .08em; }
+        
+        .mz-hero__rule { display: block; width: 72px; height: 2px; margin: 32px 0 24px; background: var(--mz-gold); transform-origin: left center; }
+        .mz-hero__subtitle { max-width: 520px; margin: 0; color: var(--mz-ink); font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.65; opacity: .86; }
+        
+        .mz-hero__actions { margin-top: 40px; }
+        .mz-hero__cta {
+            position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+            gap: 12px; min-height: 56px; padding: 16px 34px; border-radius: 999px; background: var(--mz-gold); color: #0f1115;
+            font-size: 1rem; font-weight: 600; text-decoration: none; box-shadow: 0 10px 30px rgba(212, 175, 55, .28);
+            transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+        }
+        .mz-hero__cta::after {
+            content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 45%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .75), transparent);
+            transform: translateX(-130%) skewX(-18deg); animation: mz-shimmer 3.8s ease-in-out 2.6s infinite;
+        }
+        @keyframes mz-shimmer { 0% { transform: translateX(-130%) skewX(-18deg); } 45%, 100% { transform: translateX(330%) skewX(-18deg); } }
+        .mz-hero__arrow { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+        .mz-hero__cta:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 44px rgba(212, 175, 55, .45); }
+        .mz-hero__cta:hover .mz-hero__arrow { transform: translateX(5px); }
+
+        .mz-hero__bar { position: absolute; z-index: 10; left: 0; right: 0; height: 50%; background: #000; pointer-events: none; transform: scaleY(0); }
+        .mz-hero__bar--top { top: 0; transform-origin: top; }
+        .mz-hero__bar--bottom { bottom: 0; transform-origin: bottom; }
 
         /* ============================================================
            5. CATEGORIAS E GRELHA DE CARTÕES
@@ -146,24 +199,31 @@
         .btn-whatsapp { background: #25D366 !important; color: #fff !important; }
 
         /* ============================================================
-           6. MENU LATERAL E RESPONSIVO
+           6. MENU LATERAL & RESPONSIVO
            ============================================================ */
         #menuLateral { position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; }
         #overlayMenu { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000; }
         .menu-link { display: flex; align-items: center; gap: 15px; padding: 15px 10px; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 600; text-decoration: none; font-size: 0.95rem; }
         .menu-link svg { width: 20px; height: 20px; stroke: var(--text-muted); }
 
-        @media (max-width: 900px) {
-            .hero-inner { padding: 40px 25px; min-height: 400px; align-items: center; text-align: center; background: linear-gradient(to bottom, rgba(11, 13, 16, 0.7) 0%, rgba(11, 13, 16, 0.95) 100%), url('ponte.jpg') center/cover no-repeat; }
-            .hero-inner h1 { font-size: 2.5rem; }
-            .hero-inner p { font-size: 1rem; }
-        }
         @media (max-width: 768px) {
             .top-bar { display: none; }
             .header-container { flex-wrap: wrap; padding: 10px 15px; gap: 10px; }
             .header-search { order: 3; width: 100%; max-width: 100%; }
             .header-actions .header-icon { display: none; }
             #btnInstalarApp { display: none !important; }
+            
+            /* Hero Mobile */
+            .mz-hero { justify-content: center; padding: 96px 20px 112px; min-height: 80vh; }
+            .mz-hero__content { text-align: center; }
+            .mz-hero__title { font-size: clamp(2.35rem, 11vw, 3.6rem); }
+            .mz-hero__rule { margin-left: auto; margin-right: auto; transform-origin: center; }
+            .mz-hero__subtitle { margin: 0 auto; max-width: 360px; }
+            .mz-hero__cta { width: 100%; max-width: 320px; }
+            .mz-hero__image { object-position: 60% center; }
+            .mz-hero__shade { background: linear-gradient(to top, var(--bg, #0f1115) 0%, transparent 12%), linear-gradient(180deg, rgba(8, 9, 12, .72) 0%, rgba(8, 9, 12, .56) 50%, rgba(8, 9, 12, .80) 100%); }
+
+            /* Grelha Mobile */
             #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; padding: 0 12px 30px !important; }
             .card-image-wrapper { height: 150px !important; }
             .card-title { font-size: 0.85rem !important; padding-right: 40px; }
@@ -172,6 +232,11 @@
             .result-card { padding: 8px !important; }
             .badge-premium { top: 12px !important; left: 12px !important; }
             .btn-avaliar-clean { top: 10px !important; right: 10px !important; padding: 2px 8px !important; font-size: 0.6rem !important; }
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .mz-hero__cta::after { animation: none; }
+            .mz-hero__cta, .mz-hero__arrow { transition: none; }
         }
 
         /* Botões Flutuantes & Galeria */
@@ -205,9 +270,9 @@
                 <button id="btnAbrirMenu" class="btn-menu-ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
             </div>
         </div>
-    </header>
+        </header>
 
-    <!-- MENU LATERAL COMPLETO -->
+    <!-- MENU LATERAL -->
     <div id="overlayMenu"></div>
     <div id="menuLateral">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:20px;">
@@ -223,16 +288,50 @@
     </div>
 
     <main>
-        <!-- HERO ÚNICO (Ponte + Texto) -->
-        <section class="hero-single">
-            <div class="hero-inner">
-                <div class="hero-content">
-                    <h1>Eleve o seu dia a dia com o MZLINK.</h1>
-                    <p>Descubra produtos, serviços e profissionais de confiança em todas as categorias — feitos para a sua vida em Moçambique.</p>
-                    <button class="btn-hero" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'})">
-                        Comprar Agora 
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </button>
+        <!-- HERO CINEMATOGRÁFICO (Código do Claude) -->
+        <section class="mz-hero" aria-labelledby="mz-hero-title">
+            <div class="mz-hero__media" aria-hidden="true">
+                <img class="mz-hero__image" src="ponte.jpg" alt="" fetchpriority="high" decoding="async">
+            </div>
+            <div class="mz-hero__shade" aria-hidden="true"></div>
+            <div class="mz-hero__glow" aria-hidden="true"></div>
+
+            <div class="mz-hero__bar mz-hero__bar--top" aria-hidden="true"></div>
+            <div class="mz-hero__bar mz-hero__bar--bottom" aria-hidden="true"></div>
+
+            <div class="mz-hero__content">
+                <p class="mz-hero__badge">
+                    <svg class="mz-hero__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/>
+                        <path d="M8.8 12.1l2.2 2.2 4.3-4.5"/>
+                    </svg>
+                    <span>100% Moçambicano</span>
+                </p>
+
+                <h1 class="mz-hero__title" id="mz-hero-title">
+                    <span class="mz-hero__mask"><span class="mz-hero__word">Eleve</span></span>
+                    <span class="mz-hero__mask"><span class="mz-hero__word">o</span></span>
+                    <span class="mz-hero__mask"><span class="mz-hero__word">seu</span></span>
+                    <span class="mz-hero__group">
+                        <span class="mz-hero__mask"><span class="mz-hero__word">dia</span></span>
+                        <span class="mz-hero__mask"><span class="mz-hero__word">a</span></span>
+                        <span class="mz-hero__mask"><span class="mz-hero__word">dia</span></span>
+                    </span>
+                    <span class="mz-hero__mask"><span class="mz-hero__word">com</span></span>
+                    <span class="mz-hero__group">
+                        <span class="mz-hero__mask"><span class="mz-hero__word">o</span></span>
+                        <span class="mz-hero__mask"><span class="mz-hero__word mz-hero__word--gold">MZLINK.</span></span>
+                    </span>
+                </h1>
+
+                <span class="mz-hero__rule" aria-hidden="true"></span>
+                <p class="mz-hero__subtitle">Descubra produtos, serviços e profissionais de confiança em todas as categorias.</p>
+
+                <div class="mz-hero__actions">
+                    <a class="mz-hero__cta" href="#results" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'}); return false;">
+                        <span>Comprar Agora</span>
+                        <svg class="mz-hero__icon mz-hero__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </a>
                 </div>
             </div>
         </section>
@@ -242,7 +341,7 @@
             <div class="cat-item" onclick="filtrarCategoria('produtos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span>Produtos</span></div>
             <div class="cat-item" onclick="filtrarCategoria('servicos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><span>Serviços</span></div>
             <div class="cat-item" onclick="filtrarCategoria('vendedores')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span>Vendedores</span></div>
-                        <div class="cat-item" onclick="filtrarCategoria('profissionais')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profissionais</span></div>
+            <div class="cat-item" onclick="filtrarCategoria('profissionais')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profissionais</span></div>
         </section>
 
         <!-- FILTROS E TÍTULO -->
@@ -270,48 +369,25 @@
             </select>
         </div>
 
-        <!-- ONDE OS CARTÕES SÃO INJETADOS PELO SCRIPT.JS -->
         <div id="results"></div>
     </main>
 
     <!-- RODAPÉ -->
     <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
         <div style="max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
-            <div>
-                <h3 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK</h3>
-                <p style="color: #a1a9b8; font-size: 0.9rem;">A tua plataforma 100% moçambicana.</p>
-            </div>
-            <div>
-                <h4 style="margin-bottom: 15px;">Comprar</h4>
-                <a href="#" style="display:block; color:#a1a9b8; margin-bottom:10px;">Categorias</a>
-            </div>
-            <div>
-                <h4 style="margin-bottom: 15px;">Apoio</h4>
-                <a href="termos.html" style="display:block; color:#a1a9b8; margin-bottom:10px;">Termos</a>
-            </div>
-            <div>
-                <h4 style="margin-bottom: 15px;">Comunidade</h4>
-                <a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" style="display:block; color:#25D366; font-weight:bold;">Grupo VIP</a>
-            </div>
+            <div><h3 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK</h3><p style="color: #a1a9b8; font-size: 0.9rem;">A tua plataforma 100% moçambicana.</p></div>
+            <div><h4 style="margin-bottom: 15px;">Comprar</h4><a href="#" style="display:block; color:#a1a9b8; margin-bottom:10px;">Categorias</a></div>
+            <div><h4 style="margin-bottom: 15px;">Apoio</h4><a href="termos.html" style="display:block; color:#a1a9b8; margin-bottom:10px;">Termos</a></div>
+            <div><h4 style="margin-bottom: 15px;">Comunidade</h4><a href="https://chat.whatsapp.com/JKU3h9Qmead5HXc2ItbK0C" target="_blank" style="display:block; color:#25D366; font-weight:bold;">Grupo VIP</a></div>
         </div>
-        <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">
-            © 2026 MZLINK · Feito em Moçambique
-        </div>
+        <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">© 2026 MZLINK · Feito em Moçambique</div>
     </footer>
 
     <!-- BOTÕES FLUTUANTES -->
-    <button id="btnToggleTema" onclick="toggleDarkMode()">
-        <svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
-    <button id="btnInstalarApp" onclick="abrirModalInstalar()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar App
-    </button>
+    <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    <button id="btnInstalarApp" onclick="abrirModalInstalar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar App</button>
 
-    <!-- ==========================================
-         MODAIS
-         ========================================== -->
-    
-    <!-- 1. Instalar App -->
+    <!-- MODAIS -->
     <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10005; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 24px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative;">
             <button onclick="fecharModalInstalar()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
@@ -331,7 +407,6 @@
         </div>
     </div>
 
-    <!-- 2. Pagamento -->
     <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
             <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
@@ -347,7 +422,6 @@
         </div>
     </div>
 
-    <!-- 3. Orçamento -->
     <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
             <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
@@ -358,7 +432,6 @@
         </div>
     </div>
 
-    <!-- 4. Avaliação -->
     <div id="modalAvaliacao" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
             <h2 style="font-family: 'Playfair Display', serif;">Avaliar Vendedor</h2>
@@ -368,7 +441,6 @@
         </div>
     </div>
 
-    <!-- 5. Galeria -->
     <div id="modalGaleria" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,10,10,0.95); z-index: 10005; justify-content: center; align-items: center; flex-direction: column;">
         <button onclick="fecharGaleria()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1.8rem; width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; z-index: 10010;">&times;</button>
         <div style="position: relative; width: 100%; max-width: 900px; display: flex; justify-content: center; align-items: center; padding: 0 10px;">
@@ -382,15 +454,18 @@
 
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <script src="hero.js"></script>
+
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=61"></script> 
+    <script src="script.js?v=64"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
     <script>
-        /* --- TEMA DARK/LIGHT --- */
+        /* --- LÓGICA DO TEMA --- */
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -410,25 +485,58 @@
             else { icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; }
         }
 
-        /* --- MENU LATERAL --- */
+        /* --- LÓGICA DO MENU LATERAL --- */
         const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
         function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
         function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); }
         if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
-        function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
+                function filtrarCategoria(categoria) { 
+            const dropdown = document.getElementById("filtroCategoria"); 
+            if (dropdown) { 
+                dropdown.value = categoria; 
+                dropdown.dispatchEvent(new Event('change')); 
+            } 
+            fecharMenu(); 
+            document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
+        }
 
         /* --- INSTALAR PWA --- */
         let deferredPrompt;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+        
+        window.addEventListener('beforeinstallprompt', (e) => { 
+            e.preventDefault(); 
+            deferredPrompt = e; 
+        });
+
         function abrirModalInstalar() {
-            const modal = document.getElementById('modalInstalar'); modal.style.display = 'flex';
-            document.getElementById('qrCodeContainer').style.display = 'block'; document.getElementById('instrucoesiPhone').style.display = 'none'; document.getElementById('btnInstalarNativo').style.display = 'none';
-            if (isIOS) { document.getElementById('instrucoesiPhone').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; } 
-            else if (deferredPrompt) { document.getElementById('btnInstalarNativo').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; }
+            const modal = document.getElementById('modalInstalar'); 
+            modal.style.display = 'flex';
+            document.getElementById('qrCodeContainer').style.display = 'block'; 
+            document.getElementById('instrucoesiPhone').style.display = 'none'; 
+            document.getElementById('btnInstalarNativo').style.display = 'none';
+            
+            if (isIOS) { 
+                document.getElementById('instrucoesiPhone').style.display = 'block'; 
+                document.getElementById('qrCodeContainer').style.display = 'none'; 
+            } else if (deferredPrompt) { 
+                document.getElementById('btnInstalarNativo').style.display = 'block'; 
+                document.getElementById('qrCodeContainer').style.display = 'none'; 
+            }
         }
-        function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
-        async function triggerInstalar() { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') { fecharModalInstalar(); } deferredPrompt = null; } }
+
+        function fecharModalInstalar() { 
+            document.getElementById('modalInstalar').style.display = 'none'; 
+        }
+
+        async function triggerInstalar() { 
+            if (deferredPrompt) { 
+                deferredPrompt.prompt(); 
+                const { outcome } = await deferredPrompt.userChoice; 
+                if (outcome === 'accepted') { fecharModalInstalar(); } 
+                deferredPrompt = null; 
+            } 
+        }
     </script>
 </body>
 </html>
