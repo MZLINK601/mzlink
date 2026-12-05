@@ -10,6 +10,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnPedirCodigo = document.getElementById("btnPedirCodigo");
     const btnEntrarOtp = document.getElementById("btnEntrarOtp");
 
+    // Guardamos o HTML original dos botões (com os SVGs) para restaurar depois
+    const htmlOriginalBtnPedir = btnPedirCodigo.innerHTML;
+    const htmlOriginalBtnEntrar = btnEntrarOtp.innerHTML;
+
     let emailTemporario = "";
 
     // --- PASSO 1: ENVIAR O CÓDIGO ---
@@ -18,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const email = emailInput.value.trim();
         
         msgPrincipal.textContent = "";
-        btnPedirCodigo.textContent = "A enviar...";
+        btnPedirCodigo.innerHTML = "A enviar..."; // Apenas texto, sem SVG durante o loading
         btnPedirCodigo.disabled = true;
 
         try {
@@ -33,18 +37,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 emailTemporario = email;
                 formEmail.style.display = "none";
                 formCodigo.style.display = "block";
-                msgCodigo.style.color = "green";
+                msgCodigo.style.color = "#16a34a"; // Verde sucesso
                 msgCodigo.textContent = "Código enviado! Verifica o teu e-mail (ou o Spam).";
             } else {
                 const data = await res.json();
-                msgPrincipal.style.color = "red";
+                msgPrincipal.style.color = "#dc2626"; // Vermelho erro
                 msgPrincipal.textContent = data.msg || "Erro ao enviar o código. Tenta novamente.";
             }
         } catch (err) {
-            msgPrincipal.style.color = "red";
+            msgPrincipal.style.color = "#dc2626";
             msgPrincipal.textContent = "Erro de rede. Verifica a tua ligação.";
         } finally {
-            btnPedirCodigo.textContent = "📩 Receber Código de Acesso";
+            // Restaura o botão com o SVG original
+            btnPedirCodigo.innerHTML = htmlOriginalBtnPedir;
             btnPedirCodigo.disabled = false;
         }
     });
@@ -54,7 +59,7 @@ document.addEventListener("DOMContentLoaded", function () {
         e.preventDefault();
         const codigo = document.getElementById("codigo").value.trim();
 
-        btnEntrarOtp.textContent = "A validar...";
+        btnEntrarOtp.innerHTML = "A validar...";
         btnEntrarOtp.disabled = true;
         msgCodigo.textContent = "";
 
@@ -77,18 +82,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 };
                 localStorage.setItem("mzlink_sessao", JSON.stringify(sessao));
                 
-                msgCodigo.style.color = "green";
+                msgCodigo.style.color = "#16a34a";
                 msgCodigo.textContent = "Sucesso! A entrar no MZLINK...";
                 setTimeout(() => window.location.href = "index.html", 800);
             } else {
-                msgCodigo.style.color = "red";
+                msgCodigo.style.color = "#dc2626";
                 msgCodigo.textContent = "Código inválido ou expirado. Tenta novamente.";
             }
         } catch (err) {
-            msgCodigo.style.color = "red";
+            msgCodigo.style.color = "#dc2626";
             msgCodigo.textContent = "Erro ao validar o código.";
         } finally {
-            btnEntrarOtp.textContent = "✅ Entrar na Conta";
+            // Restaura o botão com o SVG original
+            btnEntrarOtp.innerHTML = htmlOriginalBtnEntrar;
             btnEntrarOtp.disabled = false;
         }
     });
