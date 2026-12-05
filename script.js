@@ -6,11 +6,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co";
   const SUPABASE_KEY = "sb_publishable_vd6DmOxZuXD0cVhIJMtbfQ_-8cWtU7P";
 
-  const HEADERS = {
-    "apikey": SUPABASE_KEY,
-    "Authorization": "Bearer " + SUPABASE_KEY,
-    "Content-Type": "application/json"
-  };
+  const HEADERS = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
 
   let dados = [];
   window.dados = dados;
@@ -35,21 +31,6 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { }
   }
 
-  async function verificarNotificacoesVendedor() {
-    try {
-        if (typeof MZ === "undefined") return;
-        const sessao = await MZ.sessaoValida(); if (!sessao) return;
-        const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
-        const user = await userRes.json();
-        const r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?vendedor_id=eq." + user.id + "&status=eq.pago&select=id", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
-        if (r.ok) {
-            const vendas = await r.json();
-            const sino = document.getElementById('sinoNotificacoes');
-            if (vendas.length > 0 && sino) { sino.style.display = 'flex'; sino.innerText = vendas.length; }
-        }
-    } catch (e) { }
-  }
-
   async function carregarDados() {
     try {
       const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em&categoria=neq.loja&order=criado_em.desc&limit=30", { headers: HEADERS });
@@ -57,69 +38,15 @@ document.addEventListener("DOMContentLoaded", function () {
       dados = await resposta.json();
       window.dados = dados;
       filtrarEExibir();
-    } catch (erro) { console.log("Erro carregarDados:", erro); if(results) results.innerHTML = "<p style='text-align:center;color:var(--text-muted);'>Não foi possível carregar os dados.</p>"; }
-  }
-
-  async function carregarProvaSocial() {
-    const divProva = document.getElementById("provaSocial"); if (!divProva) return;
-    try {
-      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id", { headers: HEADERS });
-      if (resposta.ok) { const lista = await resposta.json(); const total = lista.length; divProva.innerHTML = total > 0 ? `Já somos <strong style="font-size: 1.1rem; color: var(--gold);">${total}</strong> vendedores!` : `Sê o primeiro a publicar!`; }
-    } catch (e) { divProva.style.display = "none"; }
-  }
-
-  async function carregarTopVendedores() {
-    const secao = document.getElementById("seccaoTopVendedores"); const listaDiv = document.getElementById("listaTopVendedores"); if (!secao || !listaDiv) return;
-    try {
-      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,avatar_url,media_estrelas,total_avaliacoes,plano&media_estrelas=gt.0&order=media_estrelas.desc,total_avaliacoes.desc&limit=5", { headers: HEADERS });
-      if (!resposta.ok) return; const top5 = await resposta.json(); if (top5.length === 0) return; 
-      secao.style.display = "block"; let html = "";
-      top5.forEach(function(v) {
-        const avatar = v.avatar_url ? `<img src="${v.avatar_url}" class="top-avatar">` : `<div class="top-avatar-initial">${v.nome.charAt(0)}</div>`;
-        html += `<div class="card-top-vendedor">
-                    ${avatar}
-                    <strong class="top-nome">${v.nome}</strong>
-                    <span class="top-rating">★ ${Number(v.media_estrelas).toFixed(1)}</span>
-                    <span class="top-aval">(${v.total_avaliacoes} aval.)</span>
-                 </div>`;
-      });
-      listaDiv.innerHTML = html;
-    } catch (e) { }
-  }
-
-  function guardarVisto(idProduto) { let vistos = JSON.parse(localStorage.getItem("mzlink_vistos") || "[]"); vistos = vistos.filter(id => id !== String(idProduto)); vistos.unshift(String(idProduto)); if (vistos.length > 5) vistos.pop(); localStorage.setItem("mzlink_vistos", JSON.stringify(vistos)); }
-  window.guardarVisto = guardarVisto;
-
-  async function carregarVistos() {
-      const secao = document.getElementById("seccaoVistos"); const lista = document.getElementById("listaVistos"); if (!secao || !lista) return;
-      let vistos = JSON.parse(localStorage.getItem("mzlink_vistos") || "[]"); if (vistos.length === 0) { secao.style.display = "none"; return; }
-      try {
-          const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?id=in.(" + vistos.join(",") + ")&select=id,nome,tipo,preco,fotos", { headers: HEADERS });
-          if (!resposta.ok) return; let produtos = await resposta.json(); if (produtos.length === 0) { secao.style.display = "none"; return; }
-          secao.style.display = "block"; let html = "";
-          produtos.sort((a, b) => vistos.indexOf(String(a.id)) - vistos.indexOf(String(b.id)));
-          produtos.forEach(function(item) {
-              const foto = (item.fotos && item.fotos.length > 0) ? item.fotos[0] : "https://via.placeholder.com/150?text=Sem+Foto";
-              const precoBase = Number(item.preco) || 0; let taxa = precoBase * 0.04; if (taxa > 500) taxa = 500;
-              const precoFinal = precoBase > 0 ? (precoBase + taxa).toFixed(2) + " MT" : "A combinar";
-              html += `<div onclick="guardarVisto('${item.id}')" class="card-visto">
-                          <img src="${foto}">
-                          <div class="card-visto-content">
-                              <p class="card-visto-title">${item.tipo}</p>
-                              <p class="card-visto-price">${precoFinal}</p>
-                          </div>
-                       </div>`;
-          });
-          lista.innerHTML = html;
-      } catch (e) { }
+    } catch (erro) { console.log("Erro:", erro); if(results) results.innerHTML = "<p style='text-align:center;color:var(--text-muted); grid-column: 1/-1;'>Não foi possível carregar os anúncios.</p>"; }
   }
 
   function mostrar(lista, titulo) {
     if (!results) return;
-    if (lista.length === 0) { results.innerHTML = '<h3 class="results-title" style="text-align:center; color:var(--text-muted);">Nenhum resultado encontrado.</h3>'; return; }
+    if (lista.length === 0) { results.innerHTML = '<h3 style="text-align:center; color:var(--text-muted); grid-column: 1/-1; padding: 20px;">Nenhum resultado encontrado.</h3>'; return; }
     lista = ordenarLista(lista); lista = ordenarPremiumPrimeiro(lista);
     
-    let html = '<h3 class="results-title" style="color: var(--text); font-family: Playfair Display, serif; margin-bottom: 20px;">' + limpar(titulo) + '</h3>';
+    let html = '';
     
     lista.forEach(function (item) {
       const msg = encodeURIComponent("Olá " + item.nome + ", vi o seu anúncio no MZLINK.");
@@ -132,19 +59,19 @@ document.addEventListener("DOMContentLoaded", function () {
         btnAvaliar = `<button class="btn-avaliar-clean btn-avaliar" data-anuncio-id="${item.id}" data-anuncio-nome="${limpar(item.nome)}">Avaliar</button>`;
       }
       const badgePremium = ehPremium ? '<span class="badge-premium">PREMIUM</span>' : '';
-      const badgeEmpresa = ehEmpresa ? '<span class="badge-empresa">EMPRESA</span>' : '';
+      const badgeEmpresa = ehEmpresa ? '<span style="background:#E0F2FE; color:#0369A1; font-size:0.55rem; padding:2px 6px; border-radius:4px; font-weight:800; margin-left:4px;">EMPRESA</span>' : '';
       
-      let avaliacaoHTML = total > 0 ? `<div style="font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-top: 2px;">${gerarEstrelasHTML(media)} ${media.toFixed(1)} <span style="color:var(--text-subtle);font-size:0.65rem;">(${total})</span></div>` : '<div style="font-size: 0.7rem; color: var(--text-subtle); font-style: italic; margin-top: 2px;">Sem avaliações</div>';
+      let avaliacaoHTML = total > 0 ? `<div style="font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-top: 2px;">${gerarEstrelasHTML(media)} ${media.toFixed(1)} <span style="color:var(--text-muted);font-size:0.65rem;">(${total})</span></div>` : '<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic; margin-top: 2px;">Sem avaliações</div>';
       
       const fotos = item.fotos || []; let fotoHTML = "";
       if (fotos.length > 0) {
         const fotosJSON = encodeURIComponent(JSON.stringify(fotos));
-        fotoHTML = `<div class="foto-principal-card" data-fotos="${fotosJSON}" data-nome="${limpar(item.nome)}">
+        fotoHTML = `<div class="foto-principal-card" data-fotos="${fotosJSON}" data-nome="${limpar(item.nome)}" onclick="abrirGaleria(this)">
                       <img src="${fotos[0]}" loading="lazy">
-                      ${fotos.length > 1 ? '<span class="foto-contador">' + fotos.length + ' Fotos</span>' : ''}
+                      ${fotos.length > 1 ? '<span style="position:absolute; bottom:6px; right:6px; background:rgba(0,0,0,0.7); color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:6px;">' + fotos.length + ' Fotos</span>' : ''}
                     </div>`;
       } else { 
-        fotoHTML = `<div style="width: 100%; height: 100%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--text-subtle); font-size: 0.8rem; border-radius: 8px;">Sem Foto</div>`; 
+        fotoHTML = `<div style="width: 100%; height: 100%; background: var(--surface-card); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.8rem;">Sem Foto</div>`; 
       }
       
       let precoHTML = ""; let botoesHTML = "";
@@ -165,6 +92,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       
       html += `<div class="result-card ${ehPremium ? 'card-premium' : ''}" onclick="guardarVisto('${item.id}')">
+                ${badgePremium}
                 <div class="card-image-wrapper">${fotoHTML}</div>
                 <div class="card-info">
                   <div>
@@ -172,15 +100,13 @@ document.addEventListener("DOMContentLoaded", function () {
                       <a href="vendedor.html?id=${item.user_id}" onclick="event.stopPropagation();" style="text-decoration: none; color: inherit; display: block; max-width: 65%;">
                         <h3 class="card-title">${limpar(item.nome)}</h3>
                       </a>
-                      ${badgePremium}
                     </div>
                     <div style="margin: 4px 0; display: flex; justify-content: space-between; align-items: center;">
                       <div>
                         <span class="card-tag">${limpar(item.tipo)}</span>
                         ${badgeEmpresa}
-                        <span class="card-location">${limpar(item.local)}</span>
+                        <span class="card-location">• ${limpar(item.local)}</span>
                       </div>
-                      ${btnAvaliar}
                     </div>
                     <div>${avaliacaoHTML}</div>
                   </div>
@@ -193,9 +119,20 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     
     results.innerHTML = html;
-    results.querySelectorAll(".foto-principal-card[data-fotos]").forEach(function (el) { el.onclick = function (e) { e.stopPropagation(); try { const fotosData = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos"))); const nome = el.getAttribute("data-nome") || ""; if (window.MZGaleria) window.MZGaleria.abrir(fotosData, nome); } catch (err) { } }; });
+    
+    window.abrirGaleria = function(el) {
+        event.stopPropagation();
+        try {
+            const fotosData = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos")));
+            if(fotosData && fotosData.length > 0) {
+                document.getElementById('imgGaleria').src = fotosData[0];
+                document.getElementById('modalGaleria').style.display = 'flex';
+            }
+        } catch(e) {}
+    };
+
     results.querySelectorAll(".btn-contactar-wa").forEach(function (btn) { btn.addEventListener("click", function (e) { e.stopPropagation(); const id = this.getAttribute("data-id"); if (id) { window.registarCliqueContato(id); } }); });
-    results.querySelectorAll(".btn-avaliar").forEach(function (btn) { btn.addEventListener("click", function (e) { e.stopPropagation(); const id = btn.getAttribute("data-anuncio-id"); const nome = btn.getAttribute("data-anuncio-nome"); if (window.MZAvaliacao) window.MZAvaliacao.abrir(id, nome); }); });
+    results.querySelectorAll(".btn-avaliar").forEach(function (btn) { btn.addEventListener("click", function (e) { e.stopPropagation(); const id = btn.getAttribute("data-anuncio-id"); const nome = btn.getAttribute("data-anuncio-nome"); if (window.MZAvaliacao) { window.MZAvaliacao.abrir(id, nome); } else { document.getElementById('nomeVendedorAvaliacao').innerText = nome; document.getElementById('modalAvaliacao').style.display = 'flex'; } }); });
   }
 
   function filtrarEExibir() {
@@ -206,19 +143,17 @@ document.addEventListener("DOMContentLoaded", function () {
     if (cat) l = l.filter(i => normalizar(i.categoria) === normalizar(cat));
     if (prov) l = l.filter(i => normalizar(i.local).includes(normalizar(prov)));
     if (termo) l = l.filter(i => normalizar(i.nome).includes(termo) || normalizar(i.tipo).includes(termo) || normalizar(i.local).includes(termo) || normalizar(i.categoria).includes(termo));
-    let titulo = (termo || cat || prov) ? "Resultados da busca" : "Anúncios Recentes";
-    mostrar(l, titulo);
+    mostrar(l, "Resultados");
   }
 
   if (searchButton) searchButton.addEventListener("click", filtrarEExibir);
   if (searchInput) searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); filtrarEExibir(); } });
-  document.querySelectorAll("[data-categoria]").forEach(botao => botao.addEventListener("click", function () { const cat = botao.dataset.categoria; const drop = document.getElementById("filtroCategoria"); if (drop) drop.value = cat; filtrarEExibir(); }));
-  ["filtroCategoria", "filtroProvincia", "filtroOrdenacao"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("change", filtrarEExibir); });
+  ["filtroCategoria", "filtroProvincia"].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener("change", filtrarEExibir); });
 
-  (async function init() { await carregarUserLogado(); await carregarDados(); await carregarProvaSocial(); await carregarTopVendedores(); await carregarVistos(); await verificarNotificacoesVendedor(); })();
+  (async function init() { await carregarUserLogado(); await carregarDados(); })();
 });
 
-// MODAL DE PAGAMENTO (COM TRAVA)
+// MODAL DE PAGAMENTO
 let produtoAtualCompra = null; let valorAtualCompra = 0;
 window.iniciarCompraProtegida = function(produtoId, valorTotal) {
     let sessao = null; try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao")); } catch(e) {}
@@ -229,27 +164,6 @@ window.iniciarCompraProtegida = function(produtoId, valorTotal) {
     document.getElementById('modalPagamento').style.display = 'flex';
 };
 function fecharModalPagamento() { document.getElementById('modalPagamento').style.display = 'none'; }
-document.getElementById('inputComprovativoCompra')?.addEventListener('input', function() {
-    const texto = this.value.trim(); const msg = document.getElementById('msgCodigoCompra');
-    const apenasCodigo = /^[A-Z0-9]{9,10}$/i.test(texto);
-    if (apenasCodigo) { this.value = texto.toUpperCase(); msg.innerText = "Código detetado!"; msg.style.color = "var(--green)"; } else { msg.innerText = ""; }
-});
-document.getElementById('btnConfirmarPagamento')?.addEventListener('click', async function() {
-    const comprovativo = document.getElementById('inputComprovativoCompra').value.trim();
-    if (!comprovativo) return alert("Cola o código do comprovativo primeiro.");
-    const confirmouValor = confirm(`ATENÇÃO!\n\nConfirmas que transferiste o valor TOTAL de ${valorAtualCompra.toFixed(2)} MT?`);
-    if (!confirmouValor) return;
-    this.innerText = "A processar..."; this.disabled = true;
-    try {
-        let sessao = JSON.parse(localStorage.getItem("mzlink_sessao"));
-        const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co"; const SUPABASE_KEY = "sb_publishable_vd6DmOxZuXD0cVhIJMtbfQ_-8cWtU7P";
-        const userRes = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } }); const user = await userRes.json();
-        const produtoRes = await fetch(SUPABASE_URL + "/rest/v1/profissionais?id=eq." + produtoAtualCompra + "&select=user_id,whatsapp,nome", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }); const produtoDados = await produtoRes.json();
-        const vendedorId = produtoDados[0].user_id; const vendedorWhatsapp = produtoDados[0].whatsapp;
-        const vendaRes = await fetch(SUPABASE_URL + "/rest/v1/vendas_protegidas", { method: "POST", headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ produto_id: produtoAtualCompra, comprador_id: user.id, vendedor_id: vendedorId, valor_produto: valorAtualCompra / 1.04, taxa_mzlink: valorAtualCompra - (valorAtualCompra / 1.04), valor_total: valorAtualCompra, status: "pago", comprovativo: comprovativo, whatsapp_comprador: user.user_metadata?.whatsapp || user.phone || "Não fornecido", whatsapp_vendedor: vendedorWhatsapp }) });
-        if (vendaRes.ok) { alert("Pagamento Confirmado!"); fecharModalPagamento(); } else { throw new Error(); }
-    } catch (err) { alert("Erro."); } finally { this.innerText = "Confirmar Pagamento"; this.disabled = false; }
-});
 
 // MODAL DE ORÇAMENTO
 let dadosOrcamentoAtual = null;
@@ -263,19 +177,9 @@ window.iniciarOrcamento = function(produtoId) {
 };
 function fecharModalOrcamento() { document.getElementById('modalOrcamento').style.display = 'none'; }
 document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() {
-    if (!dadosOrcamentoAtual) return; 
-    const detalhes = document.getElementById('orcamentoDetalhes').value.trim(); 
-    const local = document.getElementById('orcamentoLocal').value.trim();
-    
-    if (!detalhes || !local) { 
-        alert("Preenche os detalhes e o local."); 
-        return; 
-    }
-    
+    if (!dadosOrcamentoAtual) return; const detalhes = document.getElementById('orcamentoDetalhes').value.trim(); const local = document.getElementById('orcamentoLocal').value.trim();
+    if (!detalhes || !local) { alert("Preenche os detalhes e o local."); return; }
     const msgTexto = `Olá *${dadosOrcamentoAtual.nomeVendedor}*, vi o teu serviço no MZLINK!\n\nServiço: ${dadosOrcamentoAtual.tipoServico}\nLocal: ${local}\nDetalhes: ${detalhes}`;
-    
     window.open(`https://wa.me/${dadosOrcamentoAtual.numeroZap}?text=${encodeURIComponent(msgTexto)}`, "_blank");
-    
-    if (window.registarCliqueContato) window.registarCliqueContato(dadosOrcamentoAtual.id); 
-    fecharModalOrcamento();
+    if (window.registarCliqueContato) window.registarCliqueContato(dadosOrcamentoAtual.id); fecharModalOrcamento();
 });
