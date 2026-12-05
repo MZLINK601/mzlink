@@ -102,7 +102,8 @@ document.addEventListener("DOMContentLoaded", function () {
       } else if (item.preco && Number(item.preco) > 0) {
         const precoBase = Number(item.preco); let taxa = precoBase * 0.04; if (taxa > 500) taxa = 500; const precoFinal = precoBase + taxa;
         precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>`;
-        botoesHTML = `<button onclick="event.stopPropagation(); iniciarCompraProtegida('${item.id}', ${precoFinal})" class="btn-card btn-comprar">Comprar</button>`;
+        botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarOrcamento('${item.id}')" class="btn-card btn-orcamento">Orçamento</button>
+              <a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
       } else {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>`;
         botoesHTML = `<a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>
