@@ -11,31 +11,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="cartoes.css">
-    <link rel="stylesheet" href="premium-cards.css">
-    <link rel="stylesheet" href="avaliações.css">
-    <link rel="stylesheet" href="modo-premium.css">
-    <link rel="stylesheet" href="fotos-cards.css">
-    <link rel="stylesheet" href="galeria.css">
-    <link rel="stylesheet" href="logo.css">
     <link rel="icon" type="image/png" href="favicon.png">
 
     <style>
         /* ============================================================
-           1. DESIGN TOKENS
+           1. DESIGN TOKENS (Estilo VIVA)
            ============================================================ */
         :root {
-            --bg: #faf9f6; /* Fundo bege VIVA */
+            --bg: #faf9f6; /* Creme suave */
             --surface: #ffffff;
-            --surface-card: #f5f5f5; /* Fundo dos cartões VIVA */
-            --border: #e5e5e5;
+            --surface-card: #f5f5f5; /* Fundo cinza dos cartões */
+            --border: #eaeaea;
             --text: #1a1a1a;
             --text-muted: #666666;
             --gold: #d4af37;
             --green: #16a34a;
             --blue: #1E40AF;
-            --dark-header: #112318; /* Verde escuro VIVA, adaptado para MZLINK */
+            --dark-green: #112318; /* Verde escuro VIVA para top bar e botões */
         }
 
         body.dark-mode {
@@ -45,28 +37,29 @@
             --border: #2a2f38;
             --text: #f1f5f9;
             --text-muted: #a1a9b8;
-            --dark-header: #0f1115;
+            --dark-green: #0f1115;
         }
 
         /* ============================================================
-           2. BASE
+           2. BASE & RESET
            ============================================================ */
+        * { box-sizing: border-box; }
         body {
             font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
-            transition: background-color 0.25s, color 0.25s;
+            transition: background-color 0.25s, color 0.25s; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
         h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
         a { text-decoration: none; color: inherit; }
 
         /* ============================================================
-           3. TOP BAR & HEADER (Estilo VIVA)
+           3. TOP BAR & HEADER
            ============================================================ */
         .top-bar {
-            background: var(--dark-header); color: #fff; font-size: 0.75rem;
-            padding: 8px 20px; display: flex; justify-content: center; gap: 20px;
+            background: var(--dark-green); color: #fff; font-size: 0.75rem; font-weight: 500;
+            padding: 10px 20px; display: flex; justify-content: center; gap: 30px;
         }
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
-        .top-bar-item svg { stroke: var(--gold); width: 14px; height: 14px; }
+        .top-bar-item svg { stroke: #fff; width: 14px; height: 14px; }
 
         .header-premium {
             background: var(--surface); border-bottom: 1px solid var(--border);
@@ -79,7 +72,7 @@
         .logo-img { height: 40px; }
         
         .header-search {
-            flex: 1; max-width: 600px; display: flex; align-items: center;
+            flex: 1; max-width: 500px; display: flex; align-items: center;
             background: var(--bg); border: 1px solid var(--border);
             border-radius: 999px; padding: 5px 5px 5px 20px;
         }
@@ -88,177 +81,166 @@
             font-size: 0.9rem; color: var(--text); outline: none; font-family: inherit;
         }
         .header-search button {
-            background: var(--dark-header); color: #fff; border: none; border-radius: 999px;
-            width: 36px; height: 36px; display: flex; justify-content: center; align-items: center;
-            cursor: pointer;
+            background: var(--dark-green); color: #fff; border: none; border-radius: 50%;
+            width: 38px; height: 38px; display: flex; justify-content: center; align-items: center; cursor: pointer;
         }
         .header-search button svg { stroke: #fff; width: 18px; height: 18px; }
 
-        .header-actions { display: flex; align-items: center; gap: 15px; }
-        .header-icon { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: var(--text-muted); cursor: pointer; }
-        .header-icon svg { width: 22px; height: 22px; margin-bottom: 2px; stroke: var(--text); }
-
-        .btn-menu-ios {
-            background: transparent; border: none; color: var(--text); cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-        }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .header-icon { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: var(--text); cursor: pointer; font-weight: 500; }
+        .header-icon svg { width: 22px; height: 22px; margin-bottom: 4px; stroke: var(--text); }
+        
+        .btn-menu-ios { background: transparent; border: none; color: var(--text); cursor: pointer; display: flex; align-items: center; }
         .btn-menu-ios svg { width: 30px; height: 30px; }
 
         /* ============================================================
-           4. HERO DIVIDIDO (Texto Esq, Imagem Dir)
+           4. HERO DIVIDIDO
            ============================================================ */
         .hero-viva {
             max-width: 1300px; margin: 20px auto; padding: 0 20px;
             display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch;
         }
         .hero-text-box {
-            background: #ece8df; border-radius: 24px; padding: 50px 40px;
+            background: #ece8df; border-radius: 24px; padding: 60px 50px;
             display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
         }
         body.dark-mode .hero-text-box { background: var(--surface); border: 1px solid var(--border); }
         
-        .hero-text-box h1 {
-            font-size: 3.5rem; font-weight: 800; color: #1a1a1a; line-height: 1.1; margin-bottom: 20px;
-        }
+        .hero-text-box h1 { font-size: 3.5rem; font-weight: 800; color: #1a1a1a; line-height: 1.1; margin-bottom: 20px; }
         body.dark-mode .hero-text-box h1 { color: var(--text); }
         
-        .hero-text-box p {
-            font-size: 1.1rem; color: #4a4a4a; margin-bottom: 30px; max-width: 400px;
-        }
+        .hero-text-box p { font-size: 1.1rem; color: #4a4a4a; margin-bottom: 30px; max-width: 400px; line-height: 1.5; }
         body.dark-mode .hero-text-box p { color: var(--text-muted); }
 
         .btn-hero {
-            background: var(--dark-header); color: #fff; padding: 15px 30px;
-            border-radius: 999px; font-weight: 700; font-size: 1rem; border: none; cursor: pointer;
+            background: var(--dark-green); color: #fff; padding: 15px 30px;
+            border-radius: 999px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer;
             display: inline-flex; align-items: center; gap: 10px; transition: opacity 0.2s;
         }
         .btn-hero:hover { opacity: 0.9; }
         
         .hero-image-box {
-            background: url('ponte.jpg') center/cover no-repeat; border-radius: 24px;
-            min-height: 400px; position: relative;
+            background: url('ponte.jpg') center/cover no-repeat; border-radius: 24px; min-height: 450px;
         }
 
         /* ============================================================
-           5. CATEGORIAS CIRCULARES (Estilo VIVA)
+           5. CATEGORIAS CIRCULARES
            ============================================================ */
         .categorias-circulos {
-            display: flex; gap: 20px; justify-content: center; padding: 30px 20px;
+            display: flex; gap: 25px; justify-content: center; padding: 30px 20px;
             overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none;
         }
         .categorias-circulos::-webkit-scrollbar { display: none; }
         
-        .cat-item { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+        .cat-item { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
         .cat-icon {
-            width: 70px; height: 70px; border-radius: 50%; background: var(--surface-card);
-            display: flex; justify-content: center; align-items: center;
-            border: 1px solid var(--border); transition: transform 0.2s, background 0.2s;
+            width: 75px; height: 75px; border-radius: 50%; background: var(--surface-card);
+            display: flex; justify-content: center; align-items: center; border: 1px solid var(--border);
+            transition: transform 0.2s;
         }
-        .cat-item:hover .cat-icon { transform: translateY(-5px); background: #ece8df; }
-        body.dark-mode .cat-item:hover .cat-icon { background: var(--border); }
+        .cat-item:hover .cat-icon { transform: translateY(-5px); }
         .cat-icon svg { width: 30px; height: 30px; stroke: var(--text); }
-        .cat-item span { font-size: 0.8rem; font-weight: 600; color: var(--text); }
+        .cat-item span { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 
         /* ============================================================
-           6. CARTÕES EM GRELHA (Estilo VIVA)
+           6. GRELHA DE CARTÕES (O Segredo)
            ============================================================ */
-        .results-header { max-width: 1300px; margin: 40px auto 10px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
         .results-header h2 { font-size: 1.8rem; color: var(--text); margin: 0; }
         
         #results {
             display: grid !important;
-            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
-            gap: 20px !important;
-            padding: 10px 20px 40px !important;
-            max-width: 1300px !important;
-            margin: 0 auto !important;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+            gap: 20px !important; padding: 0 20px 40px !important; max-width: 1300px !important; margin: 0 auto !important;
         }
 
-        /* Cartão Vertical */
+        /* CARTÃO VERTICAL */
         .result-card, .card-premium { 
             display: flex !important; flex-direction: column !important;
             background-color: var(--surface-card) !important; 
             border: 1px solid transparent !important; border-radius: 16px !important; 
-            padding: 10px !important; position: relative !important; cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s !important;
+            padding: 12px !important; position: relative !important; cursor: pointer;
+            transition: transform 0.2s !important;
         }
-        .result-card:hover { transform: translateY(-5px) !important; box-shadow: 0 10px 20px rgba(0,0,0,0.05) !important; }
+        .result-card:hover { transform: translateY(-4px) !important; }
         
         .card-image-wrapper { 
-            width: 100% !important; height: 180px !important;
-            position: relative !important; background: #fff; border-radius: 12px; overflow: hidden;
+            width: 100% !important; height: 220px !important; position: relative !important; 
+            background: #fff; border-radius: 12px; overflow: hidden; display: block !important;
         }
         .card-image-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         
-        .card-info { padding: 10px 5px 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; }
-        .card-title { font-size: 0.95rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-info { padding: 12px 0 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; }
+        .card-title { font-size: 1rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }
         
         .badge-premium { 
-            position: absolute !important; top: 15px !important; left: 15px !important; 
-            background: var(--dark-header) !important; color: var(--gold) !important; 
-            font-size: 0.55rem !important; font-weight: 800 !important; 
-            padding: 4px 8px !important; border-radius: 6px !important; z-index: 10 !important;
+            position: absolute !important; top: 22px !important; left: 22px !important; 
+            background: var(--dark-green) !important; color: var(--gold) !important; 
+            font-size: 0.6rem !important; font-weight: 800 !important; padding: 4px 8px !important; 
+            border-radius: 6px !important; z-index: 10 !important;
         }
         
-        .card-price { color: var(--green) !important; font-weight: 800 !important; font-size: 1.1rem !important; margin: 5px 0 0 0 !important; }
-        .card-subtext { color: var(--text-muted) !important; font-size: 0.65rem !important; margin: 0 !important; }
-        .card-tag { font-size: 0.65rem !important; color: var(--text-muted) !important; }
-        .card-location { font-size: 0.65rem !important; color: var(--text-muted) !important; }
+        .card-price { color: var(--green) !important; font-weight: 800 !important; font-size: 1.2rem !important; margin: 8px 0 0 0 !important; }
+        .card-subtext { color: var(--text-muted) !important; font-size: 0.75rem !important; margin: 0 !important; }
+        .card-tag { font-size: 0.75rem !important; color: var(--text-muted) !important; }
+        .card-location { font-size: 0.75rem !important; color: var(--text-muted) !important; }
 
-        .card-actions { display: flex !important; gap: 6px !important; margin-top: 10px !important; }
+        .card-actions { display: flex !important; gap: 8px !important; margin-top: 15px !important; }
         .btn-card { 
-            flex: 1 !important; border-radius: 999px !important; font-weight: 700 !important; 
-            font-size: 0.7rem !important; padding: 8px 0 !important; text-align: center;
+            flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; 
+            font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center;
             display: flex !important; justify-content: center !important; align-items: center !important; 
-            border: none; cursor: pointer;
+            border: none; cursor: pointer; height: 40px !important;
         }
-        .btn-comprar { background: var(--dark-header) !important; color: #fff !important; }
+        .btn-comprar { background: var(--dark-green) !important; color: #fff !important; }
         .btn-orcamento { background: var(--blue) !important; color: #fff !important; }
         .btn-ligar { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
         .btn-whatsapp { background: #25D366 !important; color: #fff !important; }
+
+        /* MATAR FICHEIROS ANTIGOS */
+        .card-premium::before, .card-premium::after, [class*="ribbon"], [class*="destaque"] { display: none !important; }
 
         /* ============================================================
            7. RESPONSIVO
            ============================================================ */
         @media (max-width: 900px) {
             .hero-viva { grid-template-columns: 1fr; }
-            .hero-image-box { min-height: 300px; }
-            .hero-text-box { padding: 30px 20px; }
+            .hero-text-box { padding: 40px 20px; align-items: center; text-align: center; }
             .hero-text-box h1 { font-size: 2.5rem; }
+            .hero-image-box { min-height: 300px; }
         }
         @media (max-width: 768px) {
-            .header-container { flex-wrap: wrap; padding: 10px 15px; }
-            .header-search { order: 3; width: 100%; max-width: 100%; margin-top: 10px; }
-            .saudacao { display: none !important; }
-            .header-icon { display: none; } /* Esconde ícones de user no mobile para dar espaço */
+            .header-container { flex-wrap: wrap; padding: 10px 15px; gap: 10px; }
+            .header-search { order: 3; width: 100%; max-width: 100%; }
+            .header-actions .header-icon { display: none; }
+            .top-bar { display: none; } /* Esconde a barra do topo no mobile */
             #btnInstalarApp { display: none !important; }
         }
         @media (max-width: 600px) {
-            #results { grid-template-columns: repeat(2, 1fr) !important; gap: 10px !important; }
-            .card-image-wrapper { height: 140px !important; }
+            #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; padding: 0 12px 30px !important; }
+            .card-image-wrapper { height: 150px !important; }
             .card-title { font-size: 0.85rem !important; }
-            .top-bar { display: none; } /* Esconde a barra de cima no telemóvel para ficar limpo */
+            .card-price { font-size: 1rem !important; }
+            .btn-card { font-size: 0.7rem !important; height: 32px !important; }
+            .result-card { padding: 8px !important; }
+            .badge-premium { top: 12px !important; left: 12px !important; }
         }
 
-        #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer; }
+        #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     </style>
 </head>
 
     <body>
 
-    <!-- TOP BAR -->
     <div class="top-bar">
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pagamento Protegido</span>
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte 24/7</span>
         <span class="top-bar-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> 100% Moçambicano</span>
     </div>
 
-    <!-- HEADER -->
     <header class="header-premium">
         <div class="header-container">
-            <a href="index.html" class="logo-header">
-                <img src="logo-mzlink.png" alt="MZLINK" class="logo-img">
-            </a>
+            <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
             <div class="header-search">
                 <input type="text" id="searchInput" placeholder="Pesquisar produtos, marcas e muito mais...">
                 <button id="searchButton"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
@@ -266,28 +248,26 @@
             <div class="header-actions">
                 <span class="header-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Conta</span>
                 <span class="header-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Favoritos</span>
-                <button id="btnAbrirMenu" class="btn-menu-ios">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                </button>
+                <button id="btnAbrirMenu" class="btn-menu-ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
             </div>
         </div>
     </header>
 
-    <!-- MENU LATERAL (Mantido igual) -->
-    <div id="overlayMenu" style="display:none; position:fixed; inset:0; background:var(--overlay); z-index:10000;"></div>
-    <div id="menuLateral" style="position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <!-- MENU LATERAL -->
+    <div id="overlayMenu" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000;"></div>
+    <div id="menuLateral" style="position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid var(--border);">
             <strong style="font-size:1.4rem; color:var(--gold); font-family:'Playfair Display', serif;">MZLINK</strong>
             <button id="btnFecharMenu" style="background:none; border:none; color:var(--text); cursor:pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-        <a href="publicar.html" class="menu-link">Publicar Anúncio</a>
-        <a href="perfil.html" class="menu-link">O Meu Perfil</a>
-        <a href="#" class="menu-link" id="linkMenuSuporte">Suporte MZLINK</a>
-        <a href="login.html" class="menu-link" style="margin-top:20px;">Entrar / Registar</a>
+        <a href="publicar.html" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">Publicar Anúncio</a>
+        <a href="perfil.html" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">O Meu Perfil</a>
+        <a href="#" id="linkMenuSuporte" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">Suporte MZLINK</a>
+        <a href="login.html" style="padding:15px 0; color:var(--text); font-weight:600;">Entrar / Registar</a>
     </div>
 
     <main>
-        <!-- HERO ESTILO VIVA (Dividido) -->
+        <!-- HERO DIVIDIDO -->
         <section class="hero-viva">
             <div class="hero-text-box">
                 <h1>Eleve o seu dia a dia com o MZLINK.</h1>
@@ -302,38 +282,24 @@
 
         <!-- CATEGORIAS CIRCULARES -->
         <section class="categorias-circulos">
-            <div class="cat-item" onclick="filtrarCategoria('produtos')">
-                <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
-                <span>Produtos</span>
-            </div>
-            <div class="cat-item" onclick="filtrarCategoria('servicos')">
-                <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
-                <span>Serviços</span>
-            </div>
-            <div class="cat-item" onclick="filtrarCategoria('vendedores')">
-                <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-                <span>Vendedores</span>
-            </div>
-            <div class="cat-item" onclick="filtrarCategoria('profissionais')">
-                <div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <span>Profissionais</span>
-            </div>
+            <div class="cat-item" onclick="filtrarCategoria('produtos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span>Produtos</span></div>
+            <div class="cat-item" onclick="filtrarCategoria('servicos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><span>Serviços</span></div>
+            <div class="cat-item" onclick="filtrarCategoria('vendedores')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><span>Vendedores</span></div>
+            <div class="cat-item" onclick="filtrarCategoria('profissionais')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profissionais</span></div>
         </section>
 
         <!-- TÍTULO E FILTROS -->
-        <div class="results-header">
-            <h2>Escolhas Principais Para Ti</h2>
-        </div>
+        <div class="results-header"><h2>Escolhas Principais Para Ti</h2></div>
         
-        <div class="filtros-container" style="max-width:1300px; margin: 0 auto 20px; padding: 0 20px; display:flex; gap:10px;">
-            <select id="filtroCategoria" class="filtro-select" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+        <div style="max-width:1300px; margin: 0 auto 20px; padding: 0 20px; display:flex; gap:10px; flex-wrap:wrap;">
+            <select id="filtroCategoria" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; outline:none;">
                 <option value="">Todas as Categorias</option>
                 <option value="produtos">Produtos</option>
                 <option value="servicos">Serviços</option>
                 <option value="vendedores">Vendedores</option>
                 <option value="profissionais">Profissionais</option>
             </select>
-            <select id="filtroProvincia" class="filtro-select" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+            <select id="filtroProvincia" style="padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-family:inherit; outline:none;">
                 <option value="">Todas as Províncias</option>
                 <option value="Maputo">Maputo</option>
                 <option value="Gaza">Gaza</option>
@@ -348,14 +314,11 @@
             </select>
         </div>
 
-        <!-- ONDE OS CARTÕES SÃO INJETADOS -->
         <div id="results"></div>
-    </main>
-
-    <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-
-            <!-- FOOTER ESTILO VIVA (4 Colunas) -->
-    <footer style="background: var(--dark-header); color: #fff; padding: 60px 20px 20px;">
+                                                                                                                    </main>
+                                                                                                                    
+            <!-- FOOTER VIVA -->
+    <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
         <div style="max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
             <div>
                 <h3 style="color: var(--gold); font-family: 'Playfair Display', serif; margin-bottom: 15px;">MZLINK</h3>
@@ -365,12 +328,10 @@
                 <h4 style="margin-bottom: 15px; font-size: 1rem;">Comprar</h4>
                 <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Todas as Categorias</a>
                 <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Ofertas do Dia</a>
-                <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Novidades</a>
             </div>
             <div>
                 <h4 style="margin-bottom: 15px; font-size: 1rem;">Apoio ao Cliente</h4>
                 <a href="termos.html" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Termos e Condições</a>
-                <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Política de Privacidade</a>
                 <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Centro de Ajuda</a>
             </div>
             <div>
@@ -383,23 +344,16 @@
         </div>
     </footer>
 
-    <!-- MODAIS (Termos, Pagamento, Orçamento, etc.) -->
-    <!-- Cola aqui os modais que já tinhas, eles já estão prontos e funcionais -->
-    <div id="modalTermos" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10010; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-        <div style="background: var(--surface); border-radius: 20px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
-            <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Termos e Condições</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; text-align: left;">Para usar o MZLINK e comprar com Pagamento Protegido, precisas de aceitar as nossas regras.</p>
-            <a href="termos.html" target="_blank" style="display: block; margin-bottom: 20px; color: var(--blue); font-weight: 600;">Ler os Termos</a>
-            <button onclick="aceitarTermos()" style="width: 100%; background: var(--dark-header); color: #fff; font-weight: 700; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Aceito os Termos</button>
-        </div>
-    </div>
+    <!-- BOTÃO MODO ESCURO -->
+    <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 
-    <!-- SCRIPT DO MODO ESCURO E MENU -->
+    <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=30"></script> <!-- VERIFICA SE O v=30 ESTÁ ASSIM -->
+    <!-- MUDAR PARA v=32 PARA LIMPAR A CACHE -->
+    <script src="script.js?v=32"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
@@ -411,39 +365,22 @@
             else if (stored === 'light') { document.body.classList.add('light-mode'); }
             atualizarIconeTema();
         })();
-
         function toggleDarkMode() {
             const isDark = document.body.classList.toggle('dark-mode');
             document.body.classList.toggle('light-mode', !isDark);
             localStorage.setItem('mzlink_tema', isDark ? 'dark' : 'light');
             atualizarIconeTema();
         }
-
         function atualizarIconeTema() {
-            const icone = document.getElementById('iconeTema');
-            if (!icone) return;
-            if (document.body.classList.contains('dark-mode')) {
-                icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
-            } else {
-                icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-            }
+            const icone = document.getElementById('iconeTema'); if (!icone) return;
+            if (document.body.classList.contains('dark-mode')) { icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'; } 
+            else { icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; }
         }
-
         const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
         function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
         function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); }
-        if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); 
-        if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); 
-        if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
-
-        function filtrarCategoria(categoria) { 
-            const dropdown = document.getElementById("filtroCategoria"); 
-            if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } 
-            fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); 
-        }
-        
-        function aceitarTermos() { localStorage.setItem('mzlink_termos_aceites', 'sim'); document.getElementById('modalTermos').style.display = 'none'; }
-        if(localStorage.getItem('mzlink_termos_aceites') !== 'sim') document.getElementById('modalTermos').style.display = 'flex';
+        if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
+        function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
     </script>
 </body>
 </html>
