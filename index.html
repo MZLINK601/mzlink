@@ -101,7 +101,7 @@
         .cat-item span { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 
         /* ============================================================
-           6. GRELHA DE CARTÕES E CORREÇÃO DE CLIQUES
+           6. GRELHA DE CARTÕES
            ============================================================ */
         .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
         .results-header h2 { font-size: 1.8rem; color: var(--text); margin: 0; }
@@ -138,7 +138,7 @@
         .card-premium::before, .card-premium::after, [class*="ribbon"], [class*="destaque"] { display: none !important; }
 
         /* ============================================================
-           7. RESPONSIVO
+           7. RESPONSIVO (A Limpeza do Telemóvel)
            ============================================================ */
         @media (max-width: 900px) {
             .hero-viva { grid-template-columns: 1fr; }
@@ -147,12 +147,14 @@
             .hero-image-box { min-height: 300px; }
         }
         @media (max-width: 768px) {
+            /* Limpa o topo do ecrã */
+            .top-bar { display: none; }
             .header-container { flex-wrap: wrap; padding: 10px 15px; gap: 10px; }
             .header-search { order: 3; width: 100%; max-width: 100%; }
-            .header-actions .header-icon { display: none; }
-            .top-bar { display: none; }
-        }
-        @media (max-width: 600px) {
+            .header-actions .header-icon { display: none; } /* Esconde Conta e Favoritos no topo */
+            #btnInstalarApp { display: none !important; } /* Esconde o botão flutuante de instalar */
+            
+            /* Ajusta a grelha para 2 colunas */
             #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; padding: 0 12px 30px !important; }
             .card-image-wrapper { height: 150px !important; }
             .card-title { font-size: 0.85rem !important; padding-right: 40px; }
@@ -163,13 +165,21 @@
             .btn-avaliar-clean { top: 10px !important; right: 10px !important; padding: 2px 8px !important; font-size: 0.6rem !important; }
         }
 
-        /* BOTÕES FLUTUANTES */
+        /* BOTÕES FLUTUANTES E MENU */
         #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         #btnInstalarApp { position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: var(--dark-green); border: 1px solid var(--border); color: #fff; padding: 10px 20px; border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.85rem; }
         
-        /* MENU LATERAL */
         #menuLateral { position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; }
         #overlayMenu { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000; }
+        
+        .menu-link { display: flex; align-items: center; gap: 15px; padding: 15px 10px; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 600; text-decoration: none; font-size: 0.95rem; }
+        .menu-link svg { width: 20px; height: 20px; stroke: var(--text-muted); }
+
+        /* ESTILOS DA GALERIA */
+        .btn-nav-galeria { position: absolute; background: rgba(255,255,255,0.15); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: background 0.2s; z-index: 10010; }
+        .btn-nav-galeria:hover { background: rgba(255,255,255,0.3); }
+        .galeria-miniatura { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; cursor: pointer; opacity: 0.5; transition: opacity 0.2s; border: 2px solid transparent; }
+        .galeria-miniatura.ativa { opacity: 1; border-color: var(--gold); }
     </style>
 </head>
 
@@ -189,23 +199,42 @@
                 <button id="searchButton"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
             </div>
             <div class="header-actions">
-                <span class="header-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Conta</span>
-                <span class="header-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Favoritos</span>
+                <span class="header-icon" onclick="window.location.href='perfil.html'"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Conta</span>
                 <button id="btnAbrirMenu" class="btn-menu-ios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
             </div>
         </div>
     </header>
 
+    <!-- MENU LATERAL COMPLETO -->
     <div id="overlayMenu"></div>
     <div id="menuLateral">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid var(--border);">
             <strong style="font-size:1.4rem; color:var(--gold); font-family:'Playfair Display', serif;">MZLINK</strong>
             <button id="btnFecharMenu" style="background:none; border:none; color:var(--text); cursor:pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
-        <a href="publicar.html" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">Publicar Anúncio</a>
-        <a href="perfil.html" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">O Meu Perfil</a>
-        <a href="#" id="linkMenuSuporte" style="padding:15px 0; border-bottom:1px solid var(--border); color:var(--text); font-weight:600;">Suporte MZLINK</a>
-        <a href="login.html" style="padding:15px 0; color:var(--text); font-weight:600;">Entrar / Registar</a>
+        
+        <!-- Itens que estavam no topo e agora estão no menu -->
+        <a href="perfil.html" class="menu-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> A Minha Conta
+        </a>
+        <a href="#" class="menu-link" onclick="alert('Favoritos em breve!'); return false;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Favoritos
+        </a>
+        <a href="#" class="menu-link" onclick="abrirModalInstalar(); fecharMenu(); return false;">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar Aplicação
+        </a>
+
+        <div style="border-bottom: 1px solid var(--border); margin: 10px 0;"></div>
+
+        <a href="publicar.html" class="menu-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Publicar Anúncio
+        </a>
+        <a href="#" id="linkMenuSuporte" class="menu-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Suporte MZLINK
+        </a>
+        <a href="login.html" class="menu-link" style="color: var(--gold);">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" style="stroke: var(--gold);"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg> Entrar / Registar
+        </a>
     </div>
 
     <main>
@@ -278,25 +307,23 @@
         <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">
             © 2026 MZLINK · Feito em Moçambique
         </div>
-        </footer>
+    </footer>
 
-            <!-- BOTÕES FLUTUANTES -->
-    <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+            <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     
-    <!-- BOTÃO DE INSTALAR -->
+    <!-- BOTÃO FLUTUANTE DE INSTALAR (Escondido no mobile via CSS) -->
     <button id="btnInstalarApp" onclick="abrirModalInstalar()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Instalar App
     </button>
 
-    <!-- MODAL DE INSTALAÇÃO (INTELIGENTE) -->
+    <!-- MODAL DE INSTALAÇÃO -->
     <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10005; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(4px);">
         <div style="background: var(--surface); border-radius: 24px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text); position: relative;">
             <button onclick="fecharModalInstalar()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
             <h2 style="color: var(--gold); font-size: 1.5rem; font-family: 'Playfair Display', serif; margin-bottom: 5px;">MZLINK no Teu Ecrã</h2>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Instala a nossa app para uma experiência mais rápida e sem usar dados do browser.</p>
             
-            <!-- Instruções para iPhone -->
             <div id="instrucoesiPhone" style="display: none; background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin-bottom: 20px;">
                 <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 0.9rem; color: var(--text);">No iPhone (Safari):</p>
                 <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
@@ -306,12 +333,8 @@
                 </ol>
             </div>
 
-            <!-- Botão para Android / Chrome -->
-            <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: none; width: 100%; background: var(--dark-green); color: #fff; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-bottom: 20px; font-size: 1rem;">
-                Instalar Agora
-            </button>
+            <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: none; width: 100%; background: var(--dark-green); color: #fff; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-bottom: 20px; font-size: 1rem;">Instalar Agora</button>
 
-            <!-- QR Code para Desktop -->
             <div id="qrCodeContainer" style="display: none; margin-bottom: 20px;">
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Ou aponta a câmara do teu telemóvel:</p>
                 <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block;">
@@ -321,7 +344,7 @@
         </div>
     </div>
 
-    <!-- MODAIS OCULTOS (Essenciais para os botões funcionarem!) -->
+    <!-- MODAL DE PAGAMENTO -->
     <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -338,6 +361,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE ORÇAMENTO -->
     <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
@@ -351,6 +375,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE AVALIAÇÃO -->
     <div id="modalAvaliacao" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
             <h2 style="font-size: 1.4rem; font-family: 'Playfair Display', serif;">Avaliar Vendedor</h2>
@@ -360,9 +385,16 @@
         </div>
     </div>
 
-    <div id="modalGaleria" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10005; justify-content: center; align-items: center; flex-direction: column;">
-        <button onclick="document.getElementById('modalGaleria').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: white; font-size: 2rem; cursor: pointer;">&times;</button>
-        <img id="imgGaleria" src="" style="max-width: 90%; max-height: 80vh; border-radius: 12px;">
+    <!-- MODAL GALERIA -->
+    <div id="modalGaleria" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,10,10,0.95); z-index: 10005; justify-content: center; align-items: center; flex-direction: column;">
+        <button onclick="fecharGaleria()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1.8rem; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10010;">&times;</button>
+        <div style="position: relative; width: 100%; max-width: 900px; display: flex; justify-content: center; align-items: center; padding: 0 10px;">
+            <button onclick="fotoAnterior()" class="btn-nav-galeria" style="left: 10px;">&#10094;</button>
+            <img id="imgGaleria" src="" style="max-width: 95%; max-height: 75vh; border-radius: 12px; object-fit: contain; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <button onclick="proximaFoto()" class="btn-nav-galeria" style="right: 10px;">&#10095;</button>
+        </div>
+        <div id="galeriaMiniaturas" style="display: flex; gap: 10px; margin-top: 20px; overflow-x: auto; max-width: 90%; padding-bottom: 10px;"></div>
+        <div id="galeriaContador" style="color: white; margin-top: 10px; font-size: 0.9rem; font-weight: 600; letter-spacing: 1px;">1 / 4</div>
     </div>
 
     <!-- SCRIPTS -->
@@ -370,8 +402,8 @@
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <!-- MUDAR PARA v=51 PARA LIMPAR A CACHE -->
-    <script src="script.js?v=51"></script> 
+    <!-- LEMBRA-TE DE MUDAR A VERSÃO AQUI PARA v=53 -->
+    <script src="script.js?v=53"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
@@ -404,42 +436,31 @@
         
         function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
 
-        /* --- LÓGICA DE INSTALAÇÃO PWA (iOS e Android) --- */
+        /* --- LÓGICA DE INSTALAÇÃO PWA --- */
         let deferredPrompt;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            document.getElementById('btnInstalarNativo').style.display = 'block'; // Mostra o botão nativo se estiver disponível
         });
 
         function abrirModalInstalar() {
-            if (isStandalone) {
-                alert("O MZLINK já está instalado no teu telemóvel!");
-                return;
-            }
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+            if (isStandalone) { alert("O MZLINK já está instalado no teu telemóvel!"); return; }
 
             const modal = document.getElementById('modalInstalar');
             modal.style.display = 'flex';
 
-            // Se for iOS, mostra as instruções do Safari
+            document.getElementById('qrCodeContainer').style.display = 'block';
+            document.getElementById('instrucoesiPhone').style.display = 'none';
+            document.getElementById('btnInstalarNativo').style.display = 'none';
+
             if (isIOS) {
                 document.getElementById('instrucoesiPhone').style.display = 'block';
-                document.getElementById('btnInstalarNativo').style.display = 'none';
                 document.getElementById('qrCodeContainer').style.display = 'none';
-            } 
-            // Se for Desktop (PC), mostra o QR Code
-            else if (window.innerWidth > 768 && !deferredPrompt) {
-                document.getElementById('qrCodeContainer').style.display = 'block';
-                document.getElementById('instrucoesiPhone').style.display = 'none';
-                document.getElementById('btnInstalarNativo').style.display = 'none';
-            }
-            // Se for Android com suporte PWA
-            else if (deferredPrompt) {
+            } else if (deferredPrompt) {
                 document.getElementById('btnInstalarNativo').style.display = 'block';
-                document.getElementById('instrucoesiPhone').style.display = 'none';
                 document.getElementById('qrCodeContainer').style.display = 'none';
             }
         }
