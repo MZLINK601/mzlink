@@ -4,221 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Perfil — MZLINK</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-
     <style>
-      /* =========================================
-         DESIGN TOKENS (Light / Dark)
-         ========================================= */
-      :root {
-        --bg: #faf9f6;
-        --surface: #ffffff;
-        --surface-2: #f5f5f5;
-        --border: #eaeaea;
-        --text: #1a1a1a;
-        --text-muted: #666666;
-        --gold: #d4af37;
-        --green: #16a34a;
-        --red: #dc2626;
-        --blue: #1E40AF;
-        --whatsapp: #25D366;
-      }
-
-      body.dark-mode {
-        --bg: #0b0d10;
-        --surface: #16191f;
-        --surface-2: #1e222a;
-        --border: #2a2f38;
-        --text: #f1f5f9;
-        --text-muted: #a1a9b8;
-      }
-
+      :root { --bg: #faf9f6; --surface: #ffffff; --surface-2: #f5f5f5; --border: #eaeaea; --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --red: #dc2626; --blue: #1E40AF; --whatsapp: #25D366; }
+      body.dark-mode { --bg: #0b0d10; --surface: #16191f; --surface-2: #1e222a; --border: #2a2f38; --text: #f1f5f9; --text-muted: #a1a9b8; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body {
-        font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text);
-        line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased;
-        transition: background 0.3s, color 0.3s;
-      }
-
-      /* =========================================
-         HEADER & SININHO
-         ========================================= */
-      .header {
-        background: var(--surface); padding: 15px 20px; border-bottom: 1px solid var(--border);
-        display: flex; align-items: center; justify-content: space-between;
-        position: sticky; top: 0; z-index: 100;
-      }
+      body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); transition: 0.3s; }
+      
+      .header { background: var(--surface); padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
       .header img { height: 35px; }
       .header-actions { display: flex; align-items: center; gap: 15px; }
       .header a.voltar { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-      
-      /* O Sino */
-      .sino-container { 
-        position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; 
-        width: 42px; height: 42px; border-radius: 50%; background: var(--surface-2); transition: 0.2s;
-      }
-      .sino-container:hover { background: var(--border); }
+      .sino-container { position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: var(--surface-2); }
       .sino-container svg { width: 20px; height: 20px; stroke: var(--text); }
+      .notif-dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; background: var(--red); border-radius: 50%; display: none; border: 2px solid var(--surface); }
       
-      /* Bolinha Vermelha */
-      .notif-dot { 
-        position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; 
-        background: var(--red); border-radius: 50%; display: none; 
-        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); animation: pulse 2s infinite; 
-        border: 2px solid var(--surface);
-      }
-      @keyframes pulse {
-        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
-        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
-        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-      }
-
-      /* =========================================
-         LAYOUT PRINCIPAL
-         ========================================= */
       .container { max-width: 600px; margin: 0 auto; padding: 24px 16px 40px; }
-      
-      /* PERFIL (Hero) */
       .hero { text-align: center; padding: 20px 0 24px; }
-      .avatar-grande {
-        width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #006b28);
-        color: #fff; display: grid; place-items: center; font-size: 2.8rem; font-weight: 900;
-        margin: 0 auto 15px; box-shadow: 0 8px 24px rgba(22, 163, 74, 0.25); border: 4px solid var(--surface);
-        cursor: pointer; position: relative; overflow: hidden;
-      }
-      .avatar-grande.premium {
-        background: linear-gradient(135deg, var(--gold), #f5d76e);
-        color: #1a1a1a; box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
-      }
-      .avatar-grande img { width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; }
-      .icone-camara {
-        position: absolute; bottom: 0; right: 0; background: var(--red); color: white;
-        border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center;
-        font-size: 1rem; border: 2px solid var(--surface); z-index: 2;
-      }
-
-      .hero h1 { font-size: 1.6rem; font-family: 'Playfair Display', serif; font-weight: 700; margin-bottom: 4px; }
+      .avatar-grande { width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #006b28); color: #fff; display: grid; place-items: center; font-size: 2.8rem; font-weight: 900; margin: 0 auto 15px; border: 4px solid var(--surface); }
+      .avatar-grande.premium { background: linear-gradient(135deg, var(--gold), #f5d76e); color: #1a1a1a; }
+      .hero h1 { font-size: 1.6rem; font-family: 'Playfair Display', serif; }
       .hero .email { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; }
-      
-      .plano-badge {
-        display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px;
-        border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.5px;
-      }
+      .plano-badge { display: inline-flex; padding: 6px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
       .plano-badge.basico { background: var(--surface-2); color: var(--text-muted); }
-      .plano-badge.premium { background: linear-gradient(135deg, var(--gold), #f5d76e); color: #1a1a1a; box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35); }
-
-      /* SALDO CARDS */
+      .plano-badge.premium { background: linear-gradient(135deg, var(--gold), #f5d76e); color: #1a1a1a; }
+      
       .saldo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
       .saldo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 15px; text-align: center; }
-      .saldo-card.pendente { border-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
-      .saldo-card.recebido { border-color: var(--green); background: rgba(22, 163, 74, 0.05); }
-      .saldo-card p { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-      .saldo-card h3 { margin: 5px 0 0 0; font-size: 1.3rem; font-weight: 800; }
-      .saldo-card.pendente h3 { color: var(--gold); }
-      .saldo-card.recebido h3 { color: var(--green); }
-
-      /* CAIXAS (Cards) */
-      .card {
-        background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 20px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border);
-      }
-      .card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+      .saldo-card.pendente { border-color: var(--gold); } .saldo-card.recebido { border-color: var(--green); }
+      .saldo-card p { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+      .saldo-card h3 { font-size: 1.3rem; font-weight: 800; margin-top: 5px; }
       
-      /* Dados do Perfil */
-      .campo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+      .card { background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
+      .card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; }
+      .campo { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
       .campo:last-child { border-bottom: none; }
-      .campo-info label { display: block; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
-      .campo-info .valor { font-size: 0.95rem; font-weight: 600; color: var(--text); word-break: break-word; }
-      .campo-info .valor.bloqueado { color: var(--text-muted); font-weight: 500; }
+      .campo label { display: block; font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+      .campo .valor { font-size: 0.95rem; font-weight: 600; }
       
-      /* VENDAS PROTEGIDAS */
-      .card-vendas { border-left: 4px solid var(--green); background: rgba(22, 163, 74, 0.05); }
-      .card-vendas h2 { color: var(--green); }
+      .card-mensagens { border-left: 4px solid var(--blue); }
+      .card-vendas { border-left: 4px solid var(--green); background: rgba(22,163,74,0.05); }
       
-      .venda-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
-      .venda-header { display: flex; justify-content: space-between; align-items: flex-start; }
-      .venda-info strong { display: block; font-size: 0.95rem; color: var(--text); }
-      .venda-info p { margin: 5px 0; font-size: 0.85rem; color: var(--text-muted); }
-      .venda-info .destaque { color: var(--green); font-size: 1.1rem; font-weight: 800; }
-      .venda-status { font-size: 0.7rem; font-weight: 800; padding: 4px 8px; border-radius: 20px; color: white; }
-      .status-pago { background: var(--green); }
-      .status-enviado { background: var(--blue); }
-      
-      .venda-actions { margin-top: 15px; display: flex; gap: 10px; }
-      .btn-venda { flex: 1; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-align: center; text-decoration: none; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; }
-      .btn-whats { background: var(--whatsapp); color: white; }
-      .btn-enviado { background: var(--blue); color: white; }
-      .btn-desativado { background: var(--surface-2); color: var(--text-muted); cursor: not-allowed; }
-
-      /* Botões Gerais */
-      .btn-acao {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 100%; padding: 15px; border: none; border-radius: 12px;
-        font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 10px;
-      }
-      .btn-acao.principal { background: var(--green); color: #fff; box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3); }
-      .btn-acao.principal:hover { transform: translateY(-2px); }
-      .btn-acao.sair { background: rgba(220, 38, 38, 0.1); color: var(--red); border: 1px solid rgba(220, 38, 38, 0.2); }
-      .btn-acao.sair:hover { background: rgba(220, 38, 38, 0.2); }
-
-      .loading { text-align: center; padding: 40px 20px; color: var(--text-muted); font-weight: 600; }
+      .btn-acao { display: flex; justify-content: center; width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; border: none; text-decoration: none; font-size: 0.95rem; }
+      .btn-acao.principal { background: var(--green); color: #fff; }
+      .btn-acao.sair { background: rgba(220,38,38,0.1); color: var(--red); }
     </style>
 </head>
 <body>
-
     <header class="header">
         <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK"></a>
         <div class="header-actions">
-            <!-- O SININHO -->
-            <div class="sino-container" onclick="scrollParaVendas()">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                </svg>
+            <div class="sino-container" onclick="scrollParaMensagens()">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 <span id="dotNotificacao" class="notif-dot"></span>
             </div>
             <a href="index.html" class="voltar">Início</a>
         </div>
     </header>
 
-    <!-- CONTEÚDO DO PERFIL (Injetado pelo JS) -->
     <main class="container" id="conteudo">
-        <div class="loading">A carregar perfil...</div>
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">A carregar perfil...</div>
     </main>
 
-    <!-- VENDAS PROTEGIDAS -->
+    <div class="container" id="seccaoMensagens" style="display: none; padding-top: 0;">
+        <div class="card card-mensagens">
+            <h2 style="color: var(--blue);">💬 Mensagens do Suporte</h2>
+            <div id="listaMensagens"></div>
+        </div>
+    </div>
+
     <div class="container" id="seccaoVendasProtegidas" style="display: none; padding-top: 0;">
         <div class="card card-vendas">
-            <h2>Vendas Protegidas</h2>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;">Estes clientes já pagaram e o dinheiro está seguro no MZLINK. Entrega o produto ou serviço.</p>
+            <h2 style="color: var(--green);">Vendas Protegidas</h2>
             <div id="listaVendasVendedor"></div>
         </div>
     </div>
 
-    <script src="sessao.js" charset="UTF-8"></script>
-    <script src="perfil.js?v=31"></script>
-
+    <script src="sessao.js"></script>
+    <script src="perfil.js?v=32"></script>
     <script>
-        /* Tema Dark Mode */
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             if (stored === 'dark' || (!stored && prefersDark)) document.body.classList.add('dark-mode');
-            else if (stored === 'light') document.body.classList.add('light-mode');
         })();
-
-        /* Scroll suave para as vendas ao clicar no sino */
-        function scrollParaVendas() {
-            const seccao = document.getElementById('seccaoVendasProtegidas');
-            if (seccao.style.display !== 'none') {
-                seccao.scrollIntoView({ behavior: 'smooth' });
-                document.getElementById('dotNotificacao').style.display = 'none'; // Apaga a bolinha
-            } else {
-                alert("Não tens vendas pendentes de momento.");
-            }
+        function scrollParaMensagens() {
+            const sec = document.getElementById('seccaoMensagens');
+            if (sec.style.display !== 'none') sec.scrollIntoView({ behavior: 'smooth' });
         }
     </script>
 </body>
