@@ -18,16 +18,16 @@
            1. DESIGN TOKENS (Estilo VIVA)
            ============================================================ */
         :root {
-            --bg: #faf9f6; /* Creme suave */
+            --bg: #faf9f6;
             --surface: #ffffff;
-            --surface-card: #f5f5f5; /* Fundo cinza dos cartões */
+            --surface-card: #f5f5f5;
             --border: #eaeaea;
             --text: #1a1a1a;
             --text-muted: #666666;
             --gold: #d4af37;
             --green: #16a34a;
             --blue: #1E40AF;
-            --dark-green: #112318; /* Verde escuro VIVA para top bar e botões */
+            --dark-green: #112318;
         }
 
         body.dark-mode {
@@ -61,143 +61,80 @@
         .top-bar-item { display: flex; align-items: center; gap: 6px; }
         .top-bar-item svg { stroke: #fff; width: 14px; height: 14px; }
 
-        .header-premium {
-            background: var(--surface); border-bottom: 1px solid var(--border);
-            position: sticky; top: 0; z-index: 999;
-        }
-        .header-container {
-            max-width: 1300px; margin: 0 auto; padding: 15px 20px;
-            display: flex; align-items: center; justify-content: space-between; gap: 20px;
-        }
+        .header-premium { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; }
+        .header-container { max-width: 1300px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
         .logo-img { height: 40px; }
         
-        .header-search {
-            flex: 1; max-width: 500px; display: flex; align-items: center;
-            background: var(--bg); border: 1px solid var(--border);
-            border-radius: 999px; padding: 5px 5px 5px 20px;
-        }
-        .header-search input {
-            flex: 1; border: none; background: transparent; padding: 8px 0;
-            font-size: 0.9rem; color: var(--text); outline: none; font-family: inherit;
-        }
-        .header-search button {
-            background: var(--dark-green); color: #fff; border: none; border-radius: 50%;
-            width: 38px; height: 38px; display: flex; justify-content: center; align-items: center; cursor: pointer;
-        }
+        .header-search { flex: 1; max-width: 500px; display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 5px 5px 5px 20px; }
+        .header-search input { flex: 1; border: none; background: transparent; padding: 8px 0; font-size: 0.9rem; color: var(--text); outline: none; font-family: inherit; }
+        .header-search button { background: var(--dark-green); color: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; display: flex; justify-content: center; align-items: center; cursor: pointer; }
         .header-search button svg { stroke: #fff; width: 18px; height: 18px; }
 
         .header-actions { display: flex; align-items: center; gap: 20px; }
         .header-icon { display: flex; flex-direction: column; align-items: center; font-size: 0.65rem; color: var(--text); cursor: pointer; font-weight: 500; }
         .header-icon svg { width: 22px; height: 22px; margin-bottom: 4px; stroke: var(--text); }
-        
         .btn-menu-ios { background: transparent; border: none; color: var(--text); cursor: pointer; display: flex; align-items: center; }
         .btn-menu-ios svg { width: 30px; height: 30px; }
 
         /* ============================================================
            4. HERO DIVIDIDO
            ============================================================ */
-        .hero-viva {
-            max-width: 1300px; margin: 20px auto; padding: 0 20px;
-            display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch;
-        }
-        .hero-text-box {
-            background: #ece8df; border-radius: 24px; padding: 60px 50px;
-            display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-        }
+        .hero-viva { max-width: 1300px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+        .hero-text-box { background: #ece8df; border-radius: 24px; padding: 60px 50px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
         body.dark-mode .hero-text-box { background: var(--surface); border: 1px solid var(--border); }
-        
         .hero-text-box h1 { font-size: 3.5rem; font-weight: 800; color: #1a1a1a; line-height: 1.1; margin-bottom: 20px; }
         body.dark-mode .hero-text-box h1 { color: var(--text); }
-        
         .hero-text-box p { font-size: 1.1rem; color: #4a4a4a; margin-bottom: 30px; max-width: 400px; line-height: 1.5; }
         body.dark-mode .hero-text-box p { color: var(--text-muted); }
-
-        .btn-hero {
-            background: var(--dark-green); color: #fff; padding: 15px 30px;
-            border-radius: 999px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 10px; transition: opacity 0.2s;
-        }
-        .btn-hero:hover { opacity: 0.9; }
-        
-        .hero-image-box {
-            background: url('ponte.jpg') center/cover no-repeat; border-radius: 24px; min-height: 450px;
-        }
+        .btn-hero { background: var(--dark-green); color: #fff; padding: 15px 30px; border-radius: 999px; font-weight: 600; font-size: 1rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; transition: opacity 0.2s; }
+        .hero-image-box { background: url('ponte.jpg') center/cover no-repeat; border-radius: 24px; min-height: 450px; }
 
         /* ============================================================
            5. CATEGORIAS CIRCULARES
            ============================================================ */
-        .categorias-circulos {
-            display: flex; gap: 25px; justify-content: center; padding: 30px 20px;
-            overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none;
-        }
+        .categorias-circulos { display: flex; gap: 25px; justify-content: center; padding: 30px 20px; overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none; }
         .categorias-circulos::-webkit-scrollbar { display: none; }
-        
         .cat-item { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
-        .cat-icon {
-            width: 75px; height: 75px; border-radius: 50%; background: var(--surface-card);
-            display: flex; justify-content: center; align-items: center; border: 1px solid var(--border);
-            transition: transform 0.2s;
-        }
+        .cat-icon { width: 75px; height: 75px; border-radius: 50%; background: var(--surface-card); display: flex; justify-content: center; align-items: center; border: 1px solid var(--border); transition: transform 0.2s; }
         .cat-item:hover .cat-icon { transform: translateY(-5px); }
         .cat-icon svg { width: 30px; height: 30px; stroke: var(--text); }
         .cat-item span { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 
         /* ============================================================
-           6. GRELHA DE CARTÕES (O Segredo)
+           6. GRELHA DE CARTÕES E CORREÇÃO DE CLIQUES
            ============================================================ */
         .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
         .results-header h2 { font-size: 1.8rem; color: var(--text); margin: 0; }
         
-        #results {
-            display: grid !important;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-            gap: 20px !important; padding: 0 20px 40px !important; max-width: 1300px !important; margin: 0 auto !important;
-        }
+        #results { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 20px !important; padding: 0 20px 40px !important; max-width: 1300px !important; margin: 0 auto !important; }
 
-        /* CARTÃO VERTICAL */
-        .result-card, .card-premium { 
-            display: flex !important; flex-direction: column !important;
-            background-color: var(--surface-card) !important; 
-            border: 1px solid transparent !important; border-radius: 16px !important; 
-            padding: 12px !important; position: relative !important; cursor: pointer;
-            transition: transform 0.2s !important;
-        }
+        .result-card, .card-premium { display: flex !important; flex-direction: column !important; background-color: var(--surface-card) !important; border: 1px solid transparent !important; border-radius: 16px !important; padding: 12px !important; position: relative !important; cursor: pointer; transition: transform 0.2s !important; }
         .result-card:hover { transform: translateY(-4px) !important; }
         
-        .card-image-wrapper { 
-            width: 100% !important; height: 220px !important; position: relative !important; 
-            background: #fff; border-radius: 12px; overflow: hidden; display: block !important;
-        }
+        .card-image-wrapper { width: 100% !important; height: 220px !important; position: relative !important; background: #fff; border-radius: 12px; overflow: hidden; display: block !important; z-index: 1 !important; }
         .card-image-wrapper img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+        .foto-principal-card { width: 100% !important; height: 100% !important; display: block !important; cursor: pointer !important; }
         
-        .card-info { padding: 12px 0 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; }
-        .card-title { font-size: 1rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; }
+        .card-info { padding: 12px 0 0 !important; display: flex !important; flex-direction: column !important; flex: 1 !important; z-index: 2 !important; }
+        .card-title { font-size: 1rem !important; font-weight: 600 !important; color: var(--text) !important; margin: 0 0 5px 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block !important; padding-right: 50px; }
         
-        .badge-premium { 
-            position: absolute !important; top: 22px !important; left: 22px !important; 
-            background: var(--dark-green) !important; color: var(--gold) !important; 
-            font-size: 0.6rem !important; font-weight: 800 !important; padding: 4px 8px !important; 
-            border-radius: 6px !important; z-index: 10 !important;
-        }
+        .badge-premium { position: absolute !important; top: 22px !important; left: 22px !important; background: var(--dark-green) !important; color: var(--gold) !important; font-size: 0.6rem !important; font-weight: 800 !important; padding: 4px 8px !important; border-radius: 6px !important; z-index: 10 !important; pointer-events: none !important; }
         
         .card-price { color: var(--green) !important; font-weight: 800 !important; font-size: 1.2rem !important; margin: 8px 0 0 0 !important; }
         .card-subtext { color: var(--text-muted) !important; font-size: 0.75rem !important; margin: 0 !important; }
         .card-tag { font-size: 0.75rem !important; color: var(--text-muted) !important; }
         .card-location { font-size: 0.75rem !important; color: var(--text-muted) !important; }
 
-        .card-actions { display: flex !important; gap: 8px !important; margin-top: 15px !important; }
-        .btn-card { 
-            flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; 
-            font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center;
-            display: flex !important; justify-content: center !important; align-items: center !important; 
-            border: none; cursor: pointer; height: 40px !important;
-        }
+        .btn-avaliar-clean { background: transparent !important; color: var(--gold) !important; border: 1px solid var(--gold) !important; padding: 4px 10px !important; border-radius: 999px !important; font-size: 0.65rem !important; font-weight: 700 !important; cursor: pointer !important; position: absolute !important; top: 15px !important; right: 15px !important; z-index: 20 !important; transition: all 0.2s !important; }
+        .btn-avaliar-clean:hover { background: var(--gold) !important; color: #0f1115 !important; }
+
+        .card-actions { display: flex !important; gap: 8px !important; margin-top: 15px !important; position: relative !important; z-index: 10 !important; }
+        .btn-card { flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center; display: flex !important; justify-content: center !important; align-items: center !important; border: none; cursor: pointer; height: 40px !important; pointer-events: auto !important; }
         .btn-comprar { background: var(--dark-green) !important; color: #fff !important; }
         .btn-orcamento { background: var(--blue) !important; color: #fff !important; }
         .btn-ligar { background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border) !important; }
         .btn-whatsapp { background: #25D366 !important; color: #fff !important; }
 
-        /* MATAR FICHEIROS ANTIGOS */
         .card-premium::before, .card-premium::after, [class*="ribbon"], [class*="destaque"] { display: none !important; }
 
         /* ============================================================
@@ -213,20 +150,26 @@
             .header-container { flex-wrap: wrap; padding: 10px 15px; gap: 10px; }
             .header-search { order: 3; width: 100%; max-width: 100%; }
             .header-actions .header-icon { display: none; }
-            .top-bar { display: none; } /* Esconde a barra do topo no mobile */
-            #btnInstalarApp { display: none !important; }
+            .top-bar { display: none; }
         }
         @media (max-width: 600px) {
             #results { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; padding: 0 12px 30px !important; }
             .card-image-wrapper { height: 150px !important; }
-            .card-title { font-size: 0.85rem !important; }
+            .card-title { font-size: 0.85rem !important; padding-right: 40px; }
             .card-price { font-size: 1rem !important; }
             .btn-card { font-size: 0.7rem !important; height: 32px !important; }
             .result-card { padding: 8px !important; }
             .badge-premium { top: 12px !important; left: 12px !important; }
+            .btn-avaliar-clean { top: 10px !important; right: 10px !important; padding: 2px 8px !important; font-size: 0.6rem !important; }
         }
 
+        /* BOTÕES FLUTUANTES */
         #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        #btnInstalarApp { position: fixed; bottom: 20px; right: 20px; z-index: 9999; background: var(--dark-green); border: 1px solid var(--border); color: #fff; padding: 10px 20px; border-radius: 999px; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.85rem; }
+        
+        /* MENU LATERAL */
+        #menuLateral { position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column; }
+        #overlayMenu { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000; }
     </style>
 </head>
 
@@ -253,9 +196,8 @@
         </div>
     </header>
 
-    <!-- MENU LATERAL -->
-    <div id="overlayMenu" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:10000;"></div>
-    <div id="menuLateral" style="position:fixed; top:0; left:0; width:300px; height:100%; background:var(--surface); z-index:10001; transform:translateX(-100%); padding:20px; box-sizing:border-box; overflow-y:auto; display:flex; flex-direction:column;">
+    <div id="overlayMenu"></div>
+    <div id="menuLateral">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid var(--border);">
             <strong style="font-size:1.4rem; color:var(--gold); font-family:'Playfair Display', serif;">MZLINK</strong>
             <button id="btnFecharMenu" style="background:none; border:none; color:var(--text); cursor:pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -267,7 +209,6 @@
     </div>
 
     <main>
-        <!-- HERO DIVIDIDO -->
         <section class="hero-viva">
             <div class="hero-text-box">
                 <h1>Eleve o seu dia a dia com o MZLINK.</h1>
@@ -280,7 +221,6 @@
             <div class="hero-image-box"></div>
         </section>
 
-        <!-- CATEGORIAS CIRCULARES -->
         <section class="categorias-circulos">
             <div class="cat-item" onclick="filtrarCategoria('produtos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span>Produtos</span></div>
             <div class="cat-item" onclick="filtrarCategoria('servicos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div><span>Serviços</span></div>
@@ -288,7 +228,6 @@
             <div class="cat-item" onclick="filtrarCategoria('profissionais')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span>Profissionais</span></div>
         </section>
 
-        <!-- TÍTULO E FILTROS -->
         <div class="results-header"><h2>Escolhas Principais Para Ti</h2></div>
         
         <div style="max-width:1300px; margin: 0 auto 20px; padding: 0 20px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -315,9 +254,8 @@
         </div>
 
         <div id="results"></div>
-                                                                                                                    </main>
-                                                                                                                    
-            <!-- FOOTER VIVA -->
+    </main>
+
     <footer style="background: var(--dark-green); color: #fff; padding: 60px 20px 20px; margin-top: 40px;">
         <div style="max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 40px;">
             <div>
@@ -327,12 +265,10 @@
             <div>
                 <h4 style="margin-bottom: 15px; font-size: 1rem;">Comprar</h4>
                 <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Todas as Categorias</a>
-                <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Ofertas do Dia</a>
             </div>
             <div>
                 <h4 style="margin-bottom: 15px; font-size: 1rem;">Apoio ao Cliente</h4>
                 <a href="termos.html" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Termos e Condições</a>
-                <a href="#" style="display:block; color:#a1a9b8; font-size:0.9rem; margin-bottom:10px;">Centro de Ajuda</a>
             </div>
             <div>
                 <h4 style="margin-bottom: 15px; font-size: 1rem;">Comunidade</h4>
@@ -342,22 +278,105 @@
         <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">
             © 2026 MZLINK · Feito em Moçambique
         </div>
-    </footer>
+        </footer>
 
-    <!-- BOTÃO MODO ESCURO -->
+            <!-- BOTÕES FLUTUANTES -->
     <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    
+    <!-- BOTÃO DE INSTALAR -->
+    <button id="btnInstalarApp" onclick="abrirModalInstalar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Instalar App
+    </button>
+
+    <!-- MODAL DE INSTALAÇÃO (INTELIGENTE) -->
+    <div id="modalInstalar" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10005; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; backdrop-filter: blur(4px);">
+        <div style="background: var(--surface); border-radius: 24px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text); position: relative;">
+            <button onclick="fecharModalInstalar()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            <h2 style="color: var(--gold); font-size: 1.5rem; font-family: 'Playfair Display', serif; margin-bottom: 5px;">MZLINK no Teu Ecrã</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">Instala a nossa app para uma experiência mais rápida e sem usar dados do browser.</p>
+            
+            <!-- Instruções para iPhone -->
+            <div id="instrucoesiPhone" style="display: none; background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin-bottom: 20px;">
+                <p style="margin: 0 0 10px 0; font-weight: 700; font-size: 0.9rem; color: var(--text);">No iPhone (Safari):</p>
+                <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+                    <li>Toca no ícone de <b>Partilhar</b> (quadrado com seta para cima).</li>
+                    <li>Desliza para baixo e toca em <b>Adicionar ao Ecrã Principal</b>.</li>
+                    <li>Toca em <b>Adicionar</b> no canto superior direito.</li>
+                </ol>
+            </div>
+
+            <!-- Botão para Android / Chrome -->
+            <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: none; width: 100%; background: var(--dark-green); color: #fff; font-weight: 700; padding: 15px; border-radius: 12px; border: none; cursor: pointer; margin-bottom: 20px; font-size: 1rem;">
+                Instalar Agora
+            </button>
+
+            <!-- QR Code para Desktop -->
+            <div id="qrCodeContainer" style="display: none; margin-bottom: 20px;">
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Ou aponta a câmara do teu telemóvel:</p>
+                <div style="background: #fff; padding: 10px; border-radius: 12px; display: inline-block;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mzlink.co.mz" alt="QR Code" style="width: 140px; height: 140px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAIS OCULTOS (Essenciais para os botões funcionarem!) -->
+    <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--green); font-size: 1.4rem; font-family: 'Playfair Display', serif;">Compra Protegida</h2>
+            <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
+                <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
+                <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
+            </div>
+            <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>Nome: AMÓS ELDIO</small></div>
+            <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>Nome: CELESTE</small></div>
+            <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; box-sizing: border-box; background: var(--surface); color: var(--text);">
+            <p id="msgCodigoCompra" style="text-align: center; font-weight: bold; font-size: 0.8rem; margin-bottom: 15px; color: var(--green);"></p>
+            <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Confirmar Pagamento</button>
+        </div>
+    </div>
+
+    <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;">&times;</button>
+            <h2 style="color: var(--blue); font-size: 1.3rem; font-family: 'Playfair Display', serif;">Pedir Orçamento</h2>
+            <textarea id="orcamentoDetalhes" placeholder="O que precisas?" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; resize: none; box-sizing: border-box; background: var(--surface-card); color: var(--text);"></textarea>
+            <input type="text" id="orcamentoLocal" placeholder="Onde?" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; box-sizing: border-box; background: var(--surface-card); color: var(--text);">
+            <select id="orcamentoUrgencia" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 15px; box-sizing: border-box; background: var(--surface-card); color: var(--text);">
+                <option value="Hoje / Urgente">Hoje / Urgente</option><option value="Esta semana">Esta semana</option><option value="Este mês">Este mês</option>
+            </select>
+            <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
+        </div>
+    </div>
+
+    <div id="modalAvaliacao" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
+        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center; color: var(--text);">
+            <h2 style="font-size: 1.4rem; font-family: 'Playfair Display', serif;">Avaliar Vendedor</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted);" id="nomeVendedorAvaliacao">...</p>
+            <div id="estrelasAvaliacao" style="font-size: 2rem; color: var(--gold); cursor: pointer; margin: 15px 0;">★★★★★</div>
+            <button style="width: 100%; background: var(--dark-green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;" onclick="document.getElementById('modalAvaliacao').style.display='none'">Fechar</button>
+        </div>
+    </div>
+
+    <div id="modalGaleria" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10005; justify-content: center; align-items: center; flex-direction: column;">
+        <button onclick="document.getElementById('modalGaleria').style.display='none'" style="position: absolute; top: 20px; right: 20px; background: none; border: none; color: white; font-size: 2rem; cursor: pointer;">&times;</button>
+        <img id="imgGaleria" src="" style="max-width: 90%; max-height: 80vh; border-radius: 12px;">
+    </div>
 
     <!-- SCRIPTS -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <!-- MUDAR PARA v=32 PARA LIMPAR A CACHE -->
-    <script src="script.js?v=32"></script> 
+    <!-- MUDAR PARA v=51 PARA LIMPAR A CACHE -->
+    <script src="script.js?v=51"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
     <script>
+        /* --- LÓGICA DO TEMA --- */
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -376,11 +395,67 @@
             if (document.body.classList.contains('dark-mode')) { icone.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'; } 
             else { icone.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'; }
         }
+
+        /* --- LÓGICA DO MENU LATERAL --- */
         const btnAbrirMenu = document.getElementById('btnAbrirMenu'); const btnFecharMenu = document.getElementById('btnFecharMenu'); const menuLateral = document.getElementById('menuLateral'); const overlayMenu = document.getElementById('overlayMenu');
         function abrirMenu() { overlayMenu.style.display = 'block'; gsap.to(overlayMenu, { opacity: 1, duration: 0.3 }); gsap.to(menuLateral, { x: 0, duration: 0.4, ease: "expo.out" }); }
         function fecharMenu() { gsap.to(overlayMenu, { opacity: 0, duration: 0.3 }); gsap.to(menuLateral, { x: "-100%", duration: 0.3, onComplete: () => { overlayMenu.style.display = 'none'; }}); }
         if(btnAbrirMenu) btnAbrirMenu.addEventListener('click', abrirMenu); if(btnFecharMenu) btnFecharMenu.addEventListener('click', fecharMenu); if(overlayMenu) overlayMenu.addEventListener('click', fecharMenu);
+        
         function filtrarCategoria(categoria) { const dropdown = document.getElementById("filtroCategoria"); if (dropdown) { dropdown.value = categoria; dropdown.dispatchEvent(new Event('change')); } fecharMenu(); document.getElementById("results").scrollIntoView({ behavior: 'smooth' }); }
+
+        /* --- LÓGICA DE INSTALAÇÃO PWA (iOS e Android) --- */
+        let deferredPrompt;
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('btnInstalarNativo').style.display = 'block'; // Mostra o botão nativo se estiver disponível
+        });
+
+        function abrirModalInstalar() {
+            if (isStandalone) {
+                alert("O MZLINK já está instalado no teu telemóvel!");
+                return;
+            }
+
+            const modal = document.getElementById('modalInstalar');
+            modal.style.display = 'flex';
+
+            // Se for iOS, mostra as instruções do Safari
+            if (isIOS) {
+                document.getElementById('instrucoesiPhone').style.display = 'block';
+                document.getElementById('btnInstalarNativo').style.display = 'none';
+                document.getElementById('qrCodeContainer').style.display = 'none';
+            } 
+            // Se for Desktop (PC), mostra o QR Code
+            else if (window.innerWidth > 768 && !deferredPrompt) {
+                document.getElementById('qrCodeContainer').style.display = 'block';
+                document.getElementById('instrucoesiPhone').style.display = 'none';
+                document.getElementById('btnInstalarNativo').style.display = 'none';
+            }
+            // Se for Android com suporte PWA
+            else if (deferredPrompt) {
+                document.getElementById('btnInstalarNativo').style.display = 'block';
+                document.getElementById('instrucoesiPhone').style.display = 'none';
+                document.getElementById('qrCodeContainer').style.display = 'none';
+            }
+        }
+
+        function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
+
+        async function triggerInstalar() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') { fecharModalInstalar(); }
+                deferredPrompt = null;
+            } else {
+                alert("Para instalar no iPhone, usa o Safari. No Android, procura a opção 'Instalar aplicação' no menu do Chrome.");
+            }
+        }
     </script>
 </body>
-</html>
+                </html>
