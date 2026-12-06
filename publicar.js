@@ -1,15 +1,12 @@
 /* ============================================================
-   MZLINK · Publicar e Editar Anúncio (Limpo e Otimizado)
+   MZLINK · Publicar e Editar Anúncio (Com Stock)
    ============================================================ */
 
 (async function () {
   'use strict';
 
   var s = await MZ.sessaoValida();
-  if (!s) {
-    window.location.href = "login.html";
-    return;
-  }
+  if (!s) { window.location.href = "login.html"; return; }
 
   var form = document.getElementById("publicarForm");
   var message = document.getElementById("message");
@@ -35,6 +32,7 @@
   var limiteTexto = document.getElementById("limiteTexto");
 
   var inputPreco = document.getElementById("preco");
+  var inputEstoque = document.getElementById("estoque");
   var inputTipo = document.getElementById("tipo");
   var divDica = document.getElementById("dicaPreco");
   var timerDica = null;
@@ -43,33 +41,18 @@
   var divEstado = document.getElementById("divEstado");
   var selectEstado = document.getElementById("estado");
 
-  // Função para formatar preço (ex: 1500 -> 1.500,00 MT)
-  function formatarPreco(valor) {
-      if (!valor) return "";
-      return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT";
-  }
-
   function ehServico(cat) {
-      return (
-          cat === "servicos" ||
-          cat === "profissionais" ||
-          cat === "instituicoes" ||
-          cat === "empresas"
-      );
+      return (cat === "servicos" || cat === "profissionais" || cat === "instituicoes" || cat === "empresas");
   }
 
   selectCategoria.addEventListener("change", function() {
       var cat = this.value;
-
       if (ehServico(cat) || cat === "") {
           divEstado.style.display = "none";
           selectEstado.required = false;
       } else {
           divEstado.style.display = "block";
           selectEstado.required = true;
-          if (selectEstado.value !== "Novo" && selectEstado.value !== "Usado") {
-              selectEstado.value = "Novo";
-          }
       }
   });
 
@@ -79,85 +62,58 @@
   }
 
   function cabecalhos(extra) {
-      var h = {
-          apikey: MZ.key,
-          Authorization: "Bearer " + s.access_token
-      };
+      var h = { apikey: MZ.key, Authorization: "Bearer " + s.access_token };
       for (var k in extra) { h[k] = extra[k]; }
       return h;
   }
 
-  // ===== SMART PRICING (Dica de Preço) =====
+  // ===== SMART PRICING =====
   async function calcularDicaPreco() {
       var categoria = selectCategoria.value;
       var precoUser = Number(inputPreco.value);
-
-      if (!categoria || !precoUser || precoUser <= 0) {
-          if (divDica) divDica.style.display = "none";
-          return;
-      }
+      if (!categoria || !precoUser || precoUser <= 0) { if (divDica) divDica.style.display = "none"; return; }
 
       try {
-          var r = await fetch(
-              MZ.url + "/rest/v1/profissionais?select=preco&categoria=eq." + categoria + "&preco=not.is.null&preco=gt.0&vendido=eq.false&limit=30",
-              { headers: cabecalhos({}) }
-          );
-
+          var r = await fetch(MZ.url + "/rest/v1/profissionais?select=preco&categoria=eq." + categoria + "&preco=not.is.null&preco=gt.0&vendido=eq.false&limit=30", { headers: cabecalhos({}) });
           if (!r.ok) return;
           var itens = await r.json();
-
           divDica.style.display = "block";
 
           if (itens.length === 0) {
               divDica.className = "dica-preco neutra";
-              divDica.innerHTML = "<strong>Dica:</strong> Sê o primeiro a vender nesta categoria! Define o teu preço com sabedoria.";
+              divDica.innerHTML = "<strong>Dica:</strong> Sê o primeiro a vender nesta categoria! Define um preço atrativo.";
               return;
           }
 
-          var soma = 0;
-          itens.forEach(item => soma += Number(item.preco));
+          var soma = 0; itens.forEach(item => soma += Number(item.preco));
           var media = soma / itens.length;
 
           if (precoUser > (media * 1.15)) {
               divDica.className = "dica-preco alerta";
-              divDica.innerHTML = "<strong>Dica de Venda:</strong> O preço médio nesta categoria é <strong>" + formatarPreco(media) + "</strong>. O teu produto está um pouco caro. Considera baixar o preço para venderes mais rápido!";
+              divDica.innerHTML = "<strong>Dica:</strong> O preço médio nesta categoria é <strong>" + formatarPreco(media) + "</strong>. O teu está um pouco caro.";
           } else {
               divDica.className = "dica-preco sucesso";
-              divDica.innerHTML = "<strong>Excelente!</strong> O teu preço está dentro da média de mercado (" + formatarPreco(media) + "). Tens boas chances de vender rápido!";
+              divDica.innerHTML = "<strong>Boa!</strong> O teu preço está dentro da média (" + formatarPreco(media) + ").";
           }
-
-      } catch (e) { console.log("Erro na dica inteligente", e); }
+      } catch (e) { console.log("Erro na dica", e); }
   }
 
-  function ativarDebounce() {
-      clearTimeout(timerDica);
-      timerDica = setTimeout(calcularDicaPreco, 800);
-  }
-
+  function formatarPreco(valor) { return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; }
+  function ativarDebounce() { clearTimeout(timerDica); timerDica = setTimeout(calcularDicaPreco, 800); }
   inputPreco.addEventListener("input", ativarDebounce);
-  selectCategoria.addEventListener("change", ativarDebounce);
 
   // ===== COMPRESSÃO DE IMAGEM =====
   async function comprimirImagem(file) {
       return new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
+          const reader = new FileReader(); reader.readAsDataURL(file);
           reader.onload = (event) => {
-              const img = new Image();
-              img.src = event.target.result;
+              const img = new Image(); img.src = event.target.result;
               img.onload = () => {
                   const canvas = document.createElement("canvas");
-                  const MAX_WIDTH = 1000;
-                  let scale = MAX_WIDTH / img.width;
-                  if (scale > 1) scale = 1;
-                  canvas.width = img.width * scale;
-                  canvas.height = img.height * scale;
-                  const ctx = canvas.getContext("2d");
-                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                  canvas.toBlob((blob) => {
-                      const newFile = new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() });
-                      resolve(newFile);
-                  }, 'image/jpeg', 0.7);
+                  const MAX_WIDTH = 1000; let scale = MAX_WIDTH / img.width; if (scale > 1) scale = 1;
+                  canvas.width = img.width * scale; canvas.height = img.height * scale;
+                  const ctx = canvas.getContext("2d"); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  canvas.toBlob((blob) => { resolve(new File([blob], file.name, { type: 'image/jpeg', lastModified: Date.now() })); }, 'image/jpeg', 0.7);
               };
           };
       });
@@ -167,148 +123,93 @@
   async function carregarUsuario() {
       var r = await fetch(MZ.url + "/auth/v1/user", { headers: cabecalhos({}) });
       if (!r.ok) throw new Error("sessao");
-
       usuario = await r.json();
       var meta = usuario.user_metadata || {};
-
       document.getElementById("nome").value = meta.nome || "";
       document.getElementById("whatsapp").value = String(meta.whatsapp || "").replace(/^258/, "");
 
-      var r2 = await fetch(
-          MZ.url + "/rest/v1/profissionais?select=id,plano,categoria&user_id=eq." + encodeURIComponent(usuario.id),
-          { headers: cabecalhos({}) }
-      );
-
+      var r2 = await fetch(MZ.url + "/rest/v1/profissionais?select=id,plano,categoria&user_id=eq." + encodeURIComponent(usuario.id), { headers: cabecalhos({}) });
       if (r2.ok) {
           var dados = await r2.json();
           var perfilLoja = dados.find(function(item) { return item.categoria === 'loja'; });
           planoUser = (perfilLoja && perfilLoja.plano) ? perfilLoja.plano : "basico";
-          var anunciosReais = dados.filter(function(item) { return item.categoria !== 'loja'; });
-          totalMeusAnuncios = anunciosReais.length;
+          totalMeusAnuncios = dados.filter(function(item) { return item.categoria !== 'loja'; }).length;
       }
 
       limiteFotos = planoUser === "premium" ? 20 : 4;
       limiteAnuncios = planoUser === "premium" ? Infinity : 3;
-
       if (limiteTexto) limiteTexto.textContent = limiteFotos + " fotos";
 
-      if (planoUser === "premium") {
-          fotosInfo.innerHTML = "Plano <strong>Premium</strong>: até 20 fotos.";
-      } else {
-          fotosInfo.innerHTML = "Plano <strong>Básico</strong>: até 4 fotos. <a href='premium.html'>Tornar-se Premium</a>";
-      }
+      if (planoUser === "premium") { fotosInfo.innerHTML = "Plano <strong>Premium</strong>: até 20 fotos."; }
+      else { fotosInfo.innerHTML = "Plano <strong>Básico</strong>: até 4 fotos. <a href='premium.html'>Tornar-se Premium</a>"; }
 
       atualizarContador();
-
-      if (planoUser === "basico" && totalMeusAnuncios >= limiteAnuncios) {
-          bloquearFormulario();
-      }
+      if (planoUser === "basico" && totalMeusAnuncios >= limiteAnuncios) bloquearFormulario();
   }
 
   function bloquearFormulario() {
       if (form) form.style.display = "none";
-
       var avisoLimite = document.createElement("div");
       avisoLimite.className = "limite-aviso";
-      
-      avisoLimite.innerHTML = `
-          <h3>Limite do Plano Básico Atingido</h3>
-          <p>A tua conta está no Plano Básico, que permite apenas 3 anúncios ativos.<br><br>
-          Como tens <strong>${totalMeusAnuncios} anúncios publicados</strong>, precisas de apagar ou marcar como vendido para voltares a publicar.</p>
-          <a href="premium.html" class="btn-premium">Renovar Premium Agora</a>
-      `;
-
-      if (form && form.parentNode) {
-          form.parentNode.insertBefore(avisoLimite, form);
-      }
+      avisoLimite.innerHTML = `<h3>Limite Atingido</h3><p>A tua conta Básica permite apenas 3 anúncios. Apaga alguns ou renova o Premium.</p><a href="premium.html" class="btn-premium">Renovar Premium</a>`;
+      if (form && form.parentNode) form.parentNode.insertBefore(avisoLimite, form);
   }
 
   function atualizarContador() {
       contador.textContent = ficheiros.length + "/" + limiteFotos;
-
-      if (ficheiros.length >= limiteFotos) {
-          btnAddFoto.disabled = true;
-          btnAddFoto.textContent = "Limite atingido";
-      } else {
-          btnAddFoto.disabled = false;
-          btnAddFoto.textContent = "Adicionar Fotos (" + (limiteFotos - ficheiros.length) + " restantes)";
-      }
+      btnAddFoto.disabled = ficheiros.length >= limiteFotos;
+      btnAddFoto.textContent = ficheiros.length >= limiteFotos ? "Limite atingido" : "Adicionar Fotos (" + (limiteFotos - ficheiros.length) + " restantes)";
   }
 
   function renderPreview() {
       preview.innerHTML = "";
       ficheiros.forEach(function(item, i) {
-          var div = document.createElement("div");
-          div.className = "foto-item";
-          div.innerHTML =
-              `<img src="${item.url}">` +
-              `${i === 0 ? '<span class="principal">PRINCIPAL</span>' : ''}` +
-              `<button type="button" class="remover" onclick="window.removerFotoPublicar(${i})">&times;</button>`;
+          var div = document.createElement("div"); div.className = "foto-item";
+          div.innerHTML = `<img src="${item.url}">` + `${i === 0 ? '<span class="principal">PRINCIPAL</span>' : ''}` + `<button type="button" class="remover" onclick="window.removerFotoPublicar(${i})">&times;</button>`;
           preview.appendChild(div);
       });
   }
 
   window.removerFotoPublicar = function(i) {
       if (ficheiros[i].url.startsWith('blob:')) URL.revokeObjectURL(ficheiros[i].url);
-      ficheiros.splice(i, 1);
-      renderPreview();
-      atualizarContador();
+      ficheiros.splice(i, 1); renderPreview(); atualizarContador();
   };
 
   btnAddFoto.addEventListener("click", () => inputFotos.click());
-
   inputFotos.addEventListener("change", function(e) {
       var novos = Array.prototype.slice.call(e.target.files);
       if (!novos.length) return;
-
       var espaco = limiteFotos - ficheiros.length;
-      if (espaco <= 0) { alert("Limite de fotos atingido."); return; }
-
-      var aceitos = novos.slice(0, espaco);
-      aceitos.forEach(function(f) {
-          if (f.type.startsWith("image/")) {
-              ficheiros.push({ file: f, url: URL.createObjectURL(f) });
-          }
-      });
-
-      inputFotos.value = "";
-      renderPreview();
-      atualizarContador();
+      if (espaco <= 0) { alert("Limite atingido."); return; }
+      novos.slice(0, espaco).forEach(function(f) { if (f.type.startsWith("image/")) ficheiros.push({ file: f, url: URL.createObjectURL(f) }); });
+      inputFotos.value = ""; renderPreview(); atualizarContador();
   });
 
   // ===== MEUS ANÚNCIOS =====
   async function listarMeus() {
       if (!lista || !usuario) return;
       lista.innerHTML = "<p style='color: var(--text-muted);'>A carregar...</p>";
-
       try {
-          var r = await fetch(
-              MZ.url + "/rest/v1/profissionais?select=*&user_id=eq." + encodeURIComponent(usuario.id) + "&categoria=neq.loja&order=criado_em.desc",
-              { headers: cabecalhos({}) }
-          );
-
+          var r = await fetch(MZ.url + "/rest/v1/profissionais?select=*&user_id=eq." + encodeURIComponent(usuario.id) + "&categoria=neq.loja&order=criado_em.desc", { headers: cabecalhos({}) });
           if (!r.ok) { lista.innerHTML = "<p>Erro ao carregar.</p>"; return; }
           var itens = await r.json();
-
           if (itens.length === 0) { lista.innerHTML = "<p style='color: var(--text-muted);'>Ainda não tens anúncios.</p>"; return; }
 
           lista.innerHTML = "";
           itens.forEach(function(item) {
-              var linha = document.createElement("div");
-              linha.className = "anuncio-item";
-
-              var nFotos = (item.fotos && item.fotos.length) || 0;
+              var linha = document.createElement("div"); linha.className = "anuncio-item";
               var isVendido = item.vendido === true;
               var precoTxt = item.preco ? formatarPreco(item.preco) : "Preço a combinar";
-
+              var stockTxt = item.stock > 0 ? ` | Stock: ${item.stock}` : " | Esgotado";
+              
               var btnVendido = isVendido
                   ? `<button type="button" class="btn-mini btn-disponivel" onclick="window.alternarVendido('${item.id}', true)">Disponível</button>`
                   : `<button type="button" class="btn-mini btn-vendido" onclick="window.alternarVendido('${item.id}', false)">Vendido</button>`;
 
               linha.innerHTML = `
-                <div class="anuncio-info" style="${isVendido ? 'opacity: 0.6;' : ''}">
-                    <h4>${item.tipo} ${isVendido ? '<span style="color:#d97706; font-size:0.7rem;">(VENDIDO)</span>' : ''}</h4>
-                    <p>${precoTxt} • ${nFotos} Fotos</p>
+                <div class="anuncio-item-info" style="${isVendido ? 'opacity: 0.6;' : ''}">
+                    <h4>${item.tipo} ${isVendido ? '(VENDIDO)' : ''}</h4>
+                    <p>${precoTxt} ${stockTxt}</p>
                 </div>
                 <div class="anuncio-acoes">
                     ${btnVendido}
@@ -322,17 +223,16 @@
   }
 
   window.apagarAnuncio = async function(id) {
-      if (!confirm("Apagar este anúncio permanentemente?")) return;
+      if (!confirm("Apagar permanentemente?")) return;
       try {
           var r = await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + id, { method: "DELETE", headers: cabecalhos({}) });
           if (!r.ok) throw new Error();
           await listarMeus();
-      } catch (e) { alert("Não foi possível apagar."); }
+      } catch (e) { alert("Erro ao apagar."); }
   };
 
   window.alternarVendido = async function(id, isVendido) {
-      var msg = isVendido ? "Marcar como Disponível novamente?" : "Marcar como Vendido? Ele desaparecerá da página inicial.";
-      if (!confirm(msg)) return;
+      if (!confirm(isVendido ? "Marcar como Disponível?" : "Marcar como Vendido?")) return;
       try {
           var r = await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + id, {
               method: "PATCH", headers: cabecalhos({ "Content-Type": "application/json" }),
@@ -360,6 +260,7 @@
           document.getElementById("categoria").value = item.categoria || "";
           document.getElementById("whatsapp").value = String(item.whatsapp || "").replace(/^258/, "");
           inputPreco.value = item.preco || "";
+          document.getElementById("estoque").value = item.stock || 1; // PREENCHE O STOCK
 
           selectCategoria.dispatchEvent(new Event('change'));
           if (item.estado && item.estado !== "Serviço") selectEstado.value = item.estado;
@@ -369,9 +270,7 @@
               item.fotos.forEach(url => ficheiros.push({ file: null, url: url }));
           }
 
-          renderPreview();
-          atualizarContador();
-
+          renderPreview(); atualizarContador();
           tituloFormulario.textContent = "Editar Anúncio";
           botao.textContent = "Guardar Alterações";
           btnCancelarEdicao.style.display = "block";
@@ -384,11 +283,8 @@
   btnCancelarEdicao.addEventListener("click", resetarFormulario);
 
   function resetarFormulario() {
-      form.reset();
-      idAnuncioEmEdicao = null;
-      ficheiros = [];
-      renderPreview();
-      atualizarContador();
+      form.reset(); idAnuncioEmEdicao = null; ficheiros = [];
+      renderPreview(); atualizarContador();
       if (divDica) divDica.style.display = "none";
       tituloFormulario.textContent = "Publicar anúncio";
       botao.textContent = "Publicar Anúncio";
@@ -403,9 +299,8 @@
       e.preventDefault();
 
       if (planoUser === "basico" && totalMeusAnuncios >= limiteAnuncios) {
-          alert("A tua conta está no plano Básico (limite de 3 anúncios). Apaga alguns ou renova o Premium.");
-          window.location.href = "premium.html";
-          return;
+          alert("Limite de 3 anúncios atingido. Renova o Premium.");
+          window.location.href = "premium.html"; return;
       }
 
       var nome = document.getElementById("nome").value.trim();
@@ -416,23 +311,24 @@
       var telefone = document.getElementById("whatsapp").value.replace(/\s/g, "");
       var estado = (categoria === "produtos" || categoria === "vendedores") ? (selectEstado.value || "Novo") : "Serviço";
       var precoFinal = inputPreco.value ? Number(inputPreco.value) : null;
+      var stockFinal = inputEstoque.value ? Number(inputEstoque.value) : 1;
 
       if (!nome || !tipo || !local || !categoria || !telefone || !descricao) {
           aviso("Preenche todos os campos obrigatórios.", true); return;
       }
-
       if (!ehServico(categoria) && (!precoFinal || precoFinal <= 0)) {
-          aviso("O preço é obrigatório para ativar o Pagamento Protegido.", true); return;
+          aviso("O preço é obrigatório.", true); return;
       }
 
       botao.disabled = true;
-      aviso(idAnuncioEmEdicao ? "A guardar alterações..." : "A publicar...", false);
+      aviso(idAnuncioEmEdicao ? "A guardar..." : "A publicar...", false);
 
       try {
           var dadosAnuncio = {
               nome, tipo, descricao, estado, local, categoria,
               preco: precoFinal,
-              whatsapp: "258" + telefone
+              whatsapp: "258" + telefone,
+              stock: stockFinal // <-- GRAVA O STOCK
           };
 
           var anuncioId = idAnuncioEmEdicao;
@@ -464,19 +360,15 @@
               if (ficheiros[i].file) {
                   houveNovasFotos = true;
                   aviso("A enviar fotos...", false);
-
                   var fComprimido = await comprimirImagem(ficheiros[i].file);
                   var caminho = usuario.id + "/" + anuncioId + "/" + Date.now() + "_" + i + ".jpg";
 
                   var rUpload = await fetch(MZ.url + "/storage/v1/object/anuncios-fotos/" + caminho, {
-                      method: "POST",
-                      headers: { apikey: MZ.key, Authorization: "Bearer " + s.access_token, "Content-Type": "image/jpeg", "x-upsert": "true" },
+                      method: "POST", headers: { apikey: MZ.key, Authorization: "Bearer " + s.access_token, "Content-Type": "image/jpeg", "x-upsert": "true" },
                       body: fComprimido
                   });
 
-                  if (rUpload.ok) {
-                      urlsFinais.push(MZ.url + "/storage/v1/object/public/anuncios-fotos/" + caminho);
-                  }
+                  if (rUpload.ok) { urlsFinais.push(MZ.url + "/storage/v1/object/public/anuncios-fotos/" + caminho); }
               } else {
                   urlsFinais.push(ficheiros[i].url);
               }
@@ -492,13 +384,13 @@
           resetarFormulario();
           await listarMeus();
 
-          aviso(foiEdicao ? "Anúncio atualizado com sucesso!" : "Anúncio publicado com sucesso!", false);
+          aviso(foiEdicao ? "Anúncio atualizado!" : "Anúncio publicado!", false);
 
           if (!foiEdicao) {
               var urlAnuncio = "https://mzlink.co.mz/vendedor.html?id=" + usuario.id;
               var textoPreco = precoFinal ? " a " + formatarPreco(precoFinal) : "";
               var msgZap = encodeURIComponent("Olha o que encontrei no MZLINK! " + tipo + textoPreco + ". Fala direto comigo: " + urlAnuncio);
-                              "https://wa.me/?text=" + msgZap;
+              btnPartilharWa.href = "https://wa.me/?text=" + msgZap;
               btnPartilharWa.style.display = "block";
           }
 
@@ -509,17 +401,12 @@
       botao.disabled = false;
   });
 
-  // ===== INICIALIZAÇÃO =====
   try {
       await carregarUsuario();
       await listarMeus();
   } catch (e) {
-      console.error(e);
-      if (usuario) {
-          await listarMeus();
-      } else {
-          window.location.href = "login.html";
-      }
+      if (usuario) await listarMeus();
+      else window.location.href = "login.html";
   }
 
 })();
