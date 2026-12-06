@@ -3,297 +3,304 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Termos e Condições — MZLINK</title>
+    <title>Termos e Condições - MZLINK</title>
+    <meta name="theme-color" content="#0f1115">
     <link rel="icon" type="image/png" href="favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+
     <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      body {
-        font-family: 'Inter', system-ui, sans-serif;
-        background: #f8f9fb;
-        color: #1a1a1a;
-        line-height: 1.7;
-      }
-      .header-simples {
-        background: #fff;
-        padding: 16px 24px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.05);
-      }
-      .header-simples img { height: 42px; }
-      .container {
-        max-width: 720px;
-        margin: 0 auto;
-        padding: 32px 20px 60px;
-      }
-      .hero {
-        text-align: center;
-        padding: 24px 0 32px;
-      }
-      .hero h1 {
-        font-size: 2rem;
-        font-weight: 900;
-        color: #0f1115;
-        margin-bottom: 8px;
-      }
-      .hero p {
-        color: #667085;
-        font-size: 0.95rem;
-        font-weight: 600;
-      }
-      .data-atualizacao {
-        display: inline-block;
-        margin-top: 12px;
-        padding: 6px 14px;
-        background: #f0f4f9;
-        color: #667085;
-        font-size: 0.78rem;
-        font-weight: 700;
-        border-radius: 999px;
-      }
-      .card {
-        background: #fff;
-        border-radius: 18px;
-        padding: 28px 24px;
-        margin-bottom: 16px;
-        box-shadow: 0 4px 20px rgba(0,0,0,.04);
-        border: 1px solid #eef1f5;
-      }
-      .card.destaque {
-        border: 2px solid #d4af37;
-        background: linear-gradient(180deg, #fffdf5, #fff);
-      }
-      .card h2 {
-        font-size: 1.15rem;
-        font-weight: 900;
-        color: #0f1115;
-        margin: 0 0 14px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .card h2 .num {
-        display: inline-grid;
-        place-items: center;
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #d4af37, #f5d76e);
-        color: #1a1a1a;
-        font-weight: 900;
-        font-size: 0.85rem;
-        flex-shrink: 0;
-      }
-      .card p {
-        color: #4b5563;
-        font-size: 0.92rem;
-        margin: 0 0 12px;
-      }
-      .card p:last-child { margin-bottom: 0; }
-      .card ul {
-        list-style: none;
-        padding: 0;
-        margin: 8px 0 0;
-      }
-      .card ul li {
-        padding: 8px 0 8px 26px;
-        position: relative;
-        font-size: 0.9rem;
-        color: #4b5563;
-      }
-      .card ul li::before {
-        content: "•";
-        position: absolute;
-        left: 8px;
-        top: 8px;
-        color: #d4af37;
-        font-weight: 900;
-        font-size: 1.1rem;
-      }
-      .card ul li strong { color: #0f1115; }
-      .btn-voltar {
-        display: block;
-        text-align: center;
-        margin-top: 32px;
-        padding: 14px 28px;
-        background: linear-gradient(135deg, #d4af37, #f5d76e);
-        color: #1a1a1a;
-        font-weight: 900;
-        text-decoration: none;
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(212,175,55,.35);
-        transition: transform .2s;
-      }
-      .btn-voltar:hover { transform: translateY(-2px); }
-      .aviso-final {
-        text-align: center;
-        padding: 16px;
-        background: #fffdf5;
-        border: 1px solid #f0e6c8;
-        border-radius: 12px;
-        margin-top: 16px;
-        font-size: 0.82rem;
-        color: #8b6914;
-        font-weight: 700;
-      }
-      @media (max-width: 640px) {
-        .hero h1 { font-size: 1.5rem; }
-        .card { padding: 22px 18px; border-radius: 14px; }
-      }
+        /* ============================================================
+           1. DESIGN TOKENS (iguais aos da página inicial)
+           ============================================================ */
+        :root {
+            --bg: #faf9f6;
+            --surface: #ffffff;
+            --surface-card: #f5f5f5;
+            --border: #eaeaea;
+            --text: #1a1a1a;
+            --text-muted: #666666;
+            --gold: #d4af37;
+            --green: #16a34a;
+            --blue: #1E40AF;
+            --dark-green: #112318;
+            --red: #dc2626;
+        }
+        body.dark-mode {
+            --bg: #0b0d10;
+            --surface: #16191f;
+            --surface-card: #1e222a;
+            --border: #2a2f38;
+            --text: #f1f5f9;
+            --text-muted: #a1a9b8;
+            --dark-green: #0f1115;
+        }
+
+        /* ============================================================
+           2. BASE
+           ============================================================ */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            transition: background 0.3s, color 0.3s;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+        a { color: inherit; text-decoration: none; }
+
+        /* ============================================================
+           3. CABEÇALHO
+           ============================================================ */
+        .header-premium { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; }
+        .header-container { max-width: 1300px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .logo-img { height: 40px; display: block; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; transition: border-color 0.2s, color 0.2s; }
+        .btn-voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .btn-voltar:hover { border-color: var(--gold); color: var(--gold); }
+
+        /* ============================================================
+           4. TOPO DA PÁGINA
+           ============================================================ */
+        .termos-hero { background: var(--dark-green); color: #faf9f6; padding: clamp(48px, 9vw, 96px) 20px; text-align: center; }
+        .termos-hero__inner { max-width: 800px; margin: 0 auto; }
+        .termos-hero__badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 8px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.07); font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+        .termos-hero__badge svg { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .termos-hero h1 { margin: 0; font-size: clamp(2rem, 5.5vw, 3.4rem); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; }
+        .termos-hero__rule { display: block; width: 72px; height: 2px; margin: 24px auto; background: var(--gold); }
+        .termos-hero p { margin: 0; color: #cfd5df; font-size: 0.95rem; }
+
+        /* ============================================================
+           5. CONTEÚDO
+           ============================================================ */
+        .termos-main { max-width: 800px; margin: -32px auto 0; padding: 0 20px 60px; position: relative; z-index: 2; }
+        .termos-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: clamp(24px, 5vw, 44px); box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+        .termos-intro { margin: 0 0 8px; color: var(--text-muted); font-size: 1rem; }
+
+        .termos-secao { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--border); }
+        .termos-secao:first-of-type { border-top: none; margin-top: 12px; }
+        .termos-secao h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; font-size: 1.35rem; font-weight: 600; color: var(--text); }
+        .termos-num { flex: none; color: var(--gold); font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: .08em; }
+        .termos-secao p, .termos-secao li { margin: 0 0 10px; color: var(--text-muted); font-size: 0.95rem; }
+        .termos-secao strong { color: var(--text); }
+        .termos-secao ul { margin: 0; padding-left: 20px; }
+        .termos-secao a { color: var(--gold); font-weight: 600; border-bottom: 1px solid transparent; }
+        .termos-secao a:hover { border-bottom-color: var(--gold); }
+
+        .termos-aviso { margin: 4px 0 16px; padding: 16px 18px; border-left: 4px solid var(--gold); border-radius: 0 12px 12px 0; background: var(--surface-card); color: var(--text); font-size: 0.92rem; }
+        .termos-aviso strong { color: var(--gold); }
+
+        .termos-planos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 4px 0 14px; }
+        .termos-plano { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-card); }
+        .termos-plano--premium { border-color: var(--gold); }
+        .termos-plano h3 { margin: 0 0 4px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+        .termos-plano--premium h3 { color: var(--gold); }
+        .termos-plano__preco { margin: 0 0 10px; color: var(--text); font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 600; }
+        .termos-plano ul { margin: 0; padding-left: 18px; }
+        .termos-plano li { margin-bottom: 4px; font-size: 0.85rem; }
+
+        .termos-contactos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+        .btn-contacto { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; transition: transform 0.2s; }
+        .btn-contacto:hover { transform: translateY(-2px); }
+        .termos-secao a.btn-contacto { border-bottom: none; }
+        .btn-contacto--whatsapp { background: #25D366; color: #fff; }
+        .btn-contacto--email { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+        /* ============================================================
+           6. RODAPÉ E TEMA
+           ============================================================ */
+        .termos-footer { background: var(--dark-green); color: #a1a9b8; padding: 32px 20px; text-align: center; font-size: 0.8rem; }
+        .termos-footer strong { display: block; margin-bottom: 8px; color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+
+        #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+
+        /* ============================================================
+           7. TELEMÓVEL
+           ============================================================ */
+        @media (max-width: 640px) {
+            .header-container { padding: 10px 15px; }
+            .logo-img { height: 34px; }
+            .termos-main { margin-top: -24px; padding: 0 12px 40px; }
+            .termos-card { border-radius: 16px; }
+            .termos-planos { grid-template-columns: 1fr; }
+            .btn-contacto { width: 100%; }
+        }
     </style>
 </head>
 <body>
 
-    <header class="header-simples">
-        <img src="logo-mzlink.png" alt="MZLINK">
+    <header class="header-premium">
+        <div class="header-container">
+            <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+            <a href="index.html" class="btn-voltar">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+                Voltar ao Início
+            </a>
+        </div>
     </header>
 
-    <main class="container">
-
-        <section class="hero">
-            <h1>Termos e Condições</h1>
-            <p>Ao usar o MZLINK, concordas com as regras abaixo</p>
-            <span class="data-atualizacao">Última atualização: Outubro 2026</span>
-        </section>
-
-        <div class="card">
-            <h2><span class="num">1</span> Sobre o MZLINK</h2>
-            <p>
-                O MZLINK é uma plataforma online moçambicana que permite a utilizadores 
-                publicar anúncios de produtos, serviços, vendedores, profissionais, 
-                instituições e empresas.
+    <section class="termos-hero">
+        <div class="termos-hero__inner">
+            <p class="termos-hero__badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.5"/></svg>
+                <span>Transparência e Segurança</span>
             </p>
-            <p>
-                <strong>O MZLINK é um ponto de encontro.</strong> Não vendemos produtos, 
-                não prestamos serviços e não somos parte nas negociações entre 
-                compradores e vendedores.
-            </p>
+            <h1>Termos e Condições de Uso</h1>
+            <span class="termos-hero__rule" aria-hidden="true"></span>
+            <p>Última atualização: Dezembro de 2026</p>
         </div>
+    </section>
 
-        <div class="card">
-            <h2><span class="num">2</span> Registo e Conta</h2>
-            <ul>
-                <li>Deves ter <strong>pelo menos 16 anos</strong> para criar conta</li>
-                <li>Deves fornecer <strong>dados verdadeiros</strong> (nome, telefone)</li>
-                <li>És <strong>responsável</strong> pela tua conta e senha</li>
-                <li>Uma pessoa = uma conta principal</li>
-                <li>Podemos <strong>suspender contas</strong> com dados falsos</li>
-            </ul>
-        </div>
+    <main class="termos-main">
+        <article class="termos-card">
+            <p class="termos-intro">Bem-vindo ao MZLINK. Ao aceder ou utilizar a nossa plataforma (site ou aplicação), concordas com os presentes Termos e Condições. Se não concordares, por favor, não utilizes os nossos serviços.</p>
 
-        <div class="card">
-            <h2><span class="num">3</span> O que podes publicar</h2>
-            <ul>
-                <li>✅ Produtos legais (roupa, telemóveis, comida, etc.)</li>
-                <li>✅ Serviços profissionais (eletricista, mecânico, aulas)</li>
-                <li>✅ Instituições e empresas legítimas</li>
-                <li>✅ Fotos reais dos teus produtos</li>
-            </ul>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">01</span>Sobre o MZLINK</h2>
+                <p>O MZLINK é um marketplace 100% moçambicano que conecta compradores e vendedores de produtos e serviços. O MZLINK <strong>não é o vendedor</strong> dos produtos anunciados, atuando como intermediário de confiança e facilitador de pagamentos.</p>
+            </section>
 
-        <div class="card destaque">
-            <h2><span class="num">4</span> O que NÃO podes publicar</h2>
-            <ul>
-                <li>❌ Drogas, armas ou produtos ilegais</li>
-                <li>❌ Produtos roubados ou falsificados</li>
-                <li>❌ Medicamentos sem autorização</li>
-                <li>❌ Conteúdo adulto ou ofensivo</li>
-                <li>❌ Anúncios falsos ou enganosos</li>
-                <li>❌ Serviços ilegais em Moçambique</li>
-            </ul>
-            <p style="margin-top:14px; padding-top:14px; border-top:1px solid #f0e6c8; color:#b91c1c; font-weight:700;">
-                ⚠️ Violações graves resultam em <strong>remoção imediata</strong> e possível 
-                comunicação às autoridades.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">02</span>Registo e Conta</h2>
+                <p>Para usufruir de certas funcionalidades (como o Pagamento Protegido), é obrigatório criar uma conta. O acesso é feito com o teu e-mail e um código de 8 dígitos que recebes na tua caixa de entrada. O utilizador compromete-se a fornecer informações verdadeiras, incluindo um número de WhatsApp e e-mail válidos.</p>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">5</span> Plano Básico (grátis)</h2>
-            <ul>
-                <li>✅ Publicar <strong>até 3 anúncios</strong></li>
-                <li>✅ <strong>4 fotos</strong> por anúncio</li>
-                <li>✅ Contacto por WhatsApp</li>
-                <li>✅ Pesquisa e categorias</li>
-            </ul>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">03</span>Pagamento Protegido (Escrow)</h2>
+                <div class="termos-aviso">
+                    <strong>Atenção:</strong> O MZLINK cobra uma taxa de serviço de <strong>4%</strong> sobre o valor do produto (com um teto máximo de <strong>500 MT</strong>) para garantir a segurança da transação.
+                </div>
+                <ul>
+                    <li>Ao comprar com o "Pagamento Protegido", o comprador paga o valor total (Produto + Taxa MZLINK) para a conta da plataforma.</li>
+                    <li>O MZLINK retém o dinheiro do vendedor até que o comprador confirme a receção do produto ou serviço, ou até que o prazo de segurança termine.</li>
+                    <li>O vendedor só recebe o valor do produto (já deduzida a taxa) após a confirmação do comprador.</li>
+                    <li>Se o vendedor não enviar o produto, o comprador tem o direito de abrir uma disputa e o dinheiro será devolvido.</li>
+                </ul>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">6</span> Plano Premium</h2>
-            <ul>
-                <li>⭐ <strong>99 MT por mês</strong> (promoção de lançamento)</li>
-                <li>✅ Anúncios <strong>ilimitados</strong></li>
-                <li>✅ Até <strong>20 fotos</strong> por anúncio</li>
-                <li>✅ <strong>Destaque</strong> na busca</li>
-                <li>✅ Selo <strong>Verificado</strong></li>
-                <li>✅ Suporte prioritário</li>
-            </ul>
-            <p style="margin-top:12px;">
-                O pagamento é feito por <strong>M-Pesa ou e-Mola</strong>, seguido de 
-                envio de comprovativo por WhatsApp. A ativação é manual em até 24h.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">04</span>Primeira Venda Grátis</h2>
+                <p>Para novos vendedores, o MZLINK isenta a taxa de 4% na primeira venda protegida concluída com sucesso. A partir da segunda venda, aplicam-se as taxas normais.</p>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">7</span> Responsabilidade</h2>
-            <p>
-                O <strong>vendedor é o único responsável</strong> pelo produto ou serviço 
-                que oferece. O MZLINK não garante:
-            </p>
-            <ul>
-                <li>Qualidade dos produtos ou serviços</li>
-                <li>Veracidade das informações publicadas</li>
-                <li>Bom comportamento entre utilizadores</li>
-            </ul>
-            <p style="margin-top:12px;">
-                <strong>Recomendamos:</strong> ver sempre avaliações ⭐, pedir fotos 
-                reais e encontrares-te em local público para negociações.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">05</span>Planos: Básico e Premium</h2>
+                <div class="termos-planos">
+                    <div class="termos-plano">
+                        <h3>Básico</h3>
+                        <p class="termos-plano__preco">Grátis</p>
+                        <ul>
+                            <li>Até 3 anúncios</li>
+                            <li>4 fotos por anúncio</li>
+                            <li>Contacto por WhatsApp</li>
+                        </ul>
+                    </div>
+                    <div class="termos-plano termos-plano--premium">
+                        <h3>Premium</h3>
+                        <p class="termos-plano__preco">99 MT / mês</p>
+                        <ul>
+                            <li>Anúncios ilimitados</li>
+                            <li>Até 20 fotos por anúncio</li>
+                            <li>Destaque nas pesquisas</li>
+                            <li>Selo Verificado</li>
+                            <li>Suporte prioritário</li>
+                        </ul>
+                    </div>
+                </div>
+                <p>O pagamento do Premium é feito por M-Pesa ou e-Mola. A ativação é manual, após a validação do comprovativo pela equipa MZLINK, e pode levar até 24 horas.</p>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">8</span> Privacidade dos dados</h2>
-            <ul>
-                <li>Só usamos os teus dados para o funcionamento do MZLINK</li>
-                <li>Não vendemos os teus dados a terceiros</li>
-                <li>O teu número de WhatsApp aparece nos teus anúncios</li>
-                <li>Podes eliminar a conta a qualquer momento</li>
-            </ul>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">06</span>Loja do Vendedor e Link Partilhável</h2>
+                <p>Cada vendedor tem a sua loja no MZLINK, com um link próprio que abre os anúncios dele. Esta função é <strong>gratuita e está disponível para todos os vendedores</strong>.</p>
+                <ul>
+                    <li>O vendedor encontra e partilha o link da sua loja a partir do seu Perfil.</li>
+                    <li>O link pode ser partilhado no WhatsApp, TikTok, Facebook e outras redes, com a mensagem "Vê os meus produtos e compra com Proteção MZLINK!".</li>
+                    <li>Quem abre o link vê os produtos do vendedor e pode comprar com o Pagamento Protegido ou pedir um orçamento por WhatsApp.</li>
+                    <li>A proteção do MZLINK aplica-se apenas às compras concluídas dentro da plataforma, conforme as secções 03 e 07. Combinar a compra fora da plataforma, depois de abrir o link, não está protegido.</li>
+                    <li>O vendedor é responsável pelo uso que faz do link e pelo conteúdo da sua loja. O MZLINK pode desativar o link de lojas que violem estes Termos.</li>
+                </ul>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">9</span> Anúncios e Moderação</h2>
-            <p>
-                Podemos remover anúncios que violem estes termos, sem aviso prévio. 
-                Utilizadores com reincidência podem ser suspensos permanentemente.
-            </p>
-            <p>
-                Para reportar um anúncio suspeito, contacta-nos pelo 
-                <strong>WhatsApp 85 233 7913</strong>.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">07</span>Reclamações e Devoluções</h2>
+                <ul>
+                    <li>O comprador tem <strong>4 dias</strong>, contados a partir do dia do pagamento, para reclamar.</li>
+                    <li>Se o produto não for recebido, o valor é devolvido a quem pagou.</li>
+                    <li>A devolução aplica-se <strong>apenas a compras feitas pelo Pagamento Protegido</strong>.</li>
+                    <li>Se o comprador e o vendedor combinarem o pagamento diretamente, fora do Pagamento Protegido, o MZLINK não garante o pagamento nem faz devoluções.</li>
+                </ul>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">10</span> Alterações aos Termos</h2>
-            <p>
-                Podemos atualizar estes termos a qualquer momento. Vamos avisar 
-                utilizadores ativos sempre que houver mudanças importantes.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">08</span>Responsabilidades do Vendedor</h2>
+                <p>O vendedor é o único responsável pela veracidade das fotos, descrições e pelo estado do produto.</p>
+                <p>É proibido anunciar drogas, armas, produtos roubados ou falsificados, medicamentos sem autorização, conteúdo adulto ou ofensivo, anúncios enganosos e serviços ilegais em Moçambique. O MZLINK pode remover anúncios que violem estas regras, e os reincidentes podem ser suspensos de forma permanente.</p>
+            </section>
 
-        <div class="card">
-            <h2><span class="num">11</span> Lei aplicável</h2>
-            <p>
-                Estes termos são regidos pelas leis da <strong>República de Moçambique</strong>. 
-                Qualquer conflito será resolvido nos tribunais moçambicanos.
-            </p>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">09</span>Resolução de Disputas</h2>
+                <p>Em caso de conflito entre comprador e vendedor, o MZLINK atuará como mediador. O MZLINK reserva-se o direito de reter os fundos e, se necessário, reembolsar o comprador caso o vendedor não prove a entrega do produto.</p>
+            </section>
 
-        <div class="aviso-final">
-            📧 Dúvidas? <strong>mzlink601@gmail.com</strong> · 
-            💬 <strong>WhatsApp 85 233 7913</strong>
-        </div>
+            <section class="termos-secao">
+                <h2><span class="termos-num">10</span>Privacidade dos Dados</h2>
+                <p>Os dados dos utilizadores (e-mail, WhatsApp) são guardados de forma segura e só são partilhados entre comprador e vendedor no momento da transação, para fins de entrega.</p>
+            </section>
 
-        <a href="index.html" class="btn-voltar">← Voltar ao MZLINK</a>
+            <section class="termos-secao">
+                <h2><span class="termos-num">11</span>Contactos e Suporte</h2>
+                <p>Para reclamações, denúncias de anúncios suspeitos ou qualquer dúvida, fala com a nossa equipa.</p>
+                <div class="termos-contactos">
+                    <a class="btn-contacto btn-contacto--whatsapp" href="https://wa.me/258852337913" target="_blank" rel="noopener">WhatsApp: 85 233 7913</a>
+                    <a class="btn-contacto btn-contacto--email" href="mailto:mzlink601@gmail.com">mzlink601@gmail.com</a>
+                </div>
+            </section>
 
+            <section class="termos-secao">
+                <h2><span class="termos-num">12</span>Alterações nos Termos</h2>
+                <p>O MZLINK pode atualizar estes Termos a qualquer momento. Recomendamos que consultes esta página periodicamente.</p>
+            </section>
+        </article>
     </main>
 
+    <footer class="termos-footer">
+        <strong>MZLINK</strong>
+        © 2026 MZLINK · Feito em Moçambique
+    </footer>
+
+    <button id="btnToggleTema" type="button" aria-label="Alternar tema"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+
+    <script>
+        /**
+         * Tema claro/escuro: usa a mesma chave guardada pela página inicial.
+         */
+        (function () {
+            var guardado = null;
+            try { guardado = localStorage.getItem('mzlink_tema'); } catch (e) {}
+            var prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (guardado === 'dark' || (!guardado && prefereEscuro)) { document.body.classList.add('dark-mode'); }
+            atualizarIcone();
+
+            document.getElementById('btnToggleTema').addEventListener('click', function () {
+                var escuro = document.body.classList.toggle('dark-mode');
+                try { localStorage.setItem('mzlink_tema', escuro ? 'dark' : 'light'); } catch (e) {}
+                atualizarIcone();
+            });
+
+            function atualizarIcone() {
+                var icone = document.getElementById('iconeTema');
+                if (!icone) return;
+                icone.innerHTML = document.body.classList.contains('dark-mode')
+                    ? '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>'
+                    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            }
+        })();
+    </script>
 </body>
-  </html>
+</html>
