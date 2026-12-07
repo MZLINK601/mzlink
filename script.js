@@ -2,12 +2,13 @@
 // FUNÇÕES GLOBAIS (Apenas para exibição no ecrã)
 // ==========================================
 function formatarPreco(valor) { 
-    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; 
+    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " MT"; 
 }
 
 function calcularValores(preco) {
-    const base = Number(preco) || 0;
-    const taxa = Math.min(base * 0.04, 500);
+    // Arredonda o preço base e a taxa para Metical inteiro (sem centavos)
+    const base = Math.round(Number(preco) || 0);
+    const taxa = Math.min(Math.round(base * 0.04), 500);
     return { base: base, taxa: taxa, total: base + taxa };
 }
 
@@ -22,7 +23,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
 
-  // Função para guardar os produtos vistos (mantida)
   window.guardarVisto = function(id) {
     if (!id) return;
     try {
@@ -135,7 +135,6 @@ document.addEventListener("DOMContentLoaded", function () {
     
     results.innerHTML = html;
     
-    // LIGAR OS BOTÕES
     results.querySelectorAll(".btn-acao-comprar").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -178,7 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ==========================================
-// PAGAMENTO (O Cliente só pede, o Servidor calcula e valida)
+// PAGAMENTO
 // ==========================================
 let produtoAtualCompra = null; let valorAtualCompra = 0;
 
@@ -208,7 +207,6 @@ window.iniciarCompraProtegida = async function(produtoId) {
     }
 
     produtoAtualCompra = produtoId;
-    // Apenas para exibição
     valorAtualCompra = calcularValores(item.preco).total;
     
     document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorAtualCompra);
@@ -238,11 +236,9 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         const user = await (await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } })).json();
         if (!user || !user.id) throw new Error("Sem utilizador");
 
-        // Buscar o número do vendedor (apenas para o registo)
         const prod = await (await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + encodeURIComponent(produtoAtualCompra) + "&select=whatsapp", { headers: { apikey: MZ.key } })).json();
         const whatsapp_vendedor = prod && prod[0] ? prod[0].whatsapp : "";
 
-        // O SERVIDOR FAZ TUDO: O cliente só envia os dados do comprovativo
         const venda = await fetch(MZ.url + "/rest/v1/vendas_protegidas", {
             method: "POST", 
             headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" },
@@ -255,12 +251,9 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         });
 
         if (!venda.ok) {
-            // Se o trigger SQL bloquear (ex: esgotado), mostramos a mensagem
             const erro = await venda.json();
             throw new Error(erro.message || "Não foi possível processar a compra.");
         }
-
-        // Nota: O stock e o status NÃO são alterados aqui. É o Trigger SQL que faz.
         
         alert("Pedido enviado! A nossa equipa vai verificar o teu comprovativo e ativar a compra.");
         fecharModalPagamento();
@@ -322,8 +315,6 @@ document.getElementById('btnEnviarOrcamento')?.addEventListener('click', functio
     if (!numero.startsWith("258")) numero = "258" + numero;
 
     const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
-    
-    // ABRE O WHATSAPP REAL
     window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
     fecharModalOrcamento();
 });
