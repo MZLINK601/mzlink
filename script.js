@@ -1,3 +1,10 @@
+// ==========================================
+// FUNÇÃO GLOBAL (Para o botão conseguir usar)
+// ==========================================
+function formatarPreco(valor) { 
+    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; 
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   const searchInput = document.getElementById("searchInput");
   const searchButton = document.getElementById("searchButton");
@@ -9,7 +16,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
 
-  // ===== FUNÇÕES AUXILIARES =====
   window.guardarVisto = function(id) {
     if (!id) return;
     try {
@@ -27,12 +33,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function normalizar(texto) { return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
   function limpar(texto) { const div = document.createElement("div"); div.textContent = texto; return div.innerHTML; }
-  function formatarPreco(valor) { return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; }
   function ordenarPremiumPrimeiro(lista) { return lista.slice().sort((a, b) => { const aP = a.plano === "premium"; const bP = b.plano === "premium"; if (aP && !bP) return -1; if (!aP && bP) return 1; return 0; }); }
   function ordenarLista(lista) { const tipo = document.getElementById("filtroOrdenacao")?.value || "recentes"; let l = lista.slice(); if (tipo === "menor_preco") l.sort((a, b) => (parseFloat(a.preco) || 999999) - (parseFloat(b.preco) || 999999)); else if (tipo === "maior_preco") l.sort((a, b) => (parseFloat(b.preco) || 0) - (parseFloat(a.preco) || 0)); else l.sort((a, b) => new Date(b.criado_em || 0) - new Date(a.criado_em || 0)); return l; }
   function gerarEstrelasHTML(media) { const num = Number(media) || 0; let html = ""; for (let i = 1; i <= 5; i++) { if (num >= i) html += "★"; else if (num >= i - 0.5) html += "½"; else html += "☆"; } return html; }
 
-  // ===== CARREGAR DADOS =====
   async function carregarUserLogado() {
     try {
       if (typeof MZ === "undefined" || !MZ.sessaoValida) return;
@@ -50,7 +54,6 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (erro) { if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; }
   }
 
-  // ===== RENDERIZAR CARTÕES =====
   function mostrar(lista) {
     if (!results) return;
     if (lista.length === 0) { results.innerHTML = '<h3 style="text-align:center; grid-column: 1/-1; padding:20px;">Nenhum resultado encontrado.</h3>'; return; }
@@ -91,7 +94,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`;
         } else {
-            // ONCLICK DIRETO PARA GARANTIR QUE FUNCIONA
             botoesHTML = `<button type="button" class="btn-card btn-comprar" onclick="event.stopPropagation(); window.iniciarCompraProtegida('${item.id}', ${precoFinal})">Comprar</button>`;
         }
       } else if (isServico) {
@@ -125,7 +127,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     results.innerHTML = html;
     
-    // Evento para o botão de avaliar
     results.querySelectorAll(".btn-avaliar").forEach(btn => { 
         btn.onclick = (e) => { 
             e.stopPropagation(); 
@@ -154,38 +155,31 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ==========================================
-// PAGAMENTO (VERSÃO BLINDADA COM DIAGNÓSTICO)
+// PAGAMENTO (AGORA COM ACESSO GLOBAL)
 // ==========================================
 let produtoAtualCompra = null; let valorAtualCompra = 0;
 
 window.iniciarCompraProtegida = async function(produtoId, valorTotal) {
-    // 1. Verifica se o modal existe
     const modal = document.getElementById('modalPagamento');
-    if (!modal) {
-        alert("ERRO CRÍTICO: O modal de pagamento não existe no HTML.");
-        return;
-    }
+    if (!modal) { alert("ERRO CRÍTICO: O modal de pagamento não existe no HTML."); return; }
 
-    // 2. Lê a sessão do MZ (ou do localStorage)
     let sessao = null;
     try {
         if (typeof MZ !== "undefined" && typeof MZ.sessaoValida === "function") {
             sessao = await MZ.sessaoValida();
         }
-    } catch(e) { console.log("Erro ao ler sessão MZ:", e); }
+    } catch(e) { }
 
     if (!sessao) {
         try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao") || "null"); } catch(e) {}
     }
 
-    // 3. Se não estiver logado, avisa e redireciona
     if (!sessao || !sessao.access_token) {
-        alert("Atenção: Para comprar com Proteção MZLINK, precisas de estar logado.\n\nVais ser redirecionado para o login.");
+        alert("Atenção: Para comprar com Proteção MZLINK, precisas de estar logado.");
         window.location.href = "login.html";
         return;
     }
 
-    // 4. Tudo OK, abre o modal!
     produtoAtualCompra = produtoId;
     valorAtualCompra = Number(valorTotal);
     document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorTotal);
@@ -228,7 +222,7 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
             
             alert("Pagamento Confirmado! O stock foi atualizado."); 
             fecharModalPagamento(); 
-            carregarDados(); // Recarrega a página para mostrar o novo stock
+            location.reload();
         } else { throw new Error(); }
     } catch (e) { alert("Erro ao processar."); } finally { this.textContent = "Confirmar Pagamento"; this.disabled = false; }
 });
