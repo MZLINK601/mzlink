@@ -26,7 +26,7 @@
     
     await Promise.all([
         carregarTudo(),
-        carregarPagamentosPendentes(), // NOVO: Pagamentos por confirmar
+        carregarPagamentosPendentes(), 
         carregarPendentes(),
         carregarAnuncios(),
         carregarSuporte(),
@@ -129,45 +129,64 @@
   async function carregarPagamentosPendentes() {
     var div = document.getElementById("listaPagamentosPendentes"); 
     var dot = document.getElementById("dotPagamentos");
+    if (!div) return;
+
     try {
         var sessao = await MZ.sessaoValida();
-        // Buscar vendas com status pendente
         var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.pendente&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        
+        if (!r.ok) throw new Error("Erro na rede");
+        
         var vendas = await r.json();
-        
-        if (vendas.length > 0 && dot) dot.style.display = "block"; else if (dot) dot.style.display = "none";
-        if (vendas.length === 0) { div.innerHTML = "<p style='color:var(--green);'>Nenhum pagamento pendente.</p>"; return; }
-        
-        // Buscar os nomes dos produtos
-        var prodsIds = vendas.map(v => v.produto_id);
-        var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + prodsIds.join(',') + ")&select=id,tipo,preco", { headers: { apikey: MZ.key } });
-        var prods = await rProds.json();
+        if (!Array.isArray(vendas)) vendas = [];
+
+        if (vendas.length === 0) { 
+            if (dot) dot.style.display = "none";
+            div.innerHTML = "<p style='color:var(--green); font-weight:bold;'>Nenhum pagamento por confirmar.</p>"; 
+            return; 
+        }
+
+        if (dot) dot.style.display = "block";
+
+        var prodsIds = vendas.map(v => v.produto_id).filter(id => id);
         var mapProds = {};
-        prods.forEach(p => mapProds[p.id] = p);
+        
+        if (prodsIds.length > 0) {
+            var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + prodsIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key } });
+            if (rProds.ok) {
+                var prods = await rProds.json();
+                prods.forEach(p => mapProds[p.id] = p.tipo);
+            }
+        }
 
         var html = `<table><tr><th>Produto</th><th>Valor Total</th><th>Comprovativo</th><th>Ação</th></tr>`;
+        
         vendas.forEach(v => {
-            var prod = mapProds[v.produto_id] || {};
+            var nomeProduto = mapProds[v.produto_id] || "Produto #" + v.produto_id;
             html += `<tr>
-                <td style="font-weight:bold;">${esc(prod.tipo || 'Produto')}</td>
+                <td style="font-weight:bold;">${esc(nomeProduto)}</td>
                 <td style="color:var(--green); font-weight:bold;">${Math.round(v.valor_total)} MT</td>
                 <td style="color:var(--gold); font-family:monospace;">${esc(v.comprovativo)}</td>
                 <td>
-                    <button class="btn-acao btn-verde" onclick="window.aprovarPagamento('${v.id}', '${v.produto_id}')">Confirmar</button>
+                    <button class="btn-acao btn-verde" onclick="window.aprovarPagamento('${v.id}')">Confirmar</button>
                     <button class="btn-acao btn-vermelho" onclick="window.cancelarPagamento('${v.id}')">Cancelar</button>
                 </td>
             </tr>`;
         });
         div.innerHTML = html + `</table>`;
-    } catch (e) { div.innerHTML = "<p>Erro ao carregar.</p>"; }
+
+    } catch (e) { 
+        console.error("Erro pagamentos:", e);
+        div.innerHTML = "<p style='color:red; font-weight:bold;'>Erro ao carregar. Recarrega a página.</p>";
+        if (dot) dot.style.display = "none";
+    }
   }
 
-  window.aprovarPagamento = async function(vendaId, produtoId) {
-    if (!confirm("Confirmas que o SMS é válido e o dinheiro entrou na conta? (O stock já foi reduzido automaticamente).")) return;
+  window.aprovarPagamento = async function(vendaId) {
+    if (!confirm("Confirmas que o SMS é válido e o dinheiro entrou na conta? (O stock já foi reduzido automaticamente pelo sistema).")) return;
     var sessao = await MZ.sessaoValida();
     
     try {
-        // Apenas muda o status para 'pago'. O stock já foi reduzido pelo Trigger SQL.
         var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
             method: "PATCH", 
             headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
@@ -186,7 +205,6 @@
     var sessao = await MZ.sessaoValida();
     
     try {
-        // Muda para 'cancelado'. O Trigger SQL vai devolver o stock.
         var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
             method: "PATCH", 
             headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
@@ -298,7 +316,7 @@
       } catch (e) { alert("❌ Erro de ligação."); }
   };
 
-  // ===== OUTRAS FUNÇÕES =====
+  // ===== ANÚNCIOS =====
   async function carregarAnuncios() {
     var div = document.getElementById("listaAnuncios");
     try {
@@ -322,6 +340,7 @@
     if (r.ok) { carregarAnuncios(); carregarTudo(); }
   };
 
+  // ===== PEDIDOS PREMIUM =====
   async function carregarPendentes() {
     var div = document.getElementById("tabelaPendentes"); var dot = document.getElementById("dotPendentes");
     try {
@@ -348,6 +367,7 @@
     alert("Promovido!"); carregarTudo(); carregarPendentes(); 
   };
 
+  // ===== SUPORTE =====
   async function carregarSuporte() {
     var div = document.getElementById("listaSuporte"); var dot = document.getElementById("dotSuporte");
     try {
@@ -368,11 +388,15 @@
   window.resolverTicket = async function(id) {
     if (!confirm("Marcar como resolvido?")) return;
     var sessao = await MZ.sessaoValida();
-    await fetch(MZ.url + "/rest/v1/suporte?id=eq." + id, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolvido" }) });
-    carregarSuporte();
+          await fetch(MZ.url + "/rest/v1/suporte?id=eq." + id, { 
+          method: "PATCH", 
+          headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, 
+          body: JSON.stringify({ status: "resolvido" }) 
+      });
+      carregarSuporte();
   };
 
-    function esc(t) { 
+  function esc(t) { 
       var d = document.createElement("div"); 
       d.textContent = String(t == null ? "" : t); 
       return d.innerHTML; 
