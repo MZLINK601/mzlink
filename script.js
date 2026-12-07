@@ -1,8 +1,14 @@
 // ==========================================
-// FUNÇÃO GLOBAL (Para o botão conseguir usar)
+// FUNÇÕES GLOBAIS (Apenas para exibição no ecrã)
 // ==========================================
 function formatarPreco(valor) { 
     return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; 
+}
+
+function calcularValores(preco) {
+    const base = Number(preco) || 0;
+    const taxa = Math.min(base * 0.04, 500);
+    return { base: base, taxa: taxa, total: base + taxa };
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -16,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
 
+  // Função para guardar os produtos vistos (mantida)
   window.guardarVisto = function(id) {
     if (!id) return;
     try {
@@ -32,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   function normalizar(texto) { return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
-  function limpar(texto) { const div = document.createElement("div"); div.textContent = texto; return div.innerHTML; }
+  function limpar(texto) { const div = document.createElement("div"); div.textContent = texto; return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function ordenarPremiumPrimeiro(lista) { return lista.slice().sort((a, b) => { const aP = a.plano === "premium"; const bP = b.plano === "premium"; if (aP && !bP) return -1; if (!aP && bP) return 1; return 0; }); }
   function ordenarLista(lista) { const tipo = document.getElementById("filtroOrdenacao")?.value || "recentes"; let l = lista.slice(); if (tipo === "menor_preco") l.sort((a, b) => (parseFloat(a.preco) || 999999) - (parseFloat(b.preco) || 999999)); else if (tipo === "maior_preco") l.sort((a, b) => (parseFloat(b.preco) || 0) - (parseFloat(a.preco) || 0)); else l.sort((a, b) => new Date(b.criado_em || 0) - new Date(a.criado_em || 0)); return l; }
   function gerarEstrelasHTML(media) { const num = Number(media) || 0; let html = ""; for (let i = 1; i <= 5; i++) { if (num >= i) html += "★"; else if (num >= i - 0.5) html += "½"; else html += "☆"; } return html; }
@@ -88,13 +95,13 @@ document.addEventListener("DOMContentLoaded", function () {
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
       if (item.preco && Number(item.preco) > 0) {
-        const precoBase = Number(item.preco); let taxa = precoBase * 0.04; if (taxa > 500) taxa = 500; const precoFinal = precoBase + taxa;
+        const precoFinal = calcularValores(item.preco).total;
         precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>${stockHTML}`;
         
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`;
         } else {
-            botoesHTML = `<button type="button" class="btn-card btn-comprar" onclick="event.stopPropagation(); window.iniciarCompraProtegida('${item.id}', ${precoFinal})">Comprar</button>`;
+            botoesHTML = `<button type="button" class="btn-card btn-comprar btn-acao-comprar" data-id="${item.id}">Comprar</button>`;
         }
       } else if (isServico) {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
@@ -102,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Indisponível</button>`;
         } else {
-            botoesHTML = `<button type="button" class="btn-card btn-orcamento" onclick="event.stopPropagation(); window.iniciarOrcamento('${item.id}')">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
+            botoesHTML = `<button type="button" class="btn-card btn-orcamento btn-acao-orcamento" data-id="${item.id}">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
         }
       } else {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
@@ -125,14 +132,30 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
                </div>`;
     });
+    
     results.innerHTML = html;
     
+    // LIGAR OS BOTÕES
+    results.querySelectorAll(".btn-acao-comprar").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.iniciarCompraProtegida(btn.getAttribute('data-id'));
+        });
+    });
+
+    results.querySelectorAll(".btn-acao-orcamento").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.iniciarOrcamento(btn.getAttribute('data-id'));
+        });
+    });
+
     results.querySelectorAll(".btn-avaliar").forEach(btn => { 
-        btn.onclick = (e) => { 
+        btn.addEventListener("click", (e) => {
             e.stopPropagation(); 
             document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome"); 
             document.getElementById('modalAvaliacao').style.display = 'flex'; 
-        }; 
+        }); 
     });
   }
 
@@ -155,13 +178,17 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ==========================================
-// PAGAMENTO (AGORA COM ACESSO GLOBAL)
+// PAGAMENTO (O Cliente só pede, o Servidor calcula e valida)
 // ==========================================
 let produtoAtualCompra = null; let valorAtualCompra = 0;
 
-window.iniciarCompraProtegida = async function(produtoId, valorTotal) {
+window.iniciarCompraProtegida = async function(produtoId) {
     const modal = document.getElementById('modalPagamento');
-    if (!modal) { alert("ERRO CRÍTICO: O modal de pagamento não existe no HTML."); return; }
+    if (!modal) { alert("Não foi possível abrir o pagamento. Atualiza a página."); return; }
+
+    const item = (window.dados || []).find(function (d) { return String(d.id) === String(produtoId); });
+    if (!item || !(Number(item.preco) > 0)) { alert("Este anúncio não está disponível para compra."); return; }
+    if (item.stock !== null && item.stock !== undefined && Number(item.stock) <= 0) { alert("Este produto esta esgotado."); return; }
 
     let sessao = null;
     try {
@@ -181,10 +208,13 @@ window.iniciarCompraProtegida = async function(produtoId, valorTotal) {
     }
 
     produtoAtualCompra = produtoId;
-    valorAtualCompra = Number(valorTotal);
-    document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorTotal);
+    // Apenas para exibição
+    valorAtualCompra = calcularValores(item.preco).total;
+    
+    document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorAtualCompra);
     document.getElementById('inputComprovativoCompra').value = "";
-    document.getElementById('msgCodigoCompra').innerText = "";
+    const msgCodigo = document.getElementById('msgCodigoCompra');
+    if (msgCodigo) msgCodigo.innerText = "";
     modal.style.display = 'flex';
 };
 
@@ -194,37 +224,53 @@ function fecharModalPagamento() {
 }
 
 document.getElementById('btnConfirmarPagamento')?.addEventListener('click', async function() {
+    const btn = this;
     const comprovativo = document.getElementById('inputComprovativoCompra').value.trim();
-    if (!comprovativo) return alert("Cola o código do comprovativo primeiro.");
-    
-    this.innerText = "A processar..."; this.disabled = true;
+    if (comprovativo.length < 6) return alert("Cola o código completo do SMS de confirmação.");
+
+    btn.innerText = "A processar..."; btn.disabled = true;
     try {
         let sessao = null;
         try { sessao = await MZ.sessaoValida(); } catch(e) {}
-        if (!sessao) sessao = JSON.parse(localStorage.getItem("mzlink_sessao"));
+        if (!sessao) { try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao")); } catch(e) {} }
+        if (!sessao || !sessao.access_token) { alert("A tua sessão expirou. Entra outra vez."); window.location.href = "login.html"; return; }
 
         const user = await (await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } })).json();
-        const prod = await (await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + produtoAtualCompra + "&select=user_id,whatsapp,stock", { headers: { apikey: MZ.key } })).json();
-        
-        const venda = await fetch(MZ.url + "/rest/v1/vendas_protegidas", { 
-            method: "POST", headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" }, 
-            body: JSON.stringify({ produto_id: produtoAtualCompra, comprador_id: user.id, vendedor_id: prod[0].user_id, valor_produto: valorAtualCompra / 1.04, taxa_mzlink: valorAtualCompra - (valorAtualCompra / 1.04), valor_total: valorAtualCompra, status: "pago", comprovativo, whatsapp_comprador: user.email, whatsapp_vendedor: prod[0].whatsapp }) 
+        if (!user || !user.id) throw new Error("Sem utilizador");
+
+        // Buscar o número do vendedor (apenas para o registo)
+        const prod = await (await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + encodeURIComponent(produtoAtualCompra) + "&select=whatsapp", { headers: { apikey: MZ.key } })).json();
+        const whatsapp_vendedor = prod && prod[0] ? prod[0].whatsapp : "";
+
+        // O SERVIDOR FAZ TUDO: O cliente só envia os dados do comprovativo
+        const venda = await fetch(MZ.url + "/rest/v1/vendas_protegidas", {
+            method: "POST", 
+            headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ 
+                produto_id: produtoAtualCompra, 
+                comprovativo: comprovativo, 
+                whatsapp_comprador: user.email, 
+                whatsapp_vendedor: whatsapp_vendedor 
+            })
         });
+
+        if (!venda.ok) {
+            // Se o trigger SQL bloquear (ex: esgotado), mostramos a mensagem
+            const erro = await venda.json();
+            throw new Error(erro.message || "Não foi possível processar a compra.");
+        }
+
+        // Nota: O stock e o status NÃO são alterados aqui. É o Trigger SQL que faz.
         
-        if (venda.ok) { 
-            const stockAtual = prod[0].stock !== null ? Number(prod[0].stock) : 1;
-            const novoStock = Math.max(0, stockAtual - 1);
-            
-            await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + produtoAtualCompra, {
-                method: "PATCH", headers: { apikey: MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" },
-                body: JSON.stringify({ stock: novoStock, vendido: novoStock <= 0 })
-            });
-            
-            alert("Pagamento Confirmado! O stock foi atualizado."); 
-            fecharModalPagamento(); 
-            location.reload();
-        } else { throw new Error(); }
-    } catch (e) { alert("Erro ao processar."); } finally { this.textContent = "Confirmar Pagamento"; this.disabled = false; }
+        alert("Pedido enviado! A nossa equipa vai verificar o teu comprovativo e ativar a compra.");
+        fecharModalPagamento();
+        
+    } catch (e) {
+        console.error(e);
+        alert(e.message || "Erro ao processar. Tenta novamente ou fala com o suporte.");
+    } finally {
+        btn.innerText = "Confirmar Pagamento"; btn.disabled = false;
+    }
 });
 
 // ===== GALERIA =====
@@ -254,12 +300,30 @@ function atualizarGaleria() {
 }
 
 // ===== ORÇAMENTO =====
-window.iniciarOrcamento = function(id) { 
-    document.getElementById('orcamentoDetalhes').value = ""; 
-    document.getElementById('modalOrcamento').style.display = 'flex'; 
+let orcamentoAtualId = null;
+
+window.iniciarOrcamento = function(id) {
+    orcamentoAtualId = id;
+    document.getElementById('orcamentoDetalhes').value = "";
+    const local = document.getElementById('orcamentoLocal');
+    if (local) local.value = "";
+    document.getElementById('modalOrcamento').style.display = 'flex';
 };
 function fecharModalOrcamento() { document.getElementById('modalOrcamento').style.display = 'none'; }
-document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() { 
-    alert("Orçamento enviado via WhatsApp (simulação)"); 
-    fecharModalOrcamento(); 
+
+document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() {
+    const item = (window.dados || []).find(function (d) { return String(d.id) === String(orcamentoAtualId); });
+    const detalhes = document.getElementById('orcamentoDetalhes').value.trim();
+    const local = (document.getElementById('orcamentoLocal')?.value || "").trim();
+    if (!detalhes) return alert("Escreve o que precisas.");
+
+    let numero = String(item && item.whatsapp || "").replace(/\D/g, "");
+    if (!numero) return alert("Este vendedor não tem WhatsApp disponível.");
+    if (!numero.startsWith("258")) numero = "258" + numero;
+
+    const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
+    
+    // ABRE O WHATSAPP REAL
+    window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    fecharModalOrcamento();
 });
