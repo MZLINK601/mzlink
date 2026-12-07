@@ -9,7 +9,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
 
-  window.registarCliqueContato = async function(idAnuncio) { try { await fetch(SUPABASE_URL + "/rest/v1/rpc/registar_clique", { method: "POST", headers: HEADERS, body: JSON.stringify({ anuncio_id: idAnuncio }) }); } catch (e) { } };
+  // ===== FUNÇÕES AUXILIARES =====
+  window.guardarVisto = function(id) {
+    if (!id) return;
+    try {
+      let vistos = JSON.parse(localStorage.getItem("mzlink_vistos") || "[]");
+      vistos = vistos.filter(v => v !== String(id));
+      vistos.unshift(String(id));
+      if (vistos.length > 5) vistos.pop();
+      localStorage.setItem("mzlink_vistos", JSON.stringify(vistos));
+    } catch(e) { }
+  };
+
+  window.registarCliqueContato = async function(idAnuncio) { 
+    try { await fetch(SUPABASE_URL + "/rest/v1/rpc/registar_clique", { method: "POST", headers: HEADERS, body: JSON.stringify({ anuncio_id: idAnuncio }) }); } catch (e) { } 
+  };
+
   function normalizar(texto) { return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
   function limpar(texto) { const div = document.createElement("div"); div.textContent = texto; return div.innerHTML; }
   function formatarPreco(valor) { return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; }
@@ -49,12 +64,11 @@ document.addEventListener("DOMContentLoaded", function () {
       const ehPremium = item.plano === "premium" && (!dataExp || dataExp > new Date());
       
       const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
-      
-      // STOCK INTELIGENTE
       const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
+      
       const stockHTML = stockAtual > 0 
           ? `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>` 
-          : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
+          : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
       
       let btnAvaliar = (userAtual && String(userAtual.id) !== String(item.user_id)) ? `<button type="button" class="btn-avaliar-clean btn-avaliar" data-anuncio-id="${item.id}" data-anuncio-nome="${limpar(item.nome)}">Avaliar</button>` : '';
       let avaliacaoHTML = total > 0 ? `<div style="font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-top:2px;">${gerarEstrelasHTML(media)} ${media.toFixed(1)}</div>` : '<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic; margin-top:2px;">Sem avaliações</div>';
@@ -68,38 +82,36 @@ document.addEventListener("DOMContentLoaded", function () {
       let precoHTML = ""; let botoesHTML = "";
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
-      // LÓGICA DE PREÇO E BOTÕES
       if (item.preco && Number(item.preco) > 0) {
-        // Se tem preço (produto ou serviço com preço fixo)
         const precoBase = Number(item.preco); let taxa = precoBase * 0.04; if (taxa > 500) taxa = 500; const precoFinal = precoBase + taxa;
         precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>${stockHTML}`;
         
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`;
         } else {
-            botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarCompraProtegida('${item.id}', ${precoFinal})" class="btn-card btn-comprar">Comprar</button>`;
+            // USAR data-* E addEventListener (mais fiável que onclick inline)
+            botoesHTML = `<button type="button" class="btn-card btn-comprar btn-acao-comprar" data-id="${item.id}" data-valor="${precoFinal}">Comprar</button>`;
         }
       } else if (isServico) {
-        // Serviços SEM preço fixo
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
         
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Indisponível</button>`;
         } else {
-            botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarOrcamento('${item.id}')" class="btn-card btn-orcamento">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
+            botoesHTML = `<button type="button" class="btn-card btn-orcamento btn-acao-orcamento" data-id="${item.id}">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
         }
       } else {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
         botoesHTML = `<a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a><a class="btn-card btn-whatsapp btn-contactar-wa" data-id="${item.id}" href="https://wa.me/${numero}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`;
       }
       
-      html += `<div class="result-card ${ehPremium ? 'card-premium' : ''}" onclick="guardarVisto('${item.id}')">
+      html += `<div class="result-card ${ehPremium ? 'card-premium' : ''}">
                 ${ehPremium ? '<span class="badge-premium">PREMIUM</span>' : ''}
                 <div class="card-image-wrapper">${fotoHTML}</div>
                 <div class="card-info">
                   <div>
                     <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                      <a href="vendedor.html?id=${item.user_id}" onclick="event.stopPropagation();" style="max-width: 65%;"><h3 class="card-title">${limpar(item.nome)}</h3></a>
+                      <a href="vendedor.html?id=${item.user_id}" style="max-width: 65%;"><h3 class="card-title">${limpar(item.nome)}</h3></a>
                       ${btnAvaliar}
                     </div>
                     <div style="margin: 4px 0;"><span class="card-tag">${limpar(item.tipo)}</span> <span class="card-location">• ${limpar(item.local)}</span></div>
@@ -110,8 +122,44 @@ document.addEventListener("DOMContentLoaded", function () {
                </div>`;
     });
     results.innerHTML = html;
-    
-    results.querySelectorAll(".btn-avaliar").forEach(btn => { btn.onclick = (e) => { e.stopPropagation(); document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome"); document.getElementById('modalAvaliacao').style.display = 'flex'; }; });
+
+    // ===== LIGAR OS BOTÕES (FORMA FIÁVEL) =====
+    results.querySelectorAll('.btn-acao-comprar').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        const valor = Number(btn.getAttribute('data-valor'));
+        window.iniciarCompraProtegida(id, valor);
+      });
+    });
+
+    results.querySelectorAll('.btn-acao-orcamento').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-id');
+        window.iniciarOrcamento(id);
+      });
+    });
+
+    results.querySelectorAll('.btn-avaliar').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome");
+        document.getElementById('modalAvaliacao').style.display = 'flex';
+      });
+    });
+
+    // Click no cartão inteiro guarda nos vistos (mas sem interferir nos botões)
+    results.querySelectorAll('.result-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const link = card.querySelector('.card-title')?.closest('a');
+        if (link) {
+          const href = link.getAttribute('href');
+          const match = href.match(/id=([^&]+)/);
+          if (match) window.guardarVisto(match[1]);
+        }
+      });
+    });
   }
 
   function filtrarEExibir() {
@@ -132,7 +180,7 @@ document.addEventListener("DOMContentLoaded", function () {
   (async function init() { await carregarUserLogado(); await carregarDados(); })();
 });
 
-// GALERIA
+// ===== GALERIA =====
 let galeriaFotos = []; let galeriaIndex = 0;
 window.abrirGaleria = function(el, event) { if(event) event.stopPropagation(); try { galeriaFotos = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos"))); if(galeriaFotos.length > 0) { galeriaIndex = 0; atualizarGaleria(); document.getElementById('modalGaleria').style.display = 'flex'; document.body.style.overflow = 'hidden'; } } catch(e) {} };
 window.fecharGaleria = function() { document.getElementById('modalGaleria').style.display = 'none'; document.body.style.overflow = 'auto'; };
@@ -147,16 +195,49 @@ function atualizarGaleria() {
     setas.forEach(s => s.style.display = galeriaFotos.length <= 1 ? 'none' : 'flex');
 }
 
-// PAGAMENTO E DESCONTO DE STOCK
+// ===== PAGAMENTO (VERSÃO BLINDADA) =====
 let produtoAtualCompra = null; let valorAtualCompra = 0;
-window.iniciarCompraProtegida = function(produtoId, valorTotal) {
-    let sessao = null; try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao")); } catch(e) {}
-    if (!sessao) { alert("Precisas de estar logado."); window.location.href = "login.html"; return; }
-    produtoAtualCompra = produtoId; valorAtualCompra = valorTotal;
+
+window.iniciarCompraProtegida = async function(produtoId, valorTotal) {
+    // 1. Verificar se o modal existe
+    const modal = document.getElementById('modalPagamento');
+    if (!modal) {
+        alert("ERRO: O modal de pagamento não existe nesta página. Contacta o suporte.");
+        return;
+    }
+
+    // 2. Verificar sessão (usa MZ.sessaoValida, a forma correta)
+    let sessao = null;
+    try {
+        if (typeof MZ !== "undefined" && typeof MZ.sessaoValida === "function") {
+            sessao = await MZ.sessaoValida();
+        }
+    } catch(e) { console.log("Erro sessão:", e); }
+
+    // Fallback para localStorage
+    if (!sessao) {
+        try { sessao = JSON.parse(localStorage.getItem("mzlink_sessao") || "null"); } catch(e) {}
+    }
+
+    if (!sessao || !sessao.access_token) {
+        alert("Para comprar com Proteção MZLINK, precisas de estar logado.\n\nVais ser redirecionado para o login.");
+        window.location.href = "login.html";
+        return;
+    }
+
+    // 3. Tudo OK, abre o modal
+    produtoAtualCompra = produtoId;
+    valorAtualCompra = Number(valorTotal);
     document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorTotal);
-    document.getElementById('inputComprovativoCompra').value = ""; document.getElementById('modalPagamento').style.display = 'flex';
+    document.getElementById('inputComprovativoCompra').value = "";
+    if (document.getElementById('msgCodigoCompra')) document.getElementById('msgCodigoCompra').innerText = "";
+    modal.style.display = 'flex';
 };
-function fecharModalPagamento() { document.getElementById('modalPagamento').style.display = 'none'; }
+
+function fecharModalPagamento() { 
+    const m = document.getElementById('modalPagamento');
+    if (m) m.style.display = 'none'; 
+}
 
 document.getElementById('btnConfirmarPagamento')?.addEventListener('click', async function() {
     const comprovativo = document.getElementById('inputComprovativoCompra').value.trim();
@@ -164,7 +245,9 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
     
     this.innerText = "A processar..."; this.disabled = true;
     try {
-        let sessao = JSON.parse(localStorage.getItem("mzlink_sessao"));
+        let sessao = await MZ.sessaoValida();
+        if (!sessao) sessao = JSON.parse(localStorage.getItem("mzlink_sessao"));
+        
         const user = await (await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } })).json();
         const prod = await (await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + produtoAtualCompra + "&select=user_id,whatsapp,stock", { headers: { apikey: MZ.key } })).json();
         
@@ -184,12 +267,15 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
             
             alert("Pagamento Confirmado! O stock foi atualizado."); 
             fecharModalPagamento(); 
-            carregarDados();
+            location.reload();
         } else { throw new Error(); }
-    } catch (e) { alert("Erro ao processar."); } finally { this.innerText = "Confirmar Pagamento"; this.disabled = false; }
+    } catch (e) { alert("Erro ao processar."); } finally { this.textContent = "Confirmar Pagamento"; this.disabled = false; }
 });
 
-// ORÇAMENTO
-window.iniciarOrcamento = function(id) { document.getElementById('orcamentoDetalhes').value = ""; document.getElementById('modalOrcamento').style.display = 'flex'; };
+// ===== ORÇAMENTO =====
+window.iniciarOrcamento = function(id) { 
+    document.getElementById('orcamentoDetalhes').value = ""; 
+    document.getElementById('modalOrcamento').style.display = 'flex'; 
+};
 function fecharModalOrcamento() { document.getElementById('modalOrcamento').style.display = 'none'; }
 document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() { alert("Orçamento enviado via WhatsApp (simulação)"); fecharModalOrcamento(); });
