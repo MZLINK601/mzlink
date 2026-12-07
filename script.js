@@ -28,8 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   async function carregarDados() {
     try {
-      // ADICIONADO 'stock' E 'vendido' NA PESQUISA
-      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em,stock,vendido&categoria=neq.loja&vendido=eq.false&order=criado_em.desc&limit=30", { headers: HEADERS });
+      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,premium_ate,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em,stock,vendido&categoria=neq.loja&vendido=eq.false&order=criado_em.desc&limit=30", { headers: HEADERS });
       if (!resposta.ok) throw new Error();
       dados = await resposta.json(); window.dados = dados; filtrarEExibir();
     } catch (erro) { if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; }
@@ -45,10 +44,17 @@ document.addEventListener("DOMContentLoaded", function () {
     lista.forEach(function (item) {
       const msg = encodeURIComponent("Olá " + item.nome + ", vi o seu anúncio no MZLINK.");
       let numero = String(item.whatsapp || "").replace(/\D/g, ""); if (numero && !numero.startsWith("258")) numero = "258" + numero;
-      const ehPremium = item.plano === "premium"; const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
       
-      // VERIFICAÇÃO DE STOCK
+      const dataExp = item.premium_ate ? new Date(item.premium_ate) : null;
+      const ehPremium = item.plano === "premium" && (!dataExp || dataExp > new Date());
+      
+      const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
+      
+      // STOCK INTELIGENTE
       const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
+      const stockHTML = stockAtual > 0 
+          ? `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>` 
+          : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
       
       let btnAvaliar = (userAtual && String(userAtual.id) !== String(item.user_id)) ? `<button type="button" class="btn-avaliar-clean btn-avaliar" data-anuncio-id="${item.id}" data-anuncio-nome="${limpar(item.nome)}">Avaliar</button>` : '';
       let avaliacaoHTML = total > 0 ? `<div style="font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-top:2px;">${gerarEstrelasHTML(media)} ${media.toFixed(1)}</div>` : '<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic; margin-top:2px;">Sem avaliações</div>';
@@ -62,27 +68,28 @@ document.addEventListener("DOMContentLoaded", function () {
       let precoHTML = ""; let botoesHTML = "";
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
+      // LÓGICA DE PREÇO E BOTÕES
       if (item.preco && Number(item.preco) > 0) {
+        // Se tem preço (produto ou serviço com preço fixo)
         const precoBase = Number(item.preco); let taxa = precoBase * 0.04; if (taxa > 500) taxa = 500; const precoFinal = precoBase + taxa;
-        
-        // MOSTRAR STOCK NO CARTÃO
-        let stockHTML = stockAtual > 0 
-            ? `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>` 
-            : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
-        
         precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>${stockHTML}`;
         
-        // BLOQUEAR BOTÃO SE NÃO HOUVER STOCK
         if (stockAtual <= 0) {
             botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`;
         } else {
             botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarCompraProtegida('${item.id}', ${precoFinal})" class="btn-card btn-comprar">Comprar</button>`;
         }
       } else if (isServico) {
-        precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>`;
-        botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarOrcamento('${item.id}')" class="btn-card btn-orcamento">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
+        // Serviços SEM preço fixo
+        precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
+        
+        if (stockAtual <= 0) {
+            botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Indisponível</button>`;
+        } else {
+            botoesHTML = `<button type="button" onclick="event.stopPropagation(); window.iniciarOrcamento('${item.id}')" class="btn-card btn-orcamento">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
+        }
       } else {
-        precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>`;
+        precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
         botoesHTML = `<a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a><a class="btn-card btn-whatsapp btn-contactar-wa" data-id="${item.id}" href="https://wa.me/${numero}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`;
       }
       
@@ -159,7 +166,6 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
     try {
         let sessao = JSON.parse(localStorage.getItem("mzlink_sessao"));
         const user = await (await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } })).json();
-        
         const prod = await (await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + produtoAtualCompra + "&select=user_id,whatsapp,stock", { headers: { apikey: MZ.key } })).json();
         
         const venda = await fetch(MZ.url + "/rest/v1/vendas_protegidas", { 
@@ -168,7 +174,6 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         });
         
         if (venda.ok) { 
-            // DESCONTO AUTOMÁTICO DO STOCK
             const stockAtual = prod[0].stock !== null ? Number(prod[0].stock) : 1;
             const novoStock = Math.max(0, stockAtual - 1);
             
@@ -179,7 +184,7 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
             
             alert("Pagamento Confirmado! O stock foi atualizado."); 
             fecharModalPagamento(); 
-            carregarDados(); // Recarrega a página para atualizar os cartões
+            carregarDados();
         } else { throw new Error(); }
     } catch (e) { alert("Erro ao processar."); } finally { this.innerText = "Confirmar Pagamento"; this.disabled = false; }
 });
