@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Compras — MZLINK</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
+            --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
+        }
+        body.dark-mode {
+            --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+            --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; margin: 0; background: var(--bg); color: var(--text); transition: 0.3s; }
+        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+        a { text-decoration: none; color: inherit; }
+
+        .header { background: var(--surface); padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header img { height: 35px; }
+        .header a.voltar { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px 60px; }
+        .page-title { font-size: 2rem; margin-bottom: 25px; text-align: center; }
+
+        .empty-state { text-align: center; padding: 50px 20px; background: var(--surface); border-radius: 16px; border: 1px dashed var(--border); }
+        .empty-state p { color: var(--text-muted); margin-bottom: 20px; }
+        .btn-inicio { background: var(--dark-green); color: #fff; padding: 12px 25px; border-radius: 999px; font-weight: 700; display: inline-block; }
+
+        /* CARD DO RECIBO */
+        .recibo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 15px; }
+        
+        .recibo-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .recibo-info h3 { margin: 0 0 5px 0; font-size: 1.1rem; font-family: 'Inter', sans-serif; font-weight: 700; }
+        .recibo-info p { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
+        
+        .status-badge { font-size: 0.7rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .status-pendente { background: rgba(212, 175, 55, 0.15); color: var(--gold); border: 1px solid rgba(212, 175, 55, 0.3); }
+        .status-pago { background: rgba(22, 163, 74, 0.15); color: var(--green); border: 1px solid rgba(22, 163, 74, 0.3); }
+        .status-enviado { background: rgba(30, 64, 175, 0.15); color: var(--blue); border: 1px solid rgba(30, 64, 175, 0.3); }
+        .status-concluido { background: var(--surface-card); color: var(--text-muted); border: 1px solid var(--border); }
+        .status-cancelado { background: rgba(220, 38, 38, 0.15); color: var(--red); border: 1px solid rgba(220, 38, 38, 0.3); }
+
+        .recibo-detalhes { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .detalhe-item p { margin: 0; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
+        .detalhe-item strong { display: block; font-size: 0.95rem; color: var(--text); margin-top: 2px; }
+        .valor-total { color: var(--green) !important; font-size: 1.2rem !important; font-weight: 800 !important; }
+
+        .recibo-footer { background: var(--bg); padding: 12px; border-radius: 8px; margin-top: 5px; }
+        .recibo-footer p { margin: 0; font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .recibo-footer strong { color: var(--text); font-family: monospace; font-size: 0.85rem; }
+
+        @media (max-width: 600px) {
+            .recibo-detalhes { grid-template-columns: 1fr; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK"></a>
+        <a href="index.html" class="voltar">Voltar ao Início</a>
+    </header>
+
+    <main class="container">
+        <h1 class="page-title">Minhas Compras</h1>
+        
+        <div id="listaRecibos">
+            <p style="text-align: center; color: var(--text-muted);">A carregar o teu histórico...</p>
+        </div>
+    </main>
+
+    <script src="sessao.js" charset="UTF-8"></script>
+    <script src="recibo.js?v=1" charset="UTF-8"></script>
+
+    <script>
+        (function initTheme() {
+            const stored = localStorage.getItem('mzlink_tema');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (stored === 'dark' || (!stored && prefersDark)) document.body.classList.add('dark-mode');
+            else if (stored === 'light') document.body.classList.add('light-mode');
+        })();
+    </script>
+</body>
+</html>
