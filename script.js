@@ -22,6 +22,12 @@ document.addEventListener("DOMContentLoaded", function () {
   const HEADERS = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
 
   let dados = []; window.dados = dados; let userAtual = null;
+  
+  // VARIÁVEIS DE PAGINAÇÃO (Carregar Mais)
+  let paginaAtual = 0;
+  const itensPorPagina = 30;
+  let carregandoMais = false;
+  let fimDaLista = false;
 
   window.guardarVisto = function(id) {
     if (!id) return;
@@ -53,12 +59,56 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch (e) { }
   }
 
-  async function carregarDados() {
+  // ===== CARREGAR DADOS COM PAGINAÇÃO =====
+  async function carregarDados(isLoadMore = false) {
+    if (carregandoMais || fimDaLista) return;
+    carregandoMais = true;
+
+    const from = paginaAtual * itensPorPagina;
+    const to = from + itensPorPagina - 1;
+    
+    // O Range faz a paginação no Supabase
+    const headersComRange = {
+        ...HEADERS,
+        'Range': `${from}-${to}`
+    };
+
     try {
-      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,premium_ate,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em,stock,vendido&categoria=neq.loja&vendido=eq.false&order=criado_em.desc&limit=30", { headers: HEADERS });
+      const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,premium_ate,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em,stock,vendido&categoria=neq.loja&vendido=eq.false&order=criado_em.desc", { headers: headersComRange });
+      
       if (!resposta.ok) throw new Error();
-      dados = await resposta.json(); window.dados = dados; filtrarEExibir();
-    } catch (erro) { if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; }
+      
+      const novosDados = await resposta.json();
+
+      // Se vierem menos de 30, chegámos ao fim
+      if (novosDados.length < itensPorPagina) {
+          fimDaLista = true;
+          const btn = document.getElementById('btnVerMais');
+          if (btn) btn.style.display = 'none'; // Esconde o botão
+      }
+
+      if (isLoadMore) {
+          dados = dados.concat(novosDados); // Junta os novos aos antigos
+          window.dados = dados;
+      } else {
+          dados = novosDados;
+          window.dados = dados;
+      }
+      
+      paginaAtual++; // Avança a página
+      filtrarEExibir();
+
+    } catch (erro) { 
+        console.error(erro);
+        if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; 
+    } finally {
+        carregandoMais = false;
+        const btn = document.getElementById('btnVerMais');
+        if (btn) {
+            btn.innerText = "Ver mais anúncios";
+            btn.disabled = false;
+        }
+    }
   }
 
   function mostrar(lista) {
@@ -173,7 +223,14 @@ document.addEventListener("DOMContentLoaded", function () {
   if (searchInput) searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); filtrarEExibir(); } });
   ["filtroCategoria", "filtroProvincia"].forEach(id => { document.getElementById(id)?.addEventListener("change", filtrarEExibir); });
 
-  (async function init() { await carregarUserLogado(); await carregarDados(); })();
+  // Ligar o botão Ver Mais
+  document.getElementById('btnVerMais')?.addEventListener('click', function() {
+      this.innerText = "A carregar...";
+      this.disabled = true;
+      carregarDados(true);
+  });
+
+  (async function init() { await carregarUserLogado(); await carregarDados(false); })();
 });
 
 // ==========================================
