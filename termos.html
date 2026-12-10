@@ -12,7 +12,7 @@
 
     <style>
         /* ============================================================
-           1. DESIGN TOKENS (iguais aos da página inicial)
+           1. DESIGN TOKENS
            ============================================================ */
         :root {
             --bg: #faf9f6;
@@ -173,14 +173,15 @@
             <section class="termos-secao">
                 <h2><span class="termos-num">03</span>Pagamento Protegido (Escrow)</h2>
                 <div class="termos-aviso">
-                    <strong>Atenção:</strong> O MZLINK cobra uma taxa de serviço de <strong>4%</strong> sobre o valor do produto (com um teto máximo de <strong>500 MT</strong>) para garantir a segurança da transação.
+                    <strong>Taxa de Serviço:</strong> O MZLINK cobra uma taxa de 4% sobre o valor do produto (com um teto máximo de <strong>500 MT</strong>) para garantir a segurança da transação. <strong>Esta taxa é paga pelo comprador.</strong>
                 </div>
                 <ul>
                     <li>Ao comprar com o "Pagamento Protegido", o comprador paga o valor total (Produto + Taxa MZLINK) para a conta da plataforma.</li>
+                    <li><strong>O vendedor recebe o valor exato que definiu no seu anúncio.</strong> A taxa de 4% é um acréscimo pago pelo comprador para garantir a proteção da compra.</li>
                     <li>O MZLINK retém o dinheiro do vendedor até que o comprador confirme a receção do produto ou serviço, ou até que o prazo de segurança termine.</li>
-                    <li>O vendedor só recebe o valor do produto (já deduzida a taxa) após a confirmação do comprador.</li>
                     <li>Se o vendedor não enviar o produto, o comprador tem o direito de abrir uma disputa e o dinheiro será devolvido.</li>
                 </ul>
+                <p style="margin-top: 15px;"><strong>Nota sobre os Pagamentos:</strong> Enquanto a plataforma está em fase de lançamento, os pagamentos são recebidos em nome dos fundadores: <strong>M-Pesa: Amós Mavie</strong> e <strong>e-Mola: Celeste</strong>. Em breve, estes nomes serão alterados para a conta oficial da empresa MZLINK.</p>
             </section>
 
             <section class="termos-secao">
@@ -202,7 +203,7 @@
                     </div>
                     <div class="termos-plano termos-plano--premium">
                         <h3>Premium</h3>
-                        <p class="termos-plano__preco">99 MT / mês</p>
+                        <p class="termos-plano__preco">49 MT / mês</p>
                         <ul>
                             <li>Anúncios ilimitados</li>
                             <li>Até 20 fotos por anúncio</li>
@@ -277,9 +278,6 @@
     <button id="btnToggleTema" type="button" aria-label="Alternar tema"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 
     <script>
-        /**
-         * Tema claro/escuro: usa a mesma chave guardada pela página inicial.
-         */
         (function () {
             var guardado = null;
             try { guardado = localStorage.getItem('mzlink_tema'); } catch (e) {}
@@ -303,4 +301,4 @@
         })();
     </script>
 </body>
-</html>
+    </html>
