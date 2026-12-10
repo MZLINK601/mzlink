@@ -336,7 +336,7 @@
         <div style="text-align: center; border-top: 1px solid #2a2f38; padding-top: 20px; color: #a1a9b8; font-size: 0.8rem;">© 2026 MZLINK · Feito em Moçambique</div>
     </footer>
 
-    <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+            <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
     <button id="btnInstalarApp" onclick="abrirModalInstalar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar App</button>
 
     <!-- MODAL DE SUPORTE (CHAT IA) -->
@@ -385,13 +385,29 @@
         </div>
     </div>
 
+    <!-- MODAL DE PAGAMENTO COM AVISO -->
     <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
         <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
             <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
             <h2 style="color: var(--green); font-family: 'Playfair Display', serif;">Compra Protegida</h2>
             <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;"><p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p><h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1></div>
+            
             <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>AMÓS ELDIO</small></div>
             <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>CELESTE</small></div>
+
+            <!-- AVISO DE PAGAMENTO SEGURO (ATUALIZADO) -->
+            <div style="background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.4); border-radius: 8px; padding: 12px; margin-bottom: 15px; text-align: left;">
+                <p style="margin: 0 0 5px 0; font-size: 0.75rem; font-weight: 800; color: #d97706; text-transform: uppercase; letter-spacing: 0.5px;">Aviso Importante</p>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--text); line-height: 1.5;">
+                    O Pagamento Protegido está em fase final.<br>
+                    Ao pagar agora, vais ver os nomes das contas oficiais do MZLINK:<br>
+                    • M-Pesa: <strong>Amós Mavie</strong> (Fundador)<br>
+                    • e-Mola: <strong>Celeste</strong><br>
+                    Em breve, os nomes mudarão para <strong>MZLINK</strong>.<br>
+                    <strong style="color: var(--green);">O teu dinheiro está 100% seguro.</strong>
+                </p>
+            </div>
+
             <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; background: var(--surface); color: var(--text);">
             <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer; margin-top:10px;">Confirmar Pagamento</button>
         </div>
@@ -403,7 +419,7 @@
             <h2 style="color: var(--blue); font-family: 'Playfair Display', serif;">Pedir Orçamento</h2>
             <textarea id="orcamentoDetalhes" placeholder="O que precisas?" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; background: var(--surface-card); color: var(--text);"></textarea>
             <input type="text" id="orcamentoLocal" placeholder="Onde?" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: var(--surface-card); color: var(--text);">
-                <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
+            <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
         </div>
     </div>
 
@@ -435,7 +451,7 @@
     <script src="sessao.js"></script>
     <script src="header.js"></script>
     <script src="modo-premium.js"></script>
-    <script src="script.js?v=87"></script> 
+    <script src="script.js?v=88"></script> 
     <script src="avaliações.js" defer></script>
     <script src="galeria.js" defer></script>
 
@@ -500,7 +516,6 @@
             const texto = chatInput.value.trim(); if (!texto) return;
             
             const textoLimpo = escapeHTML(texto);
-            
             chatHistorico.innerHTML += `<div style="align-self: flex-end; background: var(--dark-green); color: #fff; padding: 12px 16px; border-radius: 12px 12px 0 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${textoLimpo}</div>`;
             chatInput.value = ""; 
             chatHistorico.scrollTop = chatHistorico.scrollHeight;
@@ -539,7 +554,7 @@
             }
         }
         btnEnviarChat?.addEventListener('click', enviarMensagemIA);
-        chatInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemIA(); });
+                chatInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemIA(); });
     </script>
 </body>
 </html>
