@@ -27,11 +27,16 @@
     await Promise.all([
         carregarTudo(),
         carregarPagamentosPendentes(), 
+        carregarDisputas(),
         carregarPendentes(),
         carregarAnuncios(),
         carregarSuporte(),
         carregarVendasProtegidas()
     ]);
+
+    // LIGAR A PESQUISA E O FILTRO DE PLANO
+    document.getElementById('busca')?.addEventListener('input', filtrarEExibirUsuarios);
+    document.getElementById('filtroPlano')?.addEventListener('change', filtrarEExibirUsuarios);
   }
 
   function formatarData(dataStr) {
@@ -66,7 +71,7 @@
 
   function renderTabela(lista) {
     var tbody = $("#tbodyUsers");
-    if (!lista.length) { tbody.innerHTML = '<tr><td colspan="4">Nenhum utilizador.</td></tr>'; return; }
+    if (!lista.length) { tbody.innerHTML = '<tr><td colspan="4">Nenhum utilizador encontrado.</td></tr>'; return; }
     
     var html = "";
     var agora = new Date();
@@ -96,6 +101,25 @@
       html += "<tr><td><strong>" + (esc(u.nome) || "—") + "</strong></td><td>" + (esc(u.whatsapp) || "—") + "</td><td><span style='color:" + corPlano + "; font-weight:bold;'>" + textoPlano + "</span></td><td>" + botaoAcao + '<button class="btn-acao btn-verde" onclick="window.enviarMensagem(\'' + esc(u.user_id) + '\')">Mensagem</button>' + "</td></tr>";
     });
     tbody.innerHTML = html;
+  }
+
+  // ===== FILTRAR UTILIZADORES =====
+  function filtrarEExibirUsuarios() {
+    var termo = (document.getElementById('busca')?.value || "").toLowerCase().trim();
+    var plano = document.getElementById('filtroPlano')?.value || "";
+
+    var listaFiltrada = todosUsers.filter(function(u) {
+        var nome = String(u.nome || "").toLowerCase();
+        var whatsapp = String(u.whatsapp || "").toLowerCase();
+        var bateTermo = !termo || nome.includes(termo) || whatsapp.includes(termo);
+        
+        var isPremium = u.plano === "premium";
+        var batePlano = !plano || (plano === "premium" && isPremium) || (plano === "basico" && !isPremium);
+
+        return bateTermo && batePlano;
+    });
+
+    renderTabela(listaFiltrada);
   }
 
   window.alterarPlano = async function(id, acao) {
@@ -183,7 +207,7 @@
   }
 
   window.aprovarPagamento = async function(vendaId) {
-    if (!confirm("Confirmas que o SMS é válido e o dinheiro entrou na conta? (O stock já foi reduzido automaticamente pelo sistema).")) return;
+    if (!confirm("Confirmas que o SMS é válido e o dinheiro entrou na conta?")) return;
     var sessao = await MZ.sessaoValida();
     
     try {
@@ -218,6 +242,82 @@
     } catch (e) { alert("Erro de ligação."); }
   };
 
+  // ===== DISPUTAS =====
+  async function carregarDisputas() {
+    var div = document.getElementById("listaDisputas"); 
+    var dot = document.getElementById("dotDisputas");
+    if (!div) return;
+
+    try {
+        var sessao = await MZ.sessaoValida();
+        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.disputa&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        
+        if (!r.ok) throw new Error();
+        
+        var vendas = await r.json();
+        if (!Array.isArray(vendas)) vendas = [];
+
+        if (vendas.length === 0) { 
+            if (dot) dot.style.display = "none";
+            div.innerHTML = "<p style='color:var(--green); font-weight:bold;'>Nenhuma disputa em aberto.</p>"; 
+            return; 
+        }
+
+        if (dot) dot.style.display = "block";
+
+        var prodsIds = vendas.map(v => v.produto_id).filter(id => id);
+        var mapProds = {};
+        
+        if (prodsIds.length > 0) {
+            var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + prodsIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key } });
+            if (rProds.ok) {
+                var prods = await rProds.json();
+                prods.forEach(p => mapProds[p.id] = p.tipo);
+            }
+        }
+
+        var html = `<table><tr><th>Produto</th><th>Motivo</th><th>Valor</th><th>Ação</th></tr>`;
+        
+        vendas.forEach(v => {
+            var nomeProduto = mapProds[v.produto_id] || "Produto #" + v.produto_id;
+            var motivo = v.comprovativo.startsWith("DISPUTA:") ? v.comprovativo.replace("DISPUTA: ", "") : v.comprovativo;
+            
+            html += `<tr>
+                <td style="font-weight:bold;">${esc(nomeProduto)}<br><small style="color:var(--text-muted);">#${v.id}</small></td>
+                <td style="color:var(--red); font-size:0.8rem; max-width:150px;">${esc(motivo)}</td>
+                <td style="color:var(--blue); font-weight:bold;">${Math.round(v.valor_total)} MT</td>
+                <td>
+                    <button class="btn-acao btn-vermelho" onclick="window.reembolsarComprador('${v.id}')" style="margin-bottom:5px;">Reembolsar</button>
+                    <button class="btn-acao btn-verde" onclick="window.libertarPagamento('${v.id}', '${v.whatsapp_vendedor}')">Pagar Vendedor</button>
+                </td>
+            </tr>`;
+        });
+        div.innerHTML = html + `</table>`;
+
+    } catch (e) { 
+        div.innerHTML = "<p style='color:red;'>Erro ao carregar disputas.</p>";
+        if (dot) dot.style.display = "none";
+    }
+  }
+
+  window.reembolsarComprador = async function(vendaId) {
+    if (!confirm("Confirmas o reembolso? O dinheiro volta ao comprador e o stock é devolvido.")) return;
+    var sessao = await MZ.sessaoValida();
+    
+    try {
+        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+            method: "PATCH", 
+            headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "cancelado" })
+        });
+
+        if (r.ok) {
+            alert("Reembolso efetuado! O stock foi devolvido.");
+            location.reload();
+        } else { alert("Erro ao reembolsar."); }
+    } catch (e) { alert("Erro de ligação."); }
+  };
+
   // ===== VENDAS PROTEGIDAS (A LIBERTAR) =====
   async function carregarVendasProtegidas() {
     var divVendas = document.getElementById("listaVendasProtegidas");
@@ -235,7 +335,7 @@
             if (divSaldo) divSaldo.innerText = Math.round(saldoTotal) + " MT";
         }
 
-        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=in.(pago,enviado)&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=in.(pago,enviado,entregue)&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         var vendas = await r.json();
 
         if (vendas.length > 0 && dot) dot.style.display = "block"; else if (dot) dot.style.display = "none";
@@ -258,8 +358,11 @@
         vendas.forEach(function(v) {
             var nomeProduto = mapProdutos[v.produto_id] || "Produto #" + v.produto_id;
             var nomeVendedor = mapVendedores[v.vendedor_id] || "Vendedor";
+            
+            let avisoCliente = v.status === 'entregue' ? '<br><small style="color:var(--green); font-weight:bold;">CLIENTE CONFIRMOU RECEÇÃO</small>' : '';
+
             html += `<tr>
-                <td style="font-weight: 700;">${esc(nomeProduto)}<br><small style="color: var(--green);">#${v.id}</small></td>
+                <td style="font-weight: 700;">${esc(nomeProduto)}<br><small style="color: var(--green);">#${v.id}</small>${avisoCliente}</td>
                 <td><div style="font-weight: 600;">${esc(nomeVendedor)}</div><small style="color: var(--text-muted); font-size: 0.7rem;">${esc(v.whatsapp_vendedor)}</small></td>
                 <td style="font-weight: 700; color: var(--blue);">${Math.round(v.valor_produto)} MT</td>
                 <td style="text-align:center;"><button class="btn-acao btn-verde" onclick="window.libertarPagamento('${v.id}', '${v.whatsapp_vendedor}')">Pago</button></td>
@@ -316,7 +419,7 @@
       } catch (e) { alert("❌ Erro de ligação."); }
   };
 
-  // ===== ANÚNCIOS =====
+    // ===== ANÚNCIOS =====
   async function carregarAnuncios() {
     var div = document.getElementById("listaAnuncios");
     try {
@@ -388,28 +491,13 @@
   window.resolverTicket = async function(id) {
     if (!confirm("Marcar como resolvido?")) return;
     var sessao = await MZ.sessaoValida();
-          await fetch(MZ.url + "/rest/v1/suporte?id=eq." + id, { 
-          method: "PATCH", 
-          headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, 
-          body: JSON.stringify({ status: "resolvido" }) 
-      });
-      carregarSuporte();
+    await fetch(MZ.url + "/rest/v1/suporte?id=eq." + id, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolvido" }) });
+    carregarSuporte();
   };
 
-  function esc(t) { 
-      var d = document.createElement("div"); 
-      d.textContent = String(t == null ? "" : t); 
-      return d.innerHTML; 
-  }
+  function esc(t) { var d = document.createElement("div"); d.textContent = String(t == null ? "" : t); return d.innerHTML; }
 
   var btnSair = $("#btnSair");
-  if (btnSair) { 
-      btnSair.addEventListener("click", function (e) { 
-          e.preventDefault(); 
-          if (typeof MZ.limparSessao === "function") MZ.limparSessao(); 
-          localStorage.removeItem("mzlink_sessao"); 
-          window.location.href = "index.html"; 
-      }); 
-  }
+  if (btnSair) { btnSair.addEventListener("click", function (e) { e.preventDefault(); if (typeof MZ.limparSessao === "function") MZ.limparSessao(); localStorage.removeItem("mzlink_sessao"); window.location.href = "index.html"; }); }
 
 })();
