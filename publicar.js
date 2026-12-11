@@ -43,8 +43,8 @@
 
   // ===== MODO POR CATEGORIA: o formulário adapta-se ao que a pessoa faz =====
   var CATEGORIAS = {
-      produtos:      { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT)" },
-      vendedores:    { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT)" },
+      produtos:      { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT) - Obrigatório" },
+      vendedores:    { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT) - Obrigatório" },
       servicos:      { servico: true,  preco: true,  stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço a partir de (MT) - opcional" },
       profissionais: { servico: true,  preco: true,  stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço a partir de (MT) - opcional" },
       instituicoes:  { servico: true,  preco: false, stock: false, estado: false, precoObrigatorio: false, labelPreco: "" },
@@ -52,8 +52,8 @@
   };
 
   function cfg(cat) {
-      if (!cat) return { servico: false, preco: true, stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço (MT)" };
-      return CATEGORIAS[cat] || { servico: false, preco: true, stock: true, estado: true, precoObrigatorio: true, labelPreco: "Preço (MT)" };
+      if (!cat) return { servico: false, preco: true, stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço (MT) - Obrigatório" };
+      return CATEGORIAS[cat] || { servico: false, preco: true, stock: true, estado: true, precoObrigatorio: true, labelPreco: "Preço (MT) - Obrigatório" };
   }
 
   function ehServico(cat) { return cfg(cat).servico; }
@@ -64,10 +64,23 @@
       });
   }
 
-  // Se o teu HTML usar outra classe para o bloco de cada campo, muda aqui
-  function grupo(el) { return el.closest(".form-group") || el.parentElement; }
+  // Encontra o bloco do campo (label + input) sem nunca apanhar o formulário inteiro
+  function blocoDoCampo(el) {
+      var n = el;
+      while (n.parentElement && n.parentElement !== form &&
+             n.parentElement.querySelectorAll("input, select, textarea, button").length <= 1) {
+          n = n.parentElement;
+      }
+      return n;
+  }
 
-  function mostrar(el, ver) { var g = grupo(el); if (g) g.style.display = ver ? "" : "none"; }
+  function mostrar(el, ver) {
+      blocoDoCampo(el).style.display = ver ? "" : "none";
+      if (el.id) {
+          var lbl = document.querySelector('label[for="' + el.id + '"]');
+          if (lbl) lbl.style.display = ver ? "" : "none";
+      }
+  }
 
   function aplicarModoCategoria(cat) {
       var c = cfg(cat);
@@ -77,6 +90,9 @@
       inputPreco.required = c.precoObrigatorio;
       var lblPreco = document.querySelector('label[for="preco"]');
       if (lblPreco && c.labelPreco) lblPreco.textContent = c.labelPreco;
+
+      var avisoPreco = document.querySelector(".aviso-preco");
+      if (avisoPreco) avisoPreco.style.display = c.servico ? "none" : "flex";
 
       mostrar(inputEstoque, c.stock);
       if (!c.stock) inputEstoque.value = 1;
@@ -382,7 +398,7 @@
       var stockFinal = (cfg(categoria).stock && inputEstoque.value !== "") ? Math.max(0, Math.floor(Number(inputEstoque.value))) : 1;
 
       if (!nome || !tipo || !local || !categoria || !telefone || !descricao) {
-          aviso("Preenche todos os campos obrigatórios.", true); return;
+                    aviso("Preenche todos os campos obrigatórios.", true); return;
       }
       if (cfg(categoria).precoObrigatorio && (!precoFinal || precoFinal <= 0)) {
           aviso("O preço é obrigatório.", true); return;
@@ -396,7 +412,7 @@
               nome, tipo, descricao, estado, local, categoria,
               preco: precoFinal,
               whatsapp: "258" + telefone,
-                            stock: stockFinal // <-- GRAVA O STOCK
+              stock: stockFinal // <-- GRAVA O STOCK
           };
 
           var anuncioId = idAnuncioEmEdicao;
@@ -456,7 +472,7 @@
 
           if (!foiEdicao) {
               var urlAnuncio = "https://mzlink.co.mz/vendedor.html?id=" + usuario.id;
-              var textoPreco = precoFinal ? (ehServico(categoria) ? " a partir de " : " a ") + formatarPreco(precoFinal) : "";
+                            var textoPreco = precoFinal ? (ehServico(categoria) ? " a partir de " : " a ") + formatarPreco(precoFinal) : "";
               var msgZap = encodeURIComponent("Olha o que encontrei no MZLINK! " + tipo + textoPreco + ". Fala direto comigo: " + urlAnuncio);
               btnPartilharWa.href = "https://wa.me/?text=" + msgZap;
               btnPartilharWa.style.display = "block";
