@@ -112,12 +112,20 @@
           <button class="btn-saque" onclick="abrirModalSaque()">Solicitar Saque</button>
         </div>
 
-        <!-- NOVA CAIXA: PAGAMENTOS POR CONFIRMAR -->
         <div class="dashboard-card full-width" style="border: 2px solid var(--gold);">
           <div class="card-header">
             <h2 class="card-title">Pagamentos por Confirmar <span class="notif-dot" id="dotPagamentos"></span></h2>
           </div>
           <div class="table-wrap" id="listaPagamentosPendentes">
+            <p style="color: var(--text-muted);">A carregar...</p>
+          </div>
+        </div>
+
+        <div class="dashboard-card full-width" style="border: 2px solid var(--red);">
+          <div class="card-header">
+            <h2 class="card-title">Disputas e Reembolsos <span class="notif-dot" id="dotDisputas"></span></h2>
+          </div>
+          <div class="table-wrap" id="listaDisputas">
             <p style="color: var(--text-muted);">A carregar...</p>
           </div>
         </div>
@@ -187,7 +195,7 @@
   </button>
 
   <script src="sessao.js"></script>
-  <script src="admin.js?v=36"></script> 
+  <script src="admin.js?v=40"></script> 
   <script>
     function toggleDark() { document.body.classList.toggle('dark-mode'); }
     (function initTheme() {
