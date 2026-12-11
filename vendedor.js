@@ -1,12 +1,5 @@
-function formatarPreco(valor) { 
-    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " MT"; 
-}
-
-function calcularValores(preco) {
-    const base = Math.round(Number(preco) || 0);
-    const taxa = Math.min(Math.round(base * 0.04), 500);
-    return { base: base, taxa: taxa, total: base + taxa };
-}
+function formatarPreco(valor) { return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " MT"; }
+function calcularValores(preco) { const base = Math.round(Number(preco) || 0); const taxa = Math.min(Math.round(base * 0.04), 500); return { base: base, taxa: taxa, total: base + taxa }; }
 
 document.addEventListener("DOMContentLoaded", async function () {
     const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co";
@@ -22,7 +15,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
         const res = await fetch(SUPABASE_URL + `/rest/v1/profissionais?user_id=eq.${vendedorId}&order=criado_em.desc`, { headers: { apikey: SUPABASE_KEY } });
         const todosDados = await res.json();
-
         if (todosDados.length === 0) { lojaProfile.innerHTML = "<h2>Loja sem anúncios.</h2>"; return; }
 
         const perfilLoja = todosDados.find(item => item.categoria === 'loja') || todosDados[0];
@@ -48,11 +40,23 @@ document.addEventListener("DOMContentLoaded", async function () {
         listaAnuncios.forEach(item => {
             const fotos = item.fotos || [];
             const imgHTML = fotos.length > 0 ? `<img src="${fotos[0]}" loading="lazy">` : `<div style="height:100%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.8rem;">Sem foto</div>`;
-            
             const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1;
-            const stockHTML = stockAtual > 0 
-                ? `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>` 
-                : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
+
+            // LÓGICA DE URGÊNCIA
+            let stockHTML = "";
+            if (stockAtual === 0) {
+                stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
+            } else if (stockAtual === 1) {
+                stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                    Última unidade!</p>`;
+            } else if (stockAtual <= 3) {
+                stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                    Só restam ${stockAtual} unidades!</p>`;
+            } else {
+                stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
+            }
 
             let precoHTML = ""; let botoesHTML = "";
 
@@ -84,7 +88,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     } catch (erro) { console.error(erro); lojaProfile.innerHTML = "<h2>Erro ao carregar a loja.</h2>"; }
 });
 
-function fecharModalPagamento() { document.getElementById('modalPagamento').style.display = 'none'; }
+function fecharModalPagamento() { const m = document.getElementById('modalPagamento'); if (m) m.style.display = 'none'; }
 
 let produtoAtualCompra = null; let valorAtualCompra = 0;
 
@@ -94,7 +98,6 @@ window.iniciarCompraProtegida = async function(produtoId) {
     
     const item = (window.dados || []).find(d => String(d.id) === String(produtoId)); 
     if (!item) { 
-        // Fallback: buscar direto à base de dados se não estiver em window.dados
         const res = await fetch(`https://uuswtafwkgrzmzbkgnjq.supabase.co/rest/v1/profissionais?id=eq.${produtoId}`, { headers: { apikey: "sb_publishable_vd6DmOxZuXD0cVhIJMtbfQ_-8cWtU7P" }});
         const data = await res.json();
         if (data.length > 0) window.dados = [data[0]];
@@ -133,10 +136,7 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         if (venda.ok) {
             alert("Pedido enviado! A nossa equipa vai verificar o comprovativo.");
             fecharModalPagamento();
-        } else { 
-            const err = await venda.json();
-            throw new Error(err.message || "Erro."); 
-        }
+        } else { const err = await venda.json(); throw new Error(err.message || "Erro."); }
     } catch (err) { alert(err.message || "Erro ao processar."); } finally { this.innerText = "Confirmar Pagamento"; this.disabled = false; }
 });
 
