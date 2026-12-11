@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
   
+  // Variáveis de Paginação
   let paginaAtual = 0;
   const itensPorPagina = 30;
   let carregandoMais = false;
@@ -112,7 +113,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
       const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
       
-      // VERIFICA SE É SERVIÇO (declarado apenas UMA vez)
+      // VERIFICA SE É SERVIÇO
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
       // LÓGICA INTELIGENTE: Produtos têm urgência, Serviços têm disponibilidade
@@ -263,7 +264,10 @@ window.iniciarCompraProtegida = async function(produtoId) {
     modal.style.display = 'flex';
 };
 
-function fecharModalPagamento() { const m = document.getElementById('modalPagamento'); if (m) m.style.display = 'none'; }
+function fecharModalPagamento() { 
+    const m = document.getElementById('modalPagamento'); 
+    if (m) m.style.display = 'none'; 
+}
 
 document.getElementById('btnConfirmarPagamento')?.addEventListener('click', async function() {
     const btn = this;
@@ -298,12 +302,38 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
     finally { btn.innerText = "Confirmar Pagamento"; btn.disabled = false; }
 });
 
-// ===== GALERIA =====
+// ==========================================
+// GALERIA
+// ==========================================
 let galeriaFotos = []; let galeriaIndex = 0;
-window.abrirGaleria = function(el, event) { if(event) event.stopPropagation(); try { galeriaFotos = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos"))); if(galeriaFotos.length > 0) { galeriaIndex = 0; atualizarGaleria(); document.getElementById('modalGaleria').style.display = 'flex'; document.body.style.overflow = 'hidden'; } } catch(e) {} };
-window.fecharGaleria = function() { document.getElementById('modalGaleria').style.display = 'none'; document.body.style.overflow = 'auto'; };
-window.proximaFoto = function() { galeriaIndex = (galeriaIndex + 1) % galeriaFotos.length; atualizarGaleria(); };
-window.fotoAnterior = function() { galeriaIndex = (galeriaIndex - 1 + galeriaFotos.length) % galeriaFotos.length; atualizarGaleria(); };
+window.abrirGaleria = function(el, event) { 
+    if(event) event.stopPropagation(); 
+    try { 
+        galeriaFotos = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos"))); 
+        if(galeriaFotos.length > 0) { 
+            galeriaIndex = 0; 
+            atualizarGaleria(); 
+            document.getElementById('modalGaleria').style.display = 'flex'; 
+            document.body.style.overflow = 'hidden'; 
+        } 
+    } catch(e) {} 
+};
+
+window.fecharGaleria = function() { 
+    document.getElementById('modalGaleria').style.display = 'none'; 
+    document.body.style.overflow = 'auto'; 
+};
+
+window.proximaFoto = function() { 
+    galeriaIndex = (galeriaIndex + 1) % galeriaFotos.length; 
+    atualizarGaleria(); 
+};
+
+window.fotoAnterior = function() { 
+    galeriaIndex = (galeriaIndex - 1 + galeriaFotos.length) % galeriaFotos.length; 
+    atualizarGaleria(); 
+};
+
 function atualizarGaleria() {
     if(galeriaFotos.length === 0) return;
     document.getElementById('imgGaleria').src = galeriaFotos[galeriaIndex];
@@ -313,21 +343,35 @@ function atualizarGaleria() {
     setas.forEach(s => s.style.display = galeriaFotos.length <= 1 ? 'none' : 'flex');
 }
 
-// ===== ORÇAMENTO =====
+// ==========================================
+// ORÇAMENTO
+// ==========================================
 let orcamentoAtualId = null;
-window.iniciarOrcamento = function(id) { orcamentoAtualId = id; document.getElementById('orcamentoDetalhes').value = ""; const local = document.getElementById('orcamentoLocal'); if (local) local.value = ""; document.getElementById('modalOrcamento').style.display = 'flex'; };
-function fecharModalOrcamento() { document.getElementById('modalOrcamento').style.display = 'none'; }
+
+window.iniciarOrcamento = function(id) { 
+    orcamentoAtualId = id; 
+    document.getElementById('orcamentoDetalhes').value = ""; 
+    const local = document.getElementById('orcamentoLocal'); 
+    if (local) local.value = ""; 
+    document.getElementById('modalOrcamento').style.display = 'flex'; 
+};
+
+function fecharModalOrcamento() { 
+    document.getElementById('modalOrcamento').style.display = 'none'; 
+}
+
 document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() {
     const item = (window.dados || []).find(function (d) { return String(d.id) === String(orcamentoAtualId); });
     const detalhes = document.getElementById('orcamentoDetalhes').value.trim();
     const local = (document.getElementById('orcamentoLocal')?.value || "").trim();
     if (!detalhes) return alert("Escreve o que precisas.");
+    
     let numero = String(item && item.whatsapp || "").replace(/\D/g, "");
     if (!numero) return alert("Este vendedor não tem WhatsApp disponível.");
     if (!numero.startsWith("258")) numero = "258" + numero;
-        const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
     
+    const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
     window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    
     fecharModalOrcamento();
 });
-}
