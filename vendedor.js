@@ -42,20 +42,29 @@ document.addEventListener("DOMContentLoaded", async function () {
             const imgHTML = fotos.length > 0 ? `<img src="${fotos[0]}" loading="lazy">` : `<div style="height:100%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:0.8rem;">Sem foto</div>`;
             const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1;
 
-            // LÓGICA DE URGÊNCIA
+            // VERIFICA SE É SERVIÇO
+            const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
+
+            // LÓGICA INTELIGENTE: Produtos têm urgência, Serviços têm disponibilidade
             let stockHTML = "";
-            if (stockAtual === 0) {
-                stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
-            } else if (stockAtual === 1) {
-                stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-                    Última unidade!</p>`;
-            } else if (stockAtual <= 3) {
-                stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-                    Só restam ${stockAtual} unidades!</p>`;
+            if (isServico) {
+                stockHTML = stockAtual > 0 
+                    ? `<p class="card-subtext" style="color:var(--green); font-weight:600;">Disponível</p>` 
+                    : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
             } else {
-                stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
+                if (stockAtual === 0) {
+                    stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
+                } else if (stockAtual === 1) {
+                    stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                        Última unidade!</p>`;
+                } else if (stockAtual <= 3) {
+                    stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                        Só restam ${stockAtual} unidades!</p>`;
+                } else {
+                    stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
+                }
             }
 
             let precoHTML = ""; let botoesHTML = "";
@@ -70,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                     botoesHTML = `<button onclick="iniciarCompraProtegida('${item.id}')" class="btn-card btn-comprar">Comprar</button>`;
                 }
             } else {
-                precoHTML = `<p class="card-price" style="color:var(--text-muted); font-size:1rem;">Preço a combinar</p>`;
+                precoHTML = `<p class="card-price" style="color:var(--text-muted); font-size:1rem;">Preço a combinar</p>${stockHTML}`;
                 botoesHTML = `<a href="https://wa.me/${numLoja}" class="btn-card btn-orcamento" target="_blank" style="text-decoration:none;">Orçamento</a>`;
             }
 
