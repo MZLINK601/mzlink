@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", async function () {
     const listaDiv = document.getElementById("listaRecibos");
 
-    // 1. Verificar Sessão
     let sessao = null;
     try { sessao = await MZ.sessaoValida(); } catch(e) {}
     
@@ -15,11 +14,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     try {
-        // 2. Buscar os dados do utilizador
         const userRes = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
         const user = await userRes.json();
 
-        // 3. Buscar todas as vendas onde este utilizador é o comprador
         const vendasRes = await fetch(MZ.url + "/rest/v1/vendas_protegidas?comprador_id=eq." + user.id + "&order=criado_em.desc", {
             headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
         });
@@ -35,7 +32,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
-        // 4. Buscar os nomes dos produtos e vendedores
         const prodIds = vendas.map(v => v.produto_id).filter(id => id);
         const vendedorIds = vendas.map(v => v.vendedor_id).filter(id => id);
         let mapProdutos = {}; let mapVendedores = {};
@@ -50,7 +46,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             if (rVends.ok) { const vends = await rVends.json(); vends.forEach(v => mapVendedores[v.user_id] = v.nome); }
         }
 
-        // 5. Desenhar os recibos no ecrã
         listaDiv.innerHTML = "";
         
         vendas.forEach(venda => {
@@ -58,16 +53,53 @@ document.addEventListener("DOMContentLoaded", async function () {
             const nomeVendedor = mapVendedores[venda.vendedor_id] || "Vendedor MZLINK";
             const data = new Date(venda.criado_em).toLocaleDateString('pt-MZ');
             
-            // Formatar o status
             let statusClass = "status-pendente";
-            let statusTexto = "Pendente";
-            
-            if (venda.status === "pago") { statusClass = "status-pago"; statusTexto = "Pago"; }
-            else if (venda.status === "enviado") { statusClass = "status-enviado"; statusTexto = "Enviado"; }
-            else if (venda.status === "concluido") { statusClass = "status-concluido"; statusTexto = "Concluído"; }
-            else if (venda.status === "cancelado") { statusClass = "status-cancelado"; statusTexto = "Cancelado"; }
+            let statusTexto = "Aguarda Confirmação";
+            let acoesHTML = "";
 
-            // Formatar valor sem centavos
+            // Se o status for 'disputa', o comprovativo guarda o motivo
+            let motivoDisputa = "";
+            if (venda.status === "disputa" && venda.comprovativo.startsWith("DISPUTA:")) {
+                motivoDisputa = venda.comprovativo.replace("DISPUTA: ", "");
+            }
+
+            if (venda.status === "pendente") { 
+                statusClass = "status-pendente"; statusTexto = "Aguarda Confirmação"; 
+                acoesHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; margin-top:10px;">O Admin está a verificar o teu comprovativo.</p>`;
+            }
+            else if (venda.status === "pago") { 
+                statusClass = "status-pago"; statusTexto = "Pago"; 
+                acoesHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; margin-top:10px;">O vendedor foi notificado para entregar o produto.</p>`;
+            }
+            else if (venda.status === "enviado") { 
+                statusClass = "status-enviado"; statusTexto = "Enviado"; 
+                acoesHTML = `
+                    <div style="display:flex; gap:10px; margin-top:15px;">
+                        <button onclick="confirmarRececao('${venda.id}')" style="flex:1; background:var(--green); color:white; border:none; padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Recebi o Produto</button>
+                        <button onclick="abrirDisputa('${venda.id}')" style="flex:1; background:var(--surface); color:var(--red); border:1px solid var(--red); padding:12px; border-radius:8px; font-weight:700; cursor:pointer;">Tenho um Problema</button>
+                    </div>`;
+            }
+            else if (venda.status === "entregue") { 
+                statusClass = "status-pago"; statusTexto = "Entregue"; 
+                acoesHTML = `<p style="font-size:0.8rem; color:var(--text-muted); text-align:center; margin-top:10px;">À espera que o Admin liberte o pagamento.</p>`;
+            }
+            else if (venda.status === "concluido") { 
+                statusClass = "status-concluido"; statusTexto = "Concluído"; 
+                acoesHTML = `<p style="font-size:0.8rem; color:var(--green); text-align:center; margin-top:10px; font-weight:bold;">Compra finalizada com sucesso.</p>`;
+            }
+            else if (venda.status === "disputa") { 
+                statusClass = "status-cancelado"; statusTexto = "Em Disputa"; 
+                acoesHTML = `
+                    <div style="background:rgba(220,38,38,0.1); border:1px solid var(--red); padding:10px; border-radius:8px; margin-top:10px;">
+                        <p style="font-size:0.8rem; color:var(--red); font-weight:bold; margin:0;">A nossa equipa está a analisar o teu caso.</p>
+                        <p style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">Motivo: "${motivoDisputa}"</p>
+                    </div>`;
+            }
+            else if (venda.status === "cancelado") { 
+                statusClass = "status-cancelado"; statusTexto = "Reembolsado"; 
+                acoesHTML = `<p style="font-size:0.8rem; color:var(--red); text-align:center; margin-top:10px; font-weight:bold;">O teu dinheiro foi devolvido.</p>`;
+            }
+
             const valorTotal = Math.round(venda.valor_total);
 
             listaDiv.innerHTML += `
@@ -92,17 +124,59 @@ document.addEventListener("DOMContentLoaded", async function () {
                     </div>
 
                     <div class="recibo-footer">
-                        <p>Comprovativo enviado: <strong>${venda.comprovativo}</strong></p>
+                        <p>Comprovativo: <strong>${venda.status === "disputa" ? "Em análise" : venda.comprovativo}</strong></p>
                     </div>
+                    
+                    ${acoesHTML}
                 </div>
             `;
         });
 
     } catch (erro) {
         console.error("Erro ao carregar compras:", erro);
-        listaDiv.innerHTML = `
-            <div class="empty-state">
-                <p>Erro de ligação. Tenta novamente mais tarde.</p>
-            </div>`;
+        listaDiv.innerHTML = `<div class="empty-state"><p>Erro de ligação. Tenta novamente mais tarde.</p></div>`;
     }
 });
+
+// ===== CONFIRMAR RECEÇÃO =====
+window.confirmarRececao = async function(vendaId) {
+    if (!confirm("Confirmas que já recebeste o produto em bom estado? O dinheiro será libertado para o vendedor.")) return;
+    
+    let sessao = await MZ.sessaoValida();
+    try {
+        const r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+            method: "PATCH",
+            headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "entregue" })
+        });
+        
+        if (r.ok) {
+            alert("Obrigado! O vendedor foi notificado e vai receber o pagamento.");
+            location.reload();
+        } else {
+            alert("Erro ao confirmar. Tenta novamente.");
+        }
+    } catch (e) { alert("Erro de ligação."); }
+};
+
+// ===== ABRIR DISPUTA =====
+window.abrirDisputa = async function(vendaId) {
+    const motivo = prompt("Descreve o problema (ex: produto avariado, não recebi o produto, produto diferente):");
+    if (!motivo || motivo.trim() === "") return;
+
+    let sessao = await MZ.sessaoValida();
+    try {
+        const r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+            method: "PATCH",
+            headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ status: "disputa", comprovativo: "DISPUTA: " + motivo.trim() })
+        });
+        
+        if (r.ok) {
+            alert("O teu problema foi enviado ao Admin. Vamos contactar-te em breve.");
+            location.reload();
+        } else {
+            alert("Erro ao abrir disputa.");
+        }
+    } catch (e) { alert("Erro de ligação."); }
+};
