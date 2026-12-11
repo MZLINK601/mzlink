@@ -41,18 +41,63 @@
   var divEstado = document.getElementById("divEstado");
   var selectEstado = document.getElementById("estado");
 
-  function ehServico(cat) {
-      return (cat === "servicos" || cat === "profissionais" || cat === "instituicoes" || cat === "empresas");
+  // ===== MODO POR CATEGORIA: o formulário adapta-se ao que a pessoa faz =====
+  var CATEGORIAS = {
+      produtos:      { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT)" },
+      vendedores:    { servico: false, preco: true,  stock: true,  estado: true,  precoObrigatorio: true,  labelPreco: "Preço (MT)" },
+      servicos:      { servico: true,  preco: true,  stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço a partir de (MT) - opcional" },
+      profissionais: { servico: true,  preco: true,  stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço a partir de (MT) - opcional" },
+      instituicoes:  { servico: true,  preco: false, stock: false, estado: false, precoObrigatorio: false, labelPreco: "" },
+      empresas:      { servico: true,  preco: false, stock: false, estado: false, precoObrigatorio: false, labelPreco: "" }
+  };
+
+  function cfg(cat) {
+      if (!cat) return { servico: false, preco: true, stock: false, estado: false, precoObrigatorio: false, labelPreco: "Preço (MT)" };
+      return CATEGORIAS[cat] || { servico: false, preco: true, stock: true, estado: true, precoObrigatorio: true, labelPreco: "Preço (MT)" };
   }
 
-  selectCategoria.addEventListener("change", function() {
-      var cat = this.value;
-      if (ehServico(cat) || cat === "") {
-          divEstado.style.display = "none";
-          selectEstado.required = false;
-      } else {
-          divEstado.style.display = "block";
-          selectEstado.required = true;
+  function ehServico(cat) { return cfg(cat).servico; }
+
+  function esc(t) {
+      return String(t == null ? "" : t).replace(/[&<>"']/g, function(c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+  }
+
+  // Se o teu HTML usar outra classe para o bloco de cada campo, muda aqui
+  function grupo(el) { return el.closest(".form-group") || el.parentElement; }
+
+  function mostrar(el, ver) { var g = grupo(el); if (g) g.style.display = ver ? "" : "none"; }
+
+  function aplicarModoCategoria(cat) {
+      var c = cfg(cat);
+
+      mostrar(inputPreco, c.preco);
+      if (!c.preco) inputPreco.value = "";
+      inputPreco.required = c.precoObrigatorio;
+      var lblPreco = document.querySelector('label[for="preco"]');
+      if (lblPreco && c.labelPreco) lblPreco.textContent = c.labelPreco;
+
+      mostrar(inputEstoque, c.stock);
+      if (!c.stock) inputEstoque.value = 1;
+
+      divEstado.style.display = c.estado ? "block" : "none";
+      selectEstado.required = c.estado;
+
+      if (!c.preco && divDica) divDica.style.display = "none";
+  }
+
+  selectCategoria.addEventListener("change", function() { aplicarModoCategoria(this.value); });
+  aplicarModoCategoria(selectCategoria.value);
+
+  // Se a pessoa escreve "Eletricista" e ainda não escolheu categoria, sugere "profissionais"
+  var PALAVRAS_SERVICO = ["eletricista", "electricista", "canalizador", "pedreiro", "pintor", "carpinteiro", "mecânico", "mecanico", "soldador", "cabeleireir", "barbeiro", "fotógrafo", "fotografo", "motorista", "explicador", "professor", "designer", "programador", "técnico", "tecnico", "costureir", "jardineiro", "contabilista", "advogado", "enfermeir", "cozinheir"];
+  inputTipo.addEventListener("input", function() {
+      if (selectCategoria.value || idAnuncioEmEdicao) return;
+      var t = this.value.toLowerCase();
+      if (PALAVRAS_SERVICO.some(function(p) { return t.indexOf(p) !== -1; })) {
+          selectCategoria.value = "profissionais";
+          selectCategoria.dispatchEvent(new Event("change"));
       }
   });
 
@@ -67,33 +112,54 @@
       return h;
   }
 
-  // ===== SMART PRICING =====
+  // ===== SMART PRICING (compara com o mesmo tipo de profissão ou produto) =====
+  function mediana(nums) {
+      var a = nums.slice().sort(function(x, y) { return x - y; });
+      var m = Math.floor(a.length / 2);
+      return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+
   async function calcularDicaPreco() {
       var categoria = selectCategoria.value;
+      var c = cfg(categoria);
       var precoUser = Number(inputPreco.value);
-      if (!categoria || !precoUser || precoUser <= 0) { if (divDica) divDica.style.display = "none"; return; }
+      if (!categoria || !c.preco || !precoUser || precoUser <= 0) { if (divDica) divDica.style.display = "none"; return; }
+
+      var tipoLimpo = (inputTipo.value || "").trim().replace(/[^\p{L}\p{N} ]/gu, "").slice(0, 40);
+      var base = MZ.url + "/rest/v1/profissionais?select=preco&categoria=eq." + encodeURIComponent(categoria) + "&preco=not.is.null&preco=gt.0&vendido=eq.false&limit=50";
 
       try {
-          var r = await fetch(MZ.url + "/rest/v1/profissionais?select=preco&categoria=eq." + categoria + "&preco=not.is.null&preco=gt.0&vendido=eq.false&limit=30", { headers: cabecalhos({}) });
-          if (!r.ok) return;
-          var itens = await r.json();
+          var itens = [], porTipo = false;
+          if (tipoLimpo.length >= 3) {
+              var r1 = await fetch(base + "&tipo=ilike." + encodeURIComponent("*" + tipoLimpo + "*"), { headers: cabecalhos({}) });
+              if (r1.ok) { itens = await r1.json(); porTipo = itens.length >= 3; }
+          }
+          if (!porTipo) {
+              var r2 = await fetch(base, { headers: cabecalhos({}) });
+              if (!r2.ok) return;
+              itens = await r2.json();
+          }
           divDica.style.display = "block";
 
-          if (itens.length === 0) {
+          if (itens.length < 3) {
               divDica.className = "dica-preco neutra";
-              divDica.innerHTML = "<strong>Dica:</strong> Sê o primeiro a vender nesta categoria! Define um preço atrativo.";
+              divDica.innerHTML = "<strong>Dica:</strong> Ainda há poucos anúncios para comparar. Define um preço justo e atrativo.";
               return;
           }
 
-          var soma = 0; itens.forEach(item => soma += Number(item.preco));
-          var media = soma / itens.length;
+          var ref = mediana(itens.map(function(i) { return Number(i.preco); }));
+          var ondeComparo = porTipo ? "de \u00ab" + esc(tipoLimpo) + "\u00bb" : "desta categoria";
+          var prefixo = c.servico ? "O preço típico (a partir de) " : "O preço típico ";
 
-          if (precoUser > (media * 1.15)) {
+          if (precoUser > ref * 1.15) {
               divDica.className = "dica-preco alerta";
-              divDica.innerHTML = "<strong>Dica:</strong> O preço médio nesta categoria é <strong>" + formatarPreco(media) + "</strong>. O teu está um pouco caro.";
+              divDica.innerHTML = "<strong>Dica:</strong> " + prefixo + ondeComparo + " é <strong>" + formatarPreco(ref) + "</strong>. O teu está acima, pode afastar clientes.";
+          } else if (precoUser < ref * 0.6) {
+              divDica.className = "dica-preco alerta";
+              divDica.innerHTML = "<strong>Atenção:</strong> " + prefixo + ondeComparo + " é <strong>" + formatarPreco(ref) + "</strong>. O teu está muito abaixo, podes estar a perder dinheiro.";
           } else {
               divDica.className = "dica-preco sucesso";
-              divDica.innerHTML = "<strong>Boa!</strong> O teu preço está dentro da média (" + formatarPreco(media) + ").";
+              divDica.innerHTML = "<strong>Boa!</strong> O teu preço está dentro do normal (" + formatarPreco(ref) + ").";
           }
       } catch (e) { console.log("Erro na dica", e); }
   }
@@ -101,6 +167,8 @@
   function formatarPreco(valor) { return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " MT"; }
   function ativarDebounce() { clearTimeout(timerDica); timerDica = setTimeout(calcularDicaPreco, 800); }
   inputPreco.addEventListener("input", ativarDebounce);
+  inputTipo.addEventListener("input", ativarDebounce);
+  selectCategoria.addEventListener("change", ativarDebounce);
 
   // ===== COMPRESSÃO DE IMAGEM =====
   async function comprimirImagem(file) {
@@ -199,8 +267,8 @@
           itens.forEach(function(item) {
               var linha = document.createElement("div"); linha.className = "anuncio-item";
               var isVendido = item.vendido === true;
-              var precoTxt = item.preco ? formatarPreco(item.preco) : "Preço a combinar";
-              var stockTxt = item.stock > 0 ? ` | Stock: ${item.stock}` : " | Esgotado";
+              var precoTxt = item.preco ? (ehServico(item.categoria) ? "A partir de " : "") + formatarPreco(item.preco) : "Preço a combinar";
+              var stockTxt = ehServico(item.categoria) ? "" : (item.stock > 0 ? " | Stock: " + item.stock : " | Esgotado");
               
               var btnVendido = isVendido
                   ? `<button type="button" class="btn-mini btn-disponivel" onclick="window.alternarVendido('${item.id}', true)">Disponível</button>`
@@ -208,7 +276,7 @@
 
               linha.innerHTML = `
                 <div class="anuncio-item-info" style="${isVendido ? 'opacity: 0.6;' : ''}">
-                    <h4>${item.tipo} ${isVendido ? '(VENDIDO)' : ''}</h4>
+                    <h4>${esc(item.tipo)} ${isVendido ? '(VENDIDO)' : ''}</h4>
                     <p>${precoTxt} ${stockTxt}</p>
                 </div>
                 <div class="anuncio-acoes">
@@ -260,7 +328,7 @@
           document.getElementById("categoria").value = item.categoria || "";
           document.getElementById("whatsapp").value = String(item.whatsapp || "").replace(/^258/, "");
           inputPreco.value = item.preco || "";
-          document.getElementById("estoque").value = item.stock || 1; // PREENCHE O STOCK
+          document.getElementById("estoque").value = (item.stock != null) ? item.stock : 1; // 0 continua 0 (esgotado)
 
           selectCategoria.dispatchEvent(new Event('change'));
           if (item.estado && item.estado !== "Serviço") selectEstado.value = item.estado;
@@ -309,14 +377,14 @@
       var local = document.getElementById("local").value.trim();
       var categoria = selectCategoria.value;
       var telefone = document.getElementById("whatsapp").value.replace(/\s/g, "");
-      var estado = (categoria === "produtos" || categoria === "vendedores") ? (selectEstado.value || "Novo") : "Serviço";
-      var precoFinal = inputPreco.value ? Number(inputPreco.value) : null;
-      var stockFinal = inputEstoque.value ? Number(inputEstoque.value) : 1;
+      var estado = cfg(categoria).estado ? (selectEstado.value || "Novo") : "Serviço";
+      var precoFinal = (cfg(categoria).preco && inputPreco.value) ? Number(inputPreco.value) : null;
+      var stockFinal = (cfg(categoria).stock && inputEstoque.value !== "") ? Math.max(0, Math.floor(Number(inputEstoque.value))) : 1;
 
       if (!nome || !tipo || !local || !categoria || !telefone || !descricao) {
           aviso("Preenche todos os campos obrigatórios.", true); return;
       }
-      if (!ehServico(categoria) && (!precoFinal || precoFinal <= 0)) {
+      if (cfg(categoria).precoObrigatorio && (!precoFinal || precoFinal <= 0)) {
           aviso("O preço é obrigatório.", true); return;
       }
 
@@ -328,7 +396,7 @@
               nome, tipo, descricao, estado, local, categoria,
               preco: precoFinal,
               whatsapp: "258" + telefone,
-              stock: stockFinal // <-- GRAVA O STOCK
+                            stock: stockFinal // <-- GRAVA O STOCK
           };
 
           var anuncioId = idAnuncioEmEdicao;
@@ -388,7 +456,7 @@
 
           if (!foiEdicao) {
               var urlAnuncio = "https://mzlink.co.mz/vendedor.html?id=" + usuario.id;
-              var textoPreco = precoFinal ? " a " + formatarPreco(precoFinal) : "";
+              var textoPreco = precoFinal ? (ehServico(categoria) ? " a partir de " : " a ") + formatarPreco(precoFinal) : "";
               var msgZap = encodeURIComponent("Olha o que encontrei no MZLINK! " + tipo + textoPreco + ". Fala direto comigo: " + urlAnuncio);
               btnPartilharWa.href = "https://wa.me/?text=" + msgZap;
               btnPartilharWa.style.display = "block";
