@@ -112,20 +112,29 @@ document.addEventListener("DOMContentLoaded", function () {
       const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
       const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
       
-      // LÓGICA DE URGÊNCIA
+      // VERIFICA SE É SERVIÇO (declarado apenas UMA vez)
+      const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
+      
+      // LÓGICA INTELIGENTE: Produtos têm urgência, Serviços têm disponibilidade
       let stockHTML = "";
-      if (stockAtual === 0) {
-          stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
-      } else if (stockAtual === 1) {
-          stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-              Última unidade!</p>`;
-      } else if (stockAtual <= 3) {
-          stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-              Só restam ${stockAtual} unidades!</p>`;
+      if (isServico) {
+          stockHTML = stockAtual > 0 
+              ? `<p class="card-subtext" style="color:var(--green); font-weight:600;">Disponível</p>` 
+              : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
       } else {
-          stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
+          if (stockAtual === 0) {
+              stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
+          } else if (stockAtual === 1) {
+              stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                  Última unidade!</p>`;
+          } else if (stockAtual <= 3) {
+              stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
+                  Só restam ${stockAtual} unidades!</p>`;
+          } else {
+              stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
+          }
       }
       
       let btnAvaliar = (userAtual && String(userAtual.id) !== String(item.user_id)) ? `<button type="button" class="btn-avaliar-clean btn-avaliar" data-anuncio-id="${item.id}" data-anuncio-nome="${limpar(item.nome)}">Avaliar</button>` : '';
@@ -138,7 +147,6 @@ document.addEventListener("DOMContentLoaded", function () {
       } else { fotoHTML = `<div style="background: var(--surface-2); height:100%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">Sem Foto</div>`; }
       
       let precoHTML = ""; let botoesHTML = "";
-      const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
       if (item.preco && Number(item.preco) > 0) {
         const precoFinal = calcularValores(item.preco).total;
@@ -317,7 +325,9 @@ document.getElementById('btnEnviarOrcamento')?.addEventListener('click', functio
     let numero = String(item && item.whatsapp || "").replace(/\D/g, "");
     if (!numero) return alert("Este vendedor não tem WhatsApp disponível.");
     if (!numero.startsWith("258")) numero = "258" + numero;
-    const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
+        const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
+    
     window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
     fecharModalOrcamento();
 });
+}
