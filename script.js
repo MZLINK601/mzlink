@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", function () {
   const searchInput = document.getElementById("searchInput");
   const searchButton = document.getElementById("searchButton");
   const results = document.getElementById("results");
+  const btnVerMais = document.getElementById('btnVerMais');
+
+  // ESCONDE O BOTÃO IMEDIATAMENTE (Mesmo antes de ir ao Supabase)
+  if (btnVerMais) btnVerMais.style.display = 'none';
 
   const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co";
   const SUPABASE_KEY = "sb_publishable_vd6DmOxZuXD0cVhIJMtbfQ_-8cWtU7P";
@@ -22,7 +26,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let dados = []; window.dados = dados; let userAtual = null;
   
-  // Variáveis de Paginação
   let paginaAtual = 0;
   const itensPorPagina = 30;
   let carregandoMais = false;
@@ -74,10 +77,12 @@ document.addEventListener("DOMContentLoaded", function () {
       
       const novosDados = await resposta.json();
 
+      // Só mostra o botão se vierem EXATAMENTE 30 anúncios (sinal de que pode haver mais)
       if (novosDados.length < itensPorPagina) {
           fimDaLista = true;
-          const btn = document.getElementById('btnVerMais');
-          if (btn) btn.style.display = 'none';
+          if (btnVerMais) btnVerMais.style.display = 'none';
+      } else {
+          if (btnVerMais) btnVerMais.style.display = 'block';
       }
 
       if (isLoadMore) { dados = dados.concat(novosDados); window.dados = dados; } 
@@ -91,12 +96,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; 
     } finally {
         carregandoMais = false;
-        const btn = document.getElementById('btnVerMais');
-        if (btn) { btn.innerText = "Ver mais anúncios"; btn.disabled = false; }
+        if (btnVerMais && !fimDaLista) { 
+            btnVerMais.innerText = "Ver mais anúncios"; 
+            btnVerMais.disabled = false; 
+        }
     }
   }
-
-  function mostrar(lista) {
+      function mostrar(lista) {
     if (!results) return;
     if (lista.length === 0) { results.innerHTML = '<h3 style="text-align:center; grid-column: 1/-1; padding:20px;">Nenhum resultado encontrado.</h3>'; return; }
     
@@ -113,10 +119,8 @@ document.addEventListener("DOMContentLoaded", function () {
       const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
       const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
       
-      // VERIFICA SE É SERVIÇO
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
       
-      // LÓGICA INTELIGENTE: Produtos têm urgência, Serviços têm disponibilidade
       let stockHTML = "";
       if (isServico) {
           stockHTML = stockAtual > 0 
@@ -222,11 +226,13 @@ document.addEventListener("DOMContentLoaded", function () {
   if (searchInput) searchInput.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); filtrarEExibir(); } });
   ["filtroCategoria", "filtroProvincia"].forEach(id => { document.getElementById(id)?.addEventListener("change", filtrarEExibir); });
 
-  document.getElementById('btnVerMais')?.addEventListener('click', function() {
-      this.innerText = "A carregar...";
-      this.disabled = true;
-      carregarDados(true);
-  });
+  if (btnVerMais) {
+      btnVerMais.addEventListener('click', function() {
+          this.innerText = "A carregar...";
+          this.disabled = true;
+          carregarDados(true);
+      });
+  }
 
   (async function init() { await carregarUserLogado(); await carregarDados(false); })();
 });
