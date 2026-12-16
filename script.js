@@ -176,7 +176,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (window.MZAvaliacao && typeof window.MZAvaliacao.abrir === "function") {
                 window.MZAvaliacao.abrir(idAnuncio, nomeAnuncio);
             } else {
-                console.warn("Sistema de avaliações ainda não carregado.");
+                alert("O sistema de avaliações ainda não carregou. Actualiza a página e tenta de novo.");
             }
         });
     });
