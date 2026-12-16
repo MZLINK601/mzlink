@@ -113,7 +113,6 @@ document.addEventListener("DOMContentLoaded", function () {
         fotoHTML = `<div class="foto-principal-card" data-fotos="${fotosJSON}" onclick="abrirGaleria(this, event)"><img src="${fotos[0]}" loading="lazy">${fotos.length > 1 ? '<span style="position:absolute; bottom:6px; right:6px; background:rgba(0,0,0,0.7); color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:6px;">' + fotos.length + ' Fotos</span>' : ''}</div>`;
       } else { fotoHTML = `<div style="background: var(--surface-2); height:100%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">Sem Foto</div>`; }
 
-      // Verifica se o cliente já comprou este produto
       let jaComprou = false;
       try {
           const comprados = JSON.parse(localStorage.getItem("mzlink_comprados") || "[]");
@@ -127,7 +126,6 @@ document.addEventListener("DOMContentLoaded", function () {
       } else if (item.preco && Number(item.preco) > 0) {
         const precoFinal = calcularValores(item.preco).total;
 
-        // REGRA DOS 10.000 MT
         if (precoFinal > 10000) {
             const msgAlto = encodeURIComponent("Olá " + item.nome + ", vi o teu anúncio no MZLINK (" + formatarPreco(Math.round(Number(item.preco))) + "). Como o valor é alto, prefiro falar contigo antes de comprar.");
             precoHTML = `<p class="card-price">${formatarPreco(Math.round(Number(item.preco)))}</p><p class="card-subtext" style="color:#d97706; font-weight:700;">Valor alto — combina com o vendedor</p>${stockHTML}`;
@@ -173,8 +171,13 @@ document.addEventListener("DOMContentLoaded", function () {
     results.querySelectorAll(".btn-avaliar").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome");
-            document.getElementById('modalAvaliacao').style.display = 'flex';
+            const idAnuncio = btn.getAttribute("data-anuncio-id");
+            const nomeAnuncio = btn.getAttribute("data-anuncio-nome");
+            if (window.MZAvaliacao && typeof window.MZAvaliacao.abrir === "function") {
+                window.MZAvaliacao.abrir(idAnuncio, nomeAnuncio);
+            } else {
+                console.warn("Sistema de avaliações ainda não carregado.");
+            }
         });
     });
   }
@@ -204,6 +207,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   (async function init() { await carregarUserLogado(); await carregarDados(false); })();
 });
+
 // ==========================================
 // PAGAMENTO
 // ==========================================
@@ -232,7 +236,6 @@ window.iniciarCompraProtegida = async function(produtoId) {
 
     document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorAtualCompra);
     document.getElementById('inputComprovativoCompra').value = "";
-    // Reset: mostra o formulário e esconde o sucesso
     const m = document.getElementById('modalPagamento');
     m.querySelector('div > div')?.style && (document.getElementById('formularioPagamento').style.display = 'block');
     const sucesso = document.getElementById('telaSucesso');
@@ -277,14 +280,12 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
 
         if (!venda.ok) { const erro = await venda.json(); throw new Error(erro.message || "Não foi possível processar a compra."); }
 
-        // Guarda produto como comprado (localStorage)
         try {
             let comprados = JSON.parse(localStorage.getItem("mzlink_comprados") || "[]");
             if (!comprados.includes(String(produtoAtualCompra))) comprados.push(String(produtoAtualCompra));
             localStorage.setItem("mzlink_comprados", JSON.stringify(comprados));
         } catch(e) {}
 
-        // Mostra tela de sucesso
         const form = document.getElementById('formularioPagamento');
         const sucesso = document.getElementById('telaSucesso');
         if (form) form.style.display = 'none';
