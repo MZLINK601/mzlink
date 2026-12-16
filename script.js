@@ -1,10 +1,6 @@
-// ==========================================
-// FUNÇÕES GLOBAIS
-// ==========================================
-function formatarPreco(valor) { 
-    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " MT"; 
+function formatarPreco(valor) {
+    return Number(valor).toLocaleString('pt-MZ', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + " MT";
 }
-
 function calcularValores(preco) {
     const base = Math.round(Number(preco) || 0);
     const taxa = Math.min(Math.round(base * 0.04), 500);
@@ -17,7 +13,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const results = document.getElementById("results");
   const btnVerMais = document.getElementById('btnVerMais');
 
-  // ESCONDE O BOTÃO IMEDIATAMENTE (Mesmo antes de ir ao Supabase)
   if (btnVerMais) btnVerMais.style.display = 'none';
 
   const SUPABASE_URL = "https://uuswtafwkgrzmzbkgnjq.supabase.co";
@@ -25,7 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
   const HEADERS = { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" };
 
   let dados = []; window.dados = dados; let userAtual = null;
-  
   let paginaAtual = 0;
   const itensPorPagina = 30;
   let carregandoMais = false;
@@ -42,8 +36,8 @@ document.addEventListener("DOMContentLoaded", function () {
     } catch(e) { }
   };
 
-  window.registarCliqueContato = async function(idAnuncio) { 
-    try { await fetch(SUPABASE_URL + "/rest/v1/rpc/registar_clique", { method: "POST", headers: HEADERS, body: JSON.stringify({ anuncio_id: idAnuncio }) }); } catch (e) { } 
+  window.registarCliqueContato = async function(idAnuncio) {
+    try { await fetch(SUPABASE_URL + "/rest/v1/rpc/registar_clique", { method: "POST", headers: HEADERS, body: JSON.stringify({ anuncio_id: idAnuncio }) }); } catch (e) { }
   };
 
   function normalizar(texto) { return String(texto || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
@@ -64,117 +58,95 @@ document.addEventListener("DOMContentLoaded", function () {
   async function carregarDados(isLoadMore = false) {
     if (carregandoMais || fimDaLista) return;
     carregandoMais = true;
-
     const from = paginaAtual * itensPorPagina;
     const to = from + itensPorPagina - 1;
-    
     const headersComRange = { ...HEADERS, 'Range': `${from}-${to}` };
-
     try {
       const resposta = await fetch(SUPABASE_URL + "/rest/v1/profissionais?select=id,nome,tipo,local,preco,fotos,plano,premium_ate,tipo_conta,user_id,estado,media_estrelas,total_avaliacoes,whatsapp,avatar_url,categoria,criado_em,stock,vendido&categoria=neq.loja&vendido=eq.false&order=criado_em.desc", { headers: headersComRange });
-      
       if (!resposta.ok) throw new Error();
-      
       const novosDados = await resposta.json();
-
-      // Só mostra o botão se vierem EXATAMENTE 30 anúncios (sinal de que pode haver mais)
-      if (novosDados.length < itensPorPagina) {
-          fimDaLista = true;
-          if (btnVerMais) btnVerMais.style.display = 'none';
-      } else {
-          if (btnVerMais) btnVerMais.style.display = 'block';
-      }
-
-      if (isLoadMore) { dados = dados.concat(novosDados); window.dados = dados; } 
+      if (novosDados.length < itensPorPagina) { fimDaLista = true; if (btnVerMais) btnVerMais.style.display = 'none'; }
+      else { if (btnVerMais) btnVerMais.style.display = 'block'; }
+      if (isLoadMore) { dados = dados.concat(novosDados); window.dados = dados; }
       else { dados = novosDados; window.dados = dados; }
-      
       paginaAtual++;
       filtrarEExibir();
-
-    } catch (erro) { 
-        console.error(erro);
-        if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>"; 
+    } catch (erro) {
+      console.error(erro);
+      if(results) results.innerHTML = "<p style='text-align:center; grid-column:1/-1; color:var(--text-muted);'>Erro ao carregar os anúncios.</p>";
     } finally {
-        carregandoMais = false;
-        if (btnVerMais && !fimDaLista) { 
-            btnVerMais.innerText = "Ver mais anúncios"; 
-            btnVerMais.disabled = false; 
-        }
+      carregandoMais = false;
+      if (btnVerMais && !fimDaLista) { btnVerMais.innerText = "Ver mais anúncios"; btnVerMais.disabled = false; }
     }
   }
-      function mostrar(lista) {
+
+  function mostrar(lista) {
     if (!results) return;
     if (lista.length === 0) { results.innerHTML = '<h3 style="text-align:center; grid-column: 1/-1; padding:20px;">Nenhum resultado encontrado.</h3>'; return; }
-    
     lista = ordenarLista(lista); lista = ordenarPremiumPrimeiro(lista);
     let html = '';
-    
     lista.forEach(function (item) {
       const msg = encodeURIComponent("Olá " + item.nome + ", vi o seu anúncio no MZLINK.");
       let numero = String(item.whatsapp || "").replace(/\D/g, ""); if (numero && !numero.startsWith("258")) numero = "258" + numero;
-      
       const dataExp = item.premium_ate ? new Date(item.premium_ate) : null;
       const ehPremium = item.plano === "premium" && (!dataExp || dataExp > new Date());
-      
       const media = Number(item.media_estrelas) || 0; const total = Number(item.total_avaliacoes) || 0;
-      const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1; 
-      
+      const stockAtual = item.stock !== null && item.stock !== undefined ? Number(item.stock) : 1;
       const isServico = (item.categoria === "servicos" || item.categoria === "profissionais" || item.categoria === "instituicoes" || item.categoria === "empresas");
-      
+
       let stockHTML = "";
       if (isServico) {
-          stockHTML = stockAtual > 0 
-              ? `<p class="card-subtext" style="color:var(--green); font-weight:600;">Disponível</p>` 
-              : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
+          stockHTML = stockAtual > 0 ? `<p class="card-subtext" style="color:var(--green); font-weight:600;">Disponível</p>` : `<p class="card-subtext" style="color:var(--red); font-weight:600;">Indisponível</p>`;
       } else {
-          if (stockAtual === 0) {
-              stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`;
-          } else if (stockAtual === 1) {
-              stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-                  Última unidade!</p>`;
-          } else if (stockAtual <= 3) {
-              stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 
-                  Só restam ${stockAtual} unidades!</p>`;
-          } else {
-              stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`;
-          }
+          if (stockAtual === 0) { stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:600;">Esgotado</p>`; }
+          else if (stockAtual === 1) { stockHTML = `<p class="card-subtext" style="color:var(--red); font-weight:800; display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Última unidade!</p>`; }
+          else if (stockAtual <= 3) { stockHTML = `<p class="card-subtext" style="color:#d97706; font-weight:700; display:flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Só restam ${stockAtual} unidades!</p>`; }
+          else { stockHTML = `<p class="card-subtext" style="color:var(--blue); font-weight:600;">${stockAtual} em stock</p>`; }
       }
-      
+
       let btnAvaliar = (userAtual && String(userAtual.id) !== String(item.user_id)) ? `<button type="button" class="btn-avaliar-clean btn-avaliar" data-anuncio-id="${item.id}" data-anuncio-nome="${limpar(item.nome)}">Avaliar</button>` : '';
       let avaliacaoHTML = total > 0 ? `<div style="font-size: 0.75rem; color: var(--gold); font-weight: bold; margin-top:2px;">${gerarEstrelasHTML(media)} ${media.toFixed(1)}</div>` : '<div style="font-size: 0.7rem; color: var(--text-muted); font-style: italic; margin-top:2px;">Sem avaliações</div>';
-      
+
       const fotos = item.fotos || []; let fotoHTML = "";
       if (fotos.length > 0) {
         const fotosJSON = encodeURIComponent(JSON.stringify(fotos));
         fotoHTML = `<div class="foto-principal-card" data-fotos="${fotosJSON}" onclick="abrirGaleria(this, event)"><img src="${fotos[0]}" loading="lazy">${fotos.length > 1 ? '<span style="position:absolute; bottom:6px; right:6px; background:rgba(0,0,0,0.7); color:#fff; font-size:0.6rem; padding:2px 6px; border-radius:6px;">' + fotos.length + ' Fotos</span>' : ''}</div>`;
       } else { fotoHTML = `<div style="background: var(--surface-2); height:100%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; color:var(--text-muted);">Sem Foto</div>`; }
-      
+
+      // Verifica se o cliente já comprou este produto
+      let jaComprou = false;
+      try {
+          const comprados = JSON.parse(localStorage.getItem("mzlink_comprados") || "[]");
+          jaComprou = comprados.includes(String(item.id));
+      } catch(e) {}
+
       let precoHTML = ""; let botoesHTML = "";
-      
-      if (item.preco && Number(item.preco) > 0) {
+      if (jaComprou) {
+          precoHTML = `<p class="card-subtext" style="font-style: italic;">Compra efetuada</p>${stockHTML}`;
+          botoesHTML = `<a href="recibo.html" class="btn-card" style="background: var(--blue); color: white; text-decoration: none;">Ver Pedido</a>`;
+      } else if (item.preco && Number(item.preco) > 0) {
         const precoFinal = calcularValores(item.preco).total;
-        precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>${stockHTML}`;
-        
-        if (stockAtual <= 0) {
-            botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`;
+
+        // REGRA DOS 10.000 MT
+        if (precoFinal > 10000) {
+            const msgAlto = encodeURIComponent("Olá " + item.nome + ", vi o teu anúncio no MZLINK (" + formatarPreco(Math.round(Number(item.preco))) + "). Como o valor é alto, prefiro falar contigo antes de comprar.");
+            precoHTML = `<p class="card-price">${formatarPreco(Math.round(Number(item.preco)))}</p><p class="card-subtext" style="color:#d97706; font-weight:700;">Valor alto — combina com o vendedor</p>${stockHTML}`;
+            if (stockAtual <= 0) { botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`; }
+            else { botoesHTML = `<a class="btn-card btn-whatsapp" href="https://wa.me/${numero}?text=${msgAlto}" target="_blank" rel="noopener" onclick="event.stopPropagation();">Falar com Vendedor</a>`; }
         } else {
-            botoesHTML = `<button type="button" class="btn-card btn-comprar btn-acao-comprar" data-id="${item.id}">Comprar</button>`;
+            precoHTML = `<p class="card-price">${formatarPreco(precoFinal)}</p><p class="card-subtext">Proteção MZLINK</p>${stockHTML}`;
+            if (stockAtual <= 0) { botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Esgotado</button>`; }
+            else { botoesHTML = `<button type="button" class="btn-card btn-comprar btn-acao-comprar" data-id="${item.id}">Comprar</button>`; }
         }
       } else if (isServico) {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
-        
-        if (stockAtual <= 0) {
-            botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Indisponível</button>`;
-        } else {
-            botoesHTML = `<button type="button" class="btn-card btn-orcamento btn-acao-orcamento" data-id="${item.id}">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`;
-        }
+        if (stockAtual <= 0) { botoesHTML = `<button type="button" class="btn-card" style="background:#cbd5e1; color:#475569; cursor:not-allowed;" disabled>Indisponível</button>`; }
+        else { botoesHTML = `<button type="button" class="btn-card btn-orcamento btn-acao-orcamento" data-id="${item.id}">Orçamento</button><a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a>`; }
       } else {
         precoHTML = `<p class="card-subtext" style="font-style: italic;">Preço a combinar</p>${stockHTML}`;
         botoesHTML = `<a class="btn-card btn-ligar" href="tel:+${numero}">Ligar</a><a class="btn-card btn-whatsapp btn-contactar-wa" data-id="${item.id}" href="https://wa.me/${numero}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>`;
       }
-      
+
       html += `<div class="result-card ${ehPremium ? 'card-premium' : ''}" onclick="window.guardarVisto('${item.id}')">
                 ${ehPremium ? '<span class="badge-premium">PREMIUM</span>' : ''}
                 <div class="card-image-wrapper">${fotoHTML}</div>
@@ -191,23 +163,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
                </div>`;
     });
-    
     results.innerHTML = html;
-    
     results.querySelectorAll(".btn-acao-comprar").forEach(btn => {
         btn.addEventListener("click", (e) => { e.stopPropagation(); window.iniciarCompraProtegida(btn.getAttribute('data-id')); });
     });
-
     results.querySelectorAll(".btn-acao-orcamento").forEach(btn => {
         btn.addEventListener("click", (e) => { e.stopPropagation(); window.iniciarOrcamento(btn.getAttribute('data-id')); });
     });
-
-    results.querySelectorAll(".btn-avaliar").forEach(btn => { 
+    results.querySelectorAll(".btn-avaliar").forEach(btn => {
         btn.addEventListener("click", (e) => {
-            e.stopPropagation(); 
-            document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome"); 
-            document.getElementById('modalAvaliacao').style.display = 'flex'; 
-        }); 
+            e.stopPropagation();
+            document.getElementById('nomeVendedorAvaliacao').innerText = btn.getAttribute("data-anuncio-nome");
+            document.getElementById('modalAvaliacao').style.display = 'flex';
+        });
     });
   }
 
@@ -236,7 +204,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
   (async function init() { await carregarUserLogado(); await carregarDados(false); })();
 });
-
 // ==========================================
 // PAGAMENTO
 // ==========================================
@@ -262,17 +229,26 @@ window.iniciarCompraProtegida = async function(produtoId) {
 
     produtoAtualCompra = produtoId;
     valorAtualCompra = calcularValores(item.preco).total;
-    
+
     document.getElementById('valorTotalPagamento').innerText = formatarPreco(valorAtualCompra);
     document.getElementById('inputComprovativoCompra').value = "";
-    const msgCodigo = document.getElementById('msgCodigoCompra');
-    if (msgCodigo) msgCodigo.innerText = "";
-    modal.style.display = 'flex';
+    // Reset: mostra o formulário e esconde o sucesso
+    const m = document.getElementById('modalPagamento');
+    m.querySelector('div > div')?.style && (document.getElementById('formularioPagamento').style.display = 'block');
+    const sucesso = document.getElementById('telaSucesso');
+    if (sucesso) sucesso.style.display = 'none';
+    m.style.display = 'flex';
 };
 
-function fecharModalPagamento() { 
-    const m = document.getElementById('modalPagamento'); 
-    if (m) m.style.display = 'none'; 
+function fecharModalPagamento() {
+    const m = document.getElementById('modalPagamento');
+    if (m) {
+        m.style.display = 'none';
+        const form = document.getElementById('formularioPagamento');
+        const sucesso = document.getElementById('telaSucesso');
+        if (form) form.style.display = 'block';
+        if (sucesso) sucesso.style.display = 'none';
+    }
 }
 
 document.getElementById('btnConfirmarPagamento')?.addEventListener('click', async function() {
@@ -294,52 +270,52 @@ document.getElementById('btnConfirmarPagamento')?.addEventListener('click', asyn
         const whatsapp_vendedor = prod && prod[0] ? prod[0].whatsapp : "";
 
         const venda = await fetch(MZ.url + "/rest/v1/vendas_protegidas", {
-            method: "POST", 
+            method: "POST",
             headers: { "apikey": MZ.key, "Authorization": "Bearer " + sessao.access_token, "Content-Type": "application/json" },
             body: JSON.stringify({ produto_id: produtoAtualCompra, comprovativo: comprovativo, whatsapp_comprador: user.email, whatsapp_vendedor: whatsapp_vendedor })
         });
 
         if (!venda.ok) { const erro = await venda.json(); throw new Error(erro.message || "Não foi possível processar a compra."); }
-        
-        alert("Pedido enviado! A nossa equipa vai verificar o teu comprovativo e ativar a compra.");
-        fecharModalPagamento();
-        
-    } catch (e) { console.error(e); alert(e.message || "Erro ao processar."); } 
-    finally { btn.innerText = "Confirmar Pagamento"; btn.disabled = false; }
+
+        // Guarda produto como comprado (localStorage)
+        try {
+            let comprados = JSON.parse(localStorage.getItem("mzlink_comprados") || "[]");
+            if (!comprados.includes(String(produtoAtualCompra))) comprados.push(String(produtoAtualCompra));
+            localStorage.setItem("mzlink_comprados", JSON.stringify(comprados));
+        } catch(e) {}
+
+        // Mostra tela de sucesso
+        const form = document.getElementById('formularioPagamento');
+        const sucesso = document.getElementById('telaSucesso');
+        if (form) form.style.display = 'none';
+        if (sucesso) sucesso.style.display = 'block';
+
+    } catch (e) {
+        console.error(e);
+        alert(e.message || "Erro ao processar.");
+    } finally {
+        btn.innerText = "Confirmar Pagamento";
+        btn.disabled = false;
+    }
 });
 
-// ==========================================
-// GALERIA
-// ==========================================
+// ===== GALERIA =====
 let galeriaFotos = []; let galeriaIndex = 0;
-window.abrirGaleria = function(el, event) { 
-    if(event) event.stopPropagation(); 
-    try { 
-        galeriaFotos = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos"))); 
-        if(galeriaFotos.length > 0) { 
-            galeriaIndex = 0; 
-            atualizarGaleria(); 
-            document.getElementById('modalGaleria').style.display = 'flex'; 
-            document.body.style.overflow = 'hidden'; 
-        } 
-    } catch(e) {} 
+window.abrirGaleria = function(el, event) {
+    if(event) event.stopPropagation();
+    try {
+        galeriaFotos = JSON.parse(decodeURIComponent(el.getAttribute("data-fotos")));
+        if(galeriaFotos.length > 0) {
+            galeriaIndex = 0;
+            atualizarGaleria();
+            document.getElementById('modalGaleria').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+    } catch(e) {}
 };
-
-window.fecharGaleria = function() { 
-    document.getElementById('modalGaleria').style.display = 'none'; 
-    document.body.style.overflow = 'auto'; 
-};
-
-window.proximaFoto = function() { 
-    galeriaIndex = (galeriaIndex + 1) % galeriaFotos.length; 
-    atualizarGaleria(); 
-};
-
-window.fotoAnterior = function() { 
-    galeriaIndex = (galeriaIndex - 1 + galeriaFotos.length) % galeriaFotos.length; 
-    atualizarGaleria(); 
-};
-
+window.fecharGaleria = function() { document.getElementById('modalGaleria').style.display = 'none'; document.body.style.overflow = 'auto'; };
+window.proximaFoto = function() { galeriaIndex = (galeriaIndex + 1) % galeriaFotos.length; atualizarGaleria(); };
+window.fotoAnterior = function() { galeriaIndex = (galeriaIndex - 1 + galeriaFotos.length) % galeriaFotos.length; atualizarGaleria(); };
 function atualizarGaleria() {
     if(galeriaFotos.length === 0) return;
     document.getElementById('imgGaleria').src = galeriaFotos[galeriaIndex];
@@ -349,35 +325,25 @@ function atualizarGaleria() {
     setas.forEach(s => s.style.display = galeriaFotos.length <= 1 ? 'none' : 'flex');
 }
 
-// ==========================================
-// ORÇAMENTO
-// ==========================================
+// ===== ORÇAMENTO =====
 let orcamentoAtualId = null;
-
-window.iniciarOrcamento = function(id) { 
-    orcamentoAtualId = id; 
-    document.getElementById('orcamentoDetalhes').value = ""; 
-    const local = document.getElementById('orcamentoLocal'); 
-    if (local) local.value = ""; 
-    document.getElementById('modalOrcamento').style.display = 'flex'; 
+window.iniciarOrcamento = function(id) {
+    orcamentoAtualId = id;
+    document.getElementById('orcamentoDetalhes').value = "";
+    const local = document.getElementById('orcamentoLocal');
+    if (local) local.value = "";
+    document.getElementById('modalOrcamento').style.display = 'flex';
 };
-
-function fecharModalOrcamento() { 
-    document.getElementById('modalOrcamento').style.display = 'none'; 
-}
-
+function fecharModalOrcamento() { document.getElementById('modalOrcamento').style.display = 'none'; }
 document.getElementById('btnEnviarOrcamento')?.addEventListener('click', function() {
     const item = (window.dados || []).find(function (d) { return String(d.id) === String(orcamentoAtualId); });
     const detalhes = document.getElementById('orcamentoDetalhes').value.trim();
     const local = (document.getElementById('orcamentoLocal')?.value || "").trim();
     if (!detalhes) return alert("Escreve o que precisas.");
-    
     let numero = String(item && item.whatsapp || "").replace(/\D/g, "");
     if (!numero) return alert("Este vendedor não tem WhatsApp disponível.");
     if (!numero.startsWith("258")) numero = "258" + numero;
-    
     const msg = "Olá " + item.nome + ", vi o seu anúncio no MZLINK e gostaria de um orçamento.\n\nO que preciso: " + detalhes + (local ? "\nLocal: " + local : "");
     window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-    
     fecharModalOrcamento();
 });
