@@ -86,7 +86,7 @@
         .mz-hero__bar--top { top: 0; transform-origin: top; }
         .mz-hero__bar--bottom { bottom: 0; transform-origin: bottom; }
 
-                .categorias-circulos { display: flex; gap: 25px; justify-content: center; padding: 30px 20px; overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none; }
+        .categorias-circulos { display: flex; gap: 25px; justify-content: center; padding: 30px 20px; overflow-x: auto; max-width: 1300px; margin: 0 auto; scrollbar-width: none; }
         .categorias-circulos::-webkit-scrollbar { display: none; }
         .cat-item { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
         .cat-icon { width: 75px; height: 75px; border-radius: 50%; background: var(--surface-card); display: flex; justify-content: center; align-items: center; border: 1px solid var(--border); transition: 0.2s; }
@@ -94,7 +94,7 @@
         .cat-icon svg { width: 30px; height: 30px; stroke: var(--text); }
         .cat-item span { font-size: 0.85rem; font-weight: 600; color: var(--text); }
 
-        .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; }
+                .results-header { max-width: 1300px; margin: 40px auto 15px; padding: 0 20px; }
         .results-header h2 { font-size: 1.8rem; color: var(--text); margin: 0; }
         #results { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important; gap: 20px !important; padding: 0 20px 20px !important; max-width: 1300px !important; margin: 0 auto !important; }
 
@@ -223,7 +223,7 @@
 
     <main>
         <section class="mz-hero">
-            <div class="mz-hero__media"><img class="mz-hero__image" src="ponte.jpg" alt="" fetchpriority="high" decoding="async"></div>
+            <div class="mz-hero__media"><img class="mz-hero__image" src="ponte.jpg?v=2" alt="" fetchpriority="high" decoding="async"></div>
             <div class="mz-hero__shade"></div>
             <div class="mz-hero__glow"></div>
             <div class="mz-hero__bar mz-hero__bar--top"></div>
@@ -257,7 +257,7 @@
                     </a>
                 </div>
             </div>
-                </section>
+    </section>
 
             <section class="categorias-circulos" id="categorias">
         <div class="cat-item" onclick="filtrarCategoria('produtos')"><div class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><span>Produtos</span></div>
@@ -297,13 +297,13 @@
 <button id="btnToggleTema" onclick="toggleDarkMode()"><svg id="iconeTema" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
 <button id="btnInstalarApp" onclick="abrirModalInstalar()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Instalar App</button>
 
-<!-- MODAL SUPORTE (CHAT IA) -->
+<!-- MODAL SUPORTE (CHAT LOCAL + WHATSAPP) -->
 <div id="modalSuporte" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10005; justify-content: center; align-items: flex-end;">
     <div style="background: var(--surface); border-radius: 20px 20px 0 0; width: 100%; max-width: 500px; height: 80vh; display: flex; flex-direction: column; color: var(--text);">
         <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border);">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--gold); color: #0f1115; display: flex; justify-content: center; align-items: center; font-weight: 800;">MZ</div>
-                <div><h3 style="margin: 0; font-size: 1rem; font-family: 'Inter', sans-serif;">MZBot (IA)</h3><span style="font-size: 0.7rem; color: var(--green); font-weight: 600;">Online</span></div>
+                <div><h3 style="margin: 0; font-size: 1rem; font-family: 'Inter', sans-serif;">Assistente MZLINK</h3><span style="font-size: 0.7rem; color: var(--green); font-weight: 600;">Online</span></div>
             </div>
             <button id="fecharSuporte" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
         </div>
@@ -313,7 +313,7 @@
                 <strong>• Pagamento Protegido:</strong> O teu dinheiro fica seguro até receberes o produto.<br>
                 <strong>• Taxas Justas:</strong> Apenas 4% de comissão (máx 500 MT).<br>
                 <strong>• Fácil e Local:</strong> M-Pesa, e-Mola e contacto direto no WhatsApp.<br><br>
-                Em que posso ajudar hoje?
+                Pergunta sobre pagamento, taxa, comprar, vender, disputa ou Premium.
             </div>
         </div>
         <div style="padding: 15px; background: var(--surface); border-top: 1px solid var(--border); display: flex; gap: 10px;">
@@ -340,67 +340,67 @@
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://mzlink.co.mz" style="width: 140px; border-radius: 12px;">
         </div>
     </div>
-        </div>
+</div>
 
-            <!-- MODAL PAGAMENTO (com tela de sucesso) -->
-    <div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
-        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
-            <div id="formularioPagamento">
-                <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
-                <h2 style="color: var(--green); font-family: 'Playfair Display', serif;">Compra Protegida</h2>
-                <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
-                    <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
-                </div>
-                <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>AMÓS ELDIO</small></div>
-                <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>CELESTE</small></div>
+<!-- MODAL PAGAMENTO -->
+<div id="modalPagamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
+        <div id="formularioPagamento">
+            <button onclick="fecharModalPagamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+            <h2 style="color: var(--green); font-family: 'Playfair Display', serif;">Compra Protegida</h2>
+            <div style="background: var(--surface-card); border: 2px solid var(--green); border-radius: 12px; padding: 15px; margin: 15px 0;">
+                <p style="margin: 0; font-size: 0.8rem; color: var(--green); font-weight: 800;">TOTAL A PAGAR</p>
+                <h1 id="valorTotalPagamento" style="color: var(--green); margin: 5px 0; font-size: 2rem;">0 MT</h1>
+            </div>
+            <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 10px; text-align: left;"><strong>M-Pesa: 85 233 7913</strong><br><small>AMÓS ELDIO</small></div>
+            <div style="background: var(--surface-card); padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: left;"><strong>e-Mola: 87 960 8566</strong><br><small>CELESTE</small></div>
 
-                <div style="background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.4); border-radius: 8px; padding: 12px; margin-bottom: 15px; text-align: left;">
-                    <p style="margin: 0 0 5px 0; font-size: 0.75rem; font-weight: 800; color: #d97706; text-transform: uppercase;">Aviso Importante</p>
-                    <p style="margin: 0; font-size: 0.8rem; color: var(--text); line-height: 1.5;">
-                        O Pagamento Protegido está em fase final.<br>
-                        Ao pagar agora, vais ver os nomes das contas oficiais:<br>
-                        • M-Pesa: <strong>Amós Mavie</strong><br>
-                        • e-Mola: <strong>Celeste</strong><br>
-                        Em breve mudará para <strong>MZLINK</strong>.<br>
-                        <strong style="color: var(--green);">O teu pagamento fica registado e só é libertado quando confirmares a entrega.</strong>
-                    </p>
-                </div>
-
-                <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; background: var(--surface); color: var(--text);">
-                <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer; margin-top:10px;">Confirmar Pagamento</button>
+            <div style="background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.4); border-radius: 8px; padding: 12px; margin-bottom: 15px; text-align: left;">
+                <p style="margin: 0 0 5px 0; font-size: 0.75rem; font-weight: 800; color: #d97706; text-transform: uppercase;">Aviso Importante</p>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--text); line-height: 1.5;">
+                    O Pagamento Protegido está em fase final.<br>
+                    Ao pagar agora, vais ver os nomes das contas oficiais:<br>
+                    • M-Pesa: <strong>Amós Mavie</strong><br>
+                    • e-Mola: <strong>Celeste</strong><br>
+                    Em breve mudará para <strong>MZLINK</strong>.<br>
+                    <strong style="color: var(--green);">O teu pagamento fica registado e só é libertado quando confirmares a entrega.</strong>
+                </p>
             </div>
 
-            <div id="telaSucesso" style="display: none; text-align: center; padding: 10px 0;">
-                <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(22,163,74,0.15); border: 2px solid var(--green); display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                </div>
-                <h2 style="color: var(--green); font-family: 'Playfair Display', serif; margin-bottom: 10px;">Pedido Enviado!</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">O teu pagamento foi registado. A nossa equipa vai confirmar o comprovativo.</p>
-                <div style="background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin-bottom: 20px;">
-                    <p style="margin: 0 0 8px 0; font-size: 0.85rem; font-weight: 800; color: var(--text);">Próximos passos:</p>
-                    <p style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">1.</strong> Aguarda a confirmação do MZLINK (até 1 hora).</p>
-                    <p style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">2.</strong> Vai a <strong style="color: var(--text);">"Minhas Compras"</strong> para ver o estado.</p>
-                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">3.</strong> Assim que o pagamento for confirmado, o botão <strong style="color: var(--green);">"Falar com o Vendedor"</strong> aparece para combinares a entrega.</p>
-                </div>
-                <a href="recibo.html" style="display: block; width: 100%; background: var(--dark-green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; text-decoration: none; margin-bottom: 10px; box-sizing: border-box;">Ver Minhas Compras</a>
-                <button onclick="fecharModalPagamento()" style="width: 100%; background: none; border: none; color: var(--text-muted); font-weight: 600; padding: 10px; cursor: pointer;">Fechar</button>
+            <input type="text" id="inputComprovativoCompra" placeholder="Cola o código do SMS..." style="width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; background: var(--surface); color: var(--text);">
+            <button id="btnConfirmarPagamento" style="width: 100%; background: var(--green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer; margin-top:10px;">Confirmar Pagamento</button>
+        </div>
+
+        <div id="telaSucesso" style="display: none; text-align: center; padding: 10px 0;">
+            <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(22,163,74,0.15); border: 2px solid var(--green); display: flex; justify-content: center; align-items: center; margin: 0 auto 20px;">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </div>
+            <h2 style="color: var(--green); font-family: 'Playfair Display', serif; margin-bottom: 10px;">Pedido Enviado!</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">O teu pagamento foi registado. A nossa equipa vai confirmar o comprovativo.</p>
+            <div style="background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin-bottom: 20px;">
+                <p style="margin: 0 0 8px 0; font-size: 0.85rem; font-weight: 800; color: var(--text);">Próximos passos:</p>
+                <p style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">1.</strong> Aguarda a confirmação do MZLINK (até 1 hora).</p>
+                <p style="margin: 0 0 6px 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">2.</strong> Vai a <strong style="color: var(--text);">"Minhas Compras"</strong> para ver o estado.</p>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;"><strong style="color: var(--text);">3.</strong> Assim que o pagamento for confirmado, o botão <strong style="color: var(--green);">"Falar com o Vendedor"</strong> aparece para combinares a entrega.</p>
+            </div>
+            <a href="recibo.html" style="display: block; width: 100%; background: var(--dark-green); color: white; font-weight: 800; padding: 15px; border-radius: 10px; text-decoration: none; margin-bottom: 10px; box-sizing: border-box;">Ver Minhas Compras</a>
+            <button onclick="fecharModalPagamento()" style="width: 100%; background: none; border: none; color: var(--text-muted); font-weight: 600; padding: 10px; cursor: pointer;">Fechar</button>
         </div>
     </div>
+</div>
 
-    <!-- MODAL ORÇAMENTO -->
-    <div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
-        <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
-            <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
-            <h2 style="color: var(--blue); font-family: 'Playfair Display', serif;">Pedir Orçamento</h2>
-            <textarea id="orcamentoDetalhes" placeholder="O que precisas?" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; background: var(--surface-card); color: var(--text); box-sizing: border-box;"></textarea>
-            <input type="text" id="orcamentoLocal" placeholder="Onde?" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: var(--surface-card); color: var(--text); box-sizing: border-box;">
-            <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
-        </div>
+<!-- MODAL ORÇAMENTO -->
+<div id="modalOrcamento" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: var(--surface); border-radius: 20px; padding: 25px; max-width: 400px; width: 100%; text-align: center;">
+        <button onclick="fecharModalOrcamento()" style="float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        <h2 style="color: var(--blue); font-family: 'Playfair Display', serif;">Pedir Orçamento</h2>
+        <textarea id="orcamentoDetalhes" placeholder="O que precisas?" style="width: 100%; height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; background: var(--surface-card); color: var(--text); box-sizing: border-box;"></textarea>
+        <input type="text" id="orcamentoLocal" placeholder="Onde?" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: var(--surface-card); color: var(--text); box-sizing: border-box;">
+        <button id="btnEnviarOrcamento" style="width: 100%; background: #25D366; color: white; font-weight: 800; padding: 15px; border-radius: 10px; border: none; cursor: pointer;">Enviar via WhatsApp</button>
     </div>
+</div>
 
-    <!-- MODAL GALERIA -->
+            <!-- MODAL GALERIA -->
     <div id="modalGaleria" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,10,10,0.95); z-index: 10005; justify-content: center; align-items: center; flex-direction: column;">
         <button onclick="fecharGaleria()" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.1); border: none; color: white; font-size: 1.8rem; width: 44px; height: 44px; border-radius: 50%; display: flex; justify-content: center; align-items: center; z-index: 10010;">&times;</button>
         <div style="position: relative; width: 100%; max-width: 900px; display: flex; justify-content: center; align-items: center; padding: 0 10px;">
@@ -471,37 +471,65 @@
         const chatInput = document.getElementById('chatInput');
         const btnEnviarChat = document.getElementById('btnEnviarChat');
         const chatHistorico = document.getElementById('chatHistorico');
-        let historicoChat = [];
         const escapeHTML = (str) => str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
 
-        async function enviarMensagemIA() {
-            const texto = chatInput.value.trim(); if (!texto) return;
+        function respostaLocalMZBot(texto) {
+            const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (t.includes("pagamento") || t.includes("protegido") || t.includes("escrow") || t.includes("seguro") || t.includes("dinheiro")) {
+                return "O Pagamento Protegido MZLINK funciona assim: pagas o produto + taxa (4%, máximo 500 MT). O dinheiro fica retido na plataforma e só é libertado ao vendedor depois de confirmares que recebeste o produto. Tens 4 dias para reclamar se algo falhar.";
+            }
+            if (t.includes("taxa") || t.includes("comissao") || t.includes("4%") || t.includes("500")) {
+                return "A taxa MZLINK é 4% sobre o preço, com teto máximo de 500 MT. Quem paga é o comprador (produto + taxa). O vendedor recebe exatamente o valor que colocou no anúncio.";
+            }
+            if (t.includes("comprar") || t.includes("compra")) {
+                return "Para comprar com proteção: escolhe o anúncio, clica em Comprar, paga para M-Pesa (85 233 7913 - Amós Mavie) ou e-Mola (87 960 8566 - Celeste), cola o código do SMS e confirma. Depois acompanhas tudo em Minhas Compras (recibo.html).";
+            }
+            if (t.includes("vender") || t.includes("anuncio") || t.includes("publicar")) {
+                return "Para vender: cria conta em login.html, abre Publicar Anúncio, coloca nome, preço, fotos e WhatsApp. O básico permite até 4 fotos; o Premium (49 MT/mês) permite até 20 fotos e destaque.";
+            }
+            if (t.includes("problema") || t.includes("disputa") || t.includes("nao recebi") || t.includes("atraso") || t.includes("reembolso")) {
+                return "Se tiveres um problema com uma compra, vai a Minhas Compras (recibo.html) e clica em Tenho um Problema. A equipa MZLINK analisa a disputa e pode reembolsar-te ou libertar o pagamento ao vendedor.";
+            }
+            if (t.includes("premium")) {
+                return "O Modo Premium custa 49 MT/mês e dá até 20 fotos por anúncio (contra 4 no básico), destaque na pesquisa e selo PREMIUM.";
+            }
+            if (t.includes("10000") || t.includes("limite") || t.includes("alto") || t.includes("caro")) {
+                return "Compras acima de 10.000 MT (total) não passam pelo pagamento automático por segurança. Nesses casos o botão muda para Falar com Vendedor, para combinarem os detalhes diretamente.";
+            }
+            if (t.includes("conta") || t.includes("mpesa") || t.includes("m-pesa") || t.includes("emola") || t.includes("e-mola") || t.includes("pagar")) {
+                return "Contas oficiais durante a fase inicial: M-Pesa 85 233 7913 (Amós Mavie) e e-Mola 87 960 8566 (Celeste). Em breve passará para conta oficial MZLINK.";
+            }
+            if (t.includes("ola") || t.includes("bom dia") || t.includes("boa tarde") || t.includes("boa noite") || t.includes("oi")) {
+                return "Olá. Sou o assistente MZLINK. Pergunta-me sobre Pagamento Protegido, taxas, como comprar, como vender, disputas ou Modo Premium.";
+            }
+            return "Não encontrei resposta automática para isso. Fala diretamente com a equipa MZLINK no WhatsApp para te ajudarmos.";
+        }
+
+        function adicionarBotaoWhatsAppSuporte() {
+            if (!chatHistorico || document.getElementById("btnSuporteWhatsApp")) return;
+            const wrap = document.createElement("div");
+            wrap.style.cssText = "align-self: flex-start; margin-top:4px;";
+            wrap.innerHTML = '<a id="btnSuporteWhatsApp" href="https://wa.me/258852337913?text=' + encodeURIComponent("Olá equipa MZLINK, preciso de ajuda no suporte.") + '" target="_blank" rel="noopener" style="display:inline-block; background:#25D366; color:#fff; font-weight:700; padding:10px 16px; border-radius:999px; font-size:0.85rem; text-decoration:none;">Falar com a Equipa no WhatsApp</a>';
+            chatHistorico.appendChild(wrap);
+            chatHistorico.scrollTop = chatHistorico.scrollHeight;
+        }
+
+        function enviarMensagemIA() {
+            const texto = chatInput.value.trim();
+            if (!texto) return;
             const textoLimpo = escapeHTML(texto);
             chatHistorico.innerHTML += `<div style="align-self: flex-end; background: var(--dark-green); color: #fff; padding: 12px 16px; border-radius: 12px 12px 0 12px; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${textoLimpo}</div>`;
-            chatInput.value = ""; chatHistorico.scrollTop = chatHistorico.scrollHeight;
-            historicoChat.push("Cliente: " + texto);
-            const idPensar = "pensar_" + Date.now();
-            chatHistorico.innerHTML += `<div id="${idPensar}" style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; color: var(--text-muted);">A processar...</div>`;
+            chatInput.value = "";
             chatHistorico.scrollTop = chatHistorico.scrollHeight;
-            try {
-                const response = await fetch(MZ.url + "/functions/v1/ai-support", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "apikey": MZ.key },
-                    body: JSON.stringify({ mensagem: texto, historico: historicoChat.join("\n") })
-                });
-                if (!response.ok) { const raw = await response.text(); throw new Error("HTTP " + response.status + " — " + raw.substring(0, 100)); }
-                const dados = await response.json();
-                document.getElementById(idPensar).remove();
-                const respostaLimpa = escapeHTML(dados.resposta || "Sem resposta.");
-                historicoChat.push("MZBot: " + dados.resposta);
-                chatHistorico.innerHTML += `<div style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${respostaLimpa}</div>`;
+
+            const resposta = respostaLocalMZBot(texto);
+            setTimeout(function () {
+                chatHistorico.innerHTML += `<div style="align-self: flex-start; background: var(--surface); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.9rem; line-height: 1.5;">${escapeHTML(resposta)}</div>`;
+                adicionarBotaoWhatsAppSuporte();
                 chatHistorico.scrollTop = chatHistorico.scrollHeight;
-            } catch (erro) {
-                console.error(erro);
-                document.getElementById(idPensar).remove();
-                chatHistorico.innerHTML += `<div style="align-self: flex-start; background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 12px 12px 12px 0; max-width: 85%; font-size: 0.8rem; font-family: monospace;">ERRO: ${erro.message}</div>`;
-            }
+            }, 200);
         }
+
         btnEnviarChat?.addEventListener('click', enviarMensagemIA);
         chatInput?.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensagemIA(); });
     </script>
