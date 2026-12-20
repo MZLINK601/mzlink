@@ -13,40 +13,753 @@
   <link rel="stylesheet" href="premium.css">
 
   <style>
-    .cartao-vip-seccao { display: none; justify-content: center; margin: 40px auto 20px; padding: 0 15px; }
-    .card-vip { width: 100%; max-width: 380px; height: 230px; background: radial-gradient(circle at 10% 20%, #2a2a2a 0%, #0a0a0a 90%); border-radius: 16px; position: relative; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.1); display: flex; flex-direction: column; justify-content: space-between; padding: 25px 30px; box-sizing: border-box; border: 1px solid #333; transition: transform 0.4s ease, box-shadow 0.4s ease; }
-    .card-vip::before { content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.15), transparent); transform: skewX(-25deg); animation: brilhoCartao 4s infinite; pointer-events: none; }
-    @keyframes brilhoCartao { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
-    .card-vip:hover { transform: translateY(-5px) rotateX(5deg) rotateY(-5deg); box-shadow: 0 30px 50px rgba(0,0,0,0.9), 0 0 30px rgba(212, 175, 55, 0.3); }
-    .costura-vip { position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 1.5px dashed rgba(212, 175, 55, 0.4); border-radius: 12px; pointer-events: none; }
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-card: #f5f5f5;
+      --border: #eaeaea;
+      --text: #1a1a1a;
+      --text-muted: #666666;
+      --gold: #d4af37;
+      --gold-light: #f3dc8a;
+      --green: #16a34a;
+      --blue: #1E40AF;
+      --dark-green: #112318;
+      --red: #dc2626;
+    }
+
+    body.dark-mode {
+      --bg: #0b0d10;
+      --surface: #16191f;
+      --surface-card: #1e222a;
+      --border: #2a2f38;
+      --text: #f1f5f9;
+      --text-muted: #a1a9b8;
+      --dark-green: #0f1115;
+    }
+
+    .cartao-vip-seccao {
+      display: none;
+      justify-content: center;
+      margin: 36px auto 20px;
+      padding: 0 15px;
+    }
+
+    .card-vip {
+      width: 100%;
+      max-width: 380px;
+      height: 230px;
+      background: radial-gradient(circle at 10% 20%, #2a2a2a 0%, #0a0a0a 90%);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 25px 30px;
+      box-sizing: border-box;
+      border: 1px solid #333;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .card-vip::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 50%; height: 100%;
+      background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.15), transparent);
+      transform: skewX(-25deg);
+      animation: brilhoCartao 4s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes brilhoCartao {
+      0% { left: -100%; }
+      20% { left: 200%; }
+      100% { left: 200%; }
+    }
+
+    .card-vip:hover {
+      transform: translateY(-5px) rotateX(5deg) rotateY(-5deg);
+      box-shadow: 0 30px 50px rgba(0,0,0,0.9), 0 0 30px rgba(212, 175, 55, 0.3);
+    }
+
+    .costura-vip {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px; bottom: 10px;
+      border: 1.5px dashed rgba(212, 175, 55, 0.4);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
     .card-topo { text-align: center; z-index: 2; }
-    .card-logo { font-family: 'Inter', sans-serif; color: #d4af37; font-weight: 900; font-size: 1.2rem; letter-spacing: 4px; text-shadow: 0 2px 5px rgba(212, 175, 55, 0.4); }
+
+    .card-logo {
+      font-family: 'Inter', sans-serif;
+      color: #d4af37;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 4px;
+      text-shadow: 0 2px 5px rgba(212, 175, 55, 0.4);
+    }
+
     .card-meio { text-align: center; z-index: 2; margin-top: -10px; }
-    .texto-bem-vindo { font-family: 'Great Vibes', cursive; font-size: 2.8rem; margin: 0; background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1; text-shadow: 0px 4px 10px rgba(0,0,0,0.5); }
-    .texto-modo { font-family: 'Inter', sans-serif; font-size: 1.1rem; font-weight: 800; color: #ffffff; letter-spacing: 3px; margin: 5px 0 0 0; text-transform: uppercase; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-    .card-base { display: flex; justify-content: space-between; align-items: flex-end; z-index: 2; width: 100%; }
-    .chip-ouro { width: 45px; height: 35px; background: linear-gradient(135deg, #fcf6ba, #bf953f, #b38728); border-radius: 6px; position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5); overflow: hidden; border: 1px solid #aa771c; }
-    .chip-linha-h { position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(0,0,0,0.4); transform: translateY(-50%); }
-    .chip-linha-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(0,0,0,0.4); transform: translateX(-50%); }
-    .chip-centro { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 20px; height: 15px; border: 2px solid rgba(0,0,0,0.4); border-radius: 4px; }
-    .card-info-direita { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .card-status { font-family: 'Inter', sans-serif; font-size: 0.65rem; font-weight: 800; color: #d4af37; letter-spacing: 1px; text-transform: uppercase; }
-    .data-expiracao { display: flex; flex-direction: column; align-items: flex-end; }
-    .data-expiracao span { font-family: 'Inter', sans-serif; font-size: 0.55rem; font-weight: 700; color: #a0a0a0; letter-spacing: 1px; }
-    .data-expiracao strong { font-family: 'Courier New', Courier, monospace; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 1px; }
-    .input-comprovativo { width: 100%; padding: 14px; border-radius: 8px; border: 2px solid #e2e8f0; font-family: inherit; font-size: 1rem; margin-bottom: 5px; margin-top: 5px; box-sizing: border-box; }
+
+    .texto-bem-vindo {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.8rem;
+      margin: 0;
+      background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+      text-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+    }
+
+    .texto-modo {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 3px;
+      margin: 5px 0 0 0;
+      text-transform: uppercase;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .card-base {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 2;
+      width: 100%;
+    }
+
+    .chip-ouro {
+      width: 45px;
+      height: 35px;
+      background: linear-gradient(135deg, #fcf6ba, #bf953f, #b38728);
+      border-radius: 6px;
+      position: relative;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
+      overflow: hidden;
+      border: 1px solid #aa771c;
+    }
+
+    .chip-linha-h {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 2px;
+      background: rgba(0,0,0,0.4);
+      transform: translateY(-50%);
+    }
+
+    .chip-linha-v {
+      position: absolute;
+      top: 0; bottom: 0; left: 50%;
+      width: 2px;
+      background: rgba(0,0,0,0.4);
+      transform: translateX(-50%);
+    }
+
+    .chip-centro {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 20px; height: 15px;
+      border: 2px solid rgba(0,0,0,0.4);
+      border-radius: 4px;
+    }
+
+    .card-info-direita {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .card-status {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #d4af37;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .data-expiracao {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .data-expiracao span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 700;
+      color: #a0a0a0;
+      letter-spacing: 1px;
+    }
+
+    .data-expiracao strong {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 1px;
+    }
+
+    /* Header e botoes limpos */
+    .header-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .logo-img { height: 38px; display: block; }
+
+    .saudacao {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-card);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    nav button, nav a.btn-nav {
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    nav button.btn-premium, nav a.btn-premium {
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      color: #0b0d10;
+      border-color: transparent;
+    }
+
+    nav button svg, nav a.btn-nav svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Hero */
+    .premium-hero {
+      background: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.10), transparent 55%), var(--bg);
+      padding: 46px 18px 38px;
+      text-align: center;
+    }
+
+    .premium-hero-content {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .badge-dourado {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      color: #0b0d10;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 7px 16px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .badge-dourado svg { width: 14px; height: 14px; }
+
+    .premium-hero h1 {
+      font-family: 'Playfair Display', 'Inter', serif;
+      font-size: clamp(1.8rem, 5vw, 2.7rem);
+      line-height: 1.15;
+      margin: 0 0 14px;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .texto-dourado {
+      color: #b38728;
+      background: linear-gradient(135deg, #d4af37, #f3dc8a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    body.dark-mode .texto-dourado {
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .premium-hero p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin: 0 auto 22px;
+      max-width: 520px;
+    }
+
+    .btn-ouro {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      color: #0b0d10;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 13px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(212,175,55,0.3);
+    }
+
+    /* Planos */
+    .planos-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+    }
+
+    .titulo-seccao {
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .planos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .plano-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .plano-destaque {
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(212,175,55,0.14);
+    }
+
+    .fita-premium {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      color: #0b0d10;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .plano-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .plano-preco {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 14px;
+    }
+
+    .plano-preco .mt { font-size: 0.9rem; }
+    .plano-preco .periodo { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+
+    .plano-lista {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .plano-lista li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.35;
+    }
+
+    .plano-lista li.ok::before {
+      content: "";
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      background: var(--green);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+
+    .plano-lista li.no {
+      color: var(--text-muted);
+    }
+
+    .plano-lista li.no::before {
+      content: "—";
+      color: var(--red);
+      font-weight: 800;
+      width: 15px;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .btn-plano-basico, .btn-plano-ouro {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      text-decoration: none;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
+
+    .btn-plano-basico {
+      background: var(--surface-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-plano-ouro {
+      background: linear-gradient(135deg, #f3dc8a, #d4af37);
+      color: #0b0d10;
+      border: none;
+    }
+
+    /* Pagamento */
+    .pagamento-seccao {
+      padding: 10px 16px 44px;
+      background: var(--bg);
+    }
+
+    .pagamento-box {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.06);
+    }
+
+    .pagamento-topo {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .icone-coroa {
+      display: inline-flex;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(212,175,55,0.14);
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .icone-coroa svg {
+      width: 24px;
+      height: 24px;
+      stroke: #d4af37;
+    }
+
+    .pagamento-topo h2 {
+      margin: 0 0 6px;
+      font-family: 'Playfair Display', serif;
+      color: var(--text);
+      font-size: 1.35rem;
+    }
+
+    .pagamento-topo .sub {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .preco-destaque {
+      text-align: center;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--green);
+      margin: 10px 0 16px;
+    }
+
+    .metodo-pagamento {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .metodo-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .metodo-logo.mpesa { background: #dc2626; }
+    .metodo-logo.emola { background: #1E40AF; }
+
+    .metodo-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metodo-info strong {
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .metodo-info small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-copiar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-copiar svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+    }
+
+    .passos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 14px 0 18px;
+    }
+
+    .passo {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.65rem;
+      text-align: center;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.25;
+    }
+
+    .passo span {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--dark-green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .caixa-dica {
+      background: var(--surface-card);
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin: 8px 0 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .caixa-dica strong { color: var(--text); }
+
+    .input-comprovativo {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin: 5px 0;
+      box-sizing: border-box;
+    }
+
+    .label-campo {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .msg-validacao {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin: 4px 0;
+      min-height: 18px;
+    }
+
+    .btn-whatsapp-enviar {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      background: #25D366;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+    }
+
+    .btn-whatsapp-enviar svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+
+    .nota-seguranca {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 12px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .nota-seguranca svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+    }
+
+    .rodape {
+      text-align: center;
+      padding: 22px 16px;
+      background: var(--dark-green);
+      color: #a1a9b8;
+      font-size: 0.78rem;
+    }
+
+    @media (max-width: 480px) {
+      .passos { grid-template-columns: repeat(2, 1fr); }
+      .card-vip { height: 215px; padding: 20px 22px; }
+      .texto-bem-vindo { font-size: 2.4rem; }
+    }
   </style>
 </head>
-<body>
+
+  <body>
 
   <header>
     <div class="header-topo">
-        <a href="index.html" class="logo-header"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
-        <span class="saudacao">Olá, <span id="nomeUserTopo">...</span> <span data-badge-premium></span></span>
+      <a href="index.html" class="logo-header"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+      <span class="saudacao">Olá, <span id="nomeUserTopo">...</span> <span data-badge-premium></span></span>
     </div>
     <nav>
-        <button onclick="location.href='premium.html'" class="btn-premium">⭐ Premium</button>
-        <button onclick="location.href='login.html'">Entrar</button>
+      <button onclick="location.href='premium.html'" class="btn-premium">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-1.5 11h-15L3 7z"/><path d="M5.5 18h13"/></svg>
+        Premium
+      </button>
+      <button onclick="location.href='publicar.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Publicar
+      </button>
+      <button onclick="location.href='perfil.html'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Perfil
+      </button>
     </nav>
   </header>
 
@@ -54,12 +767,22 @@
     <div class="card-vip">
       <div class="costura-vip"></div>
       <div class="card-topo"><span class="card-logo">MZLINK</span></div>
-      <div class="card-meio"><p class="texto-bem-vindo">bem-vindo</p><p class="texto-modo">MODO PREMIUM</p></div>
+      <div class="card-meio">
+        <p class="texto-bem-vindo">bem-vindo</p>
+        <p class="texto-modo">MODO PREMIUM</p>
+      </div>
       <div class="card-base">
-        <div class="chip-ouro"><div class="chip-linha-h"></div><div class="chip-linha-v"></div><div class="chip-centro"></div></div>
+        <div class="chip-ouro">
+          <div class="chip-linha-h"></div>
+          <div class="chip-linha-v"></div>
+          <div class="chip-centro"></div>
+        </div>
         <div class="card-info-direita">
-          <div class="data-expiracao"><span>VÁLIDO ATÉ</span><strong id="dataExpiracaoCard">--/--/----</strong></div>
-          <span class="card-status">MEMBRO 🇲🇿</span>
+          <div class="data-expiracao">
+            <span>VÁLIDO ATÉ</span>
+            <strong id="dataExpiracaoCard">--/--/----</strong>
+          </div>
+          <span class="card-status">MEMBRO MZ</span>
         </div>
       </div>
     </div>
@@ -67,10 +790,13 @@
 
   <section class="premium-hero">
     <div class="premium-hero-content">
-      <span class="badge-dourado">⭐ Conta Premium</span>
-      <h1>Vende <span class="texto-dourado">3× mais</span> com o MZLINK Premium</h1>
-      <p>Mais fotos, mais destaque, mais clientes. Feito para quem leva o negócio a sério. 🇲🇿</p>
-      <a href="#pagamento" class="btn-ouro" id="btnHeroPremium">Quero ser Premium →</a>
+      <span class="badge-dourado">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Conta Premium
+      </span>
+      <h1>Mais visibilidade para o teu negócio com o <span class="texto-dourado">MZLINK Premium</span></h1>
+      <p>Mais fotos, destaque nas pesquisas e selo PREMIUM na tua loja. Feito para quem leva o negócio a sério.</p>
+      <a href="#pagamento" class="btn-ouro" id="btnHeroPremium">Quero ser Premium</a>
     </div>
   </section>
 
@@ -78,28 +804,34 @@
     <h2 class="titulo-seccao">Escolhe o teu plano</h2>
     <div class="planos-grid">
       <article class="plano-card">
-        <header><h3>Básico</h3><p class="plano-preco">Grátis</p></header>
+        <header>
+          <h3>Básico</h3>
+          <p class="plano-preco">Grátis</p>
+        </header>
         <ul class="plano-lista">
           <li class="ok">Até <strong>4 fotos</strong> por anúncio</li>
-          <li class="ok">Até <strong>3 anúncios</strong> ativos</li>
+          <li class="ok">Publicação de anúncios</li>
           <li class="ok">Contacto por WhatsApp</li>
-          <li class="no">Sem destaque na busca</li>
-          <li class="no">Sem selo verificado</li>
-          <li class="no">Sem estatísticas</li>
+          <li class="no">Sem destaque na pesquisa</li>
+          <li class="no">Sem selo PREMIUM</li>
+          <li class="no">Sem prioridade no suporte</li>
         </ul>
         <button id="btnPlanoBasico" class="btn-plano-basico" disabled>Plano atual</button>
       </article>
 
       <article class="plano-card plano-destaque">
         <span class="fita-premium">MAIS ESCOLHIDO</span>
-        <header><h3>⭐ Premium</h3><p class="plano-preco"><span class="valor">49</span><span class="mt">MT</span><span class="periodo">/mês</span></p></header>
+        <header>
+          <h3>Premium</h3>
+          <p class="plano-preco"><span class="valor">49</span> <span class="mt">MT</span><span class="periodo">/mês</span></p>
+        </header>
         <ul class="plano-lista">
           <li class="ok">Até <strong>20 fotos</strong> por anúncio</li>
-          <li class="ok"><strong>Anúncios ilimitados</strong></li>
-          <li class="ok"><strong>Destaque na busca</strong> 🔝</li>
-          <li class="ok">Selo <strong>Verificado ✔️</strong></li>
-          <li class="ok">Estatísticas dos anúncios</li>
-          <li class="ok">Suporte prioritário</li>
+          <li class="ok"><strong>Destaque na pesquisa</strong></li>
+          <li class="ok">Selo <strong>PREMIUM</strong> na loja e anúncios</li>
+          <li class="ok">Prioridade no suporte (resposta em 24h)</li>
+          <li class="ok">Loja própria com link para partilhar</li>
+          <li class="ok">Taxa MZLINK mantida: 4% (máx. 500 MT)</li>
         </ul>
         <a href="#pagamento" class="btn-plano-ouro" id="btnPlanoPremium">Ativar Premium</a>
       </article>
@@ -109,7 +841,9 @@
   <section class="pagamento-seccao" id="pagamento">
     <div class="pagamento-box">
       <div class="pagamento-topo">
-        <span class="icone-coroa">👑</span>
+        <span class="icone-coroa">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-1.5 11h-15L3 7z"/><path d="M5.5 18h13"/></svg>
+        </span>
         <h2 id="tituloPagamento">Ativar Conta Premium</h2>
         <p class="sub" id="subPagamento">Paga por <strong>M-Pesa</strong> ou <strong>e-Mola</strong> e insere o comprovativo abaixo.</p>
       </div>
@@ -118,47 +852,57 @@
       <div class="metodo-pagamento">
         <div class="metodo-logo mpesa">M-P</div>
         <div class="metodo-info"><strong id="numMpesa">—</strong><small id="nomeMpesa">—</small></div>
-        <button class="btn-copiar" data-copiar="numMpesa">📋 Copiar</button>
+        <button type="button" class="btn-copiar" data-copiar="numMpesa">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
       </div>
 
       <div class="metodo-pagamento">
         <div class="metodo-logo emola">e-M</div>
         <div class="metodo-info"><strong id="numEmola">—</strong><small id="nomeEmola">—</small></div>
-        <button class="btn-copiar" data-copiar="numEmola">📋 Copiar</button>
+        <button type="button" class="btn-copiar" data-copiar="numEmola">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar
+        </button>
       </div>
 
       <div class="passos">
         <div class="passo"><span>1</span> Faz o pagamento</div>
         <div class="passo"><span>2</span> Guarda o comprovativo</div>
         <div class="passo"><span>3</span> Envia por WhatsApp</div>
-        <div class="passo"><span>4</span> Conta ativada ✅</div>
+        <div class="passo"><span>4</span> Conta ativada</div>
       </div>
 
-      <div style="margin-top: 20px; text-align: left;">
-        <label style="font-size: 0.9rem; font-weight: 800; color: #0f1115;">Cola aqui o SMS do M-Pesa/e-Mola</label>
-        
-        <div style="background: #f8f9fb; border: 1.5px dashed #cbd5e1; border-radius: 8px; padding: 12px; margin: 8px 0 12px 0;">
-            <p style="margin: 0; font-size: 0.75rem; color: #475569; line-height: 1.5;">
-                💡 <strong>Dica:</strong> Podes copiar a mensagem inteira ou só o código. O sistema trata do resto!<br><br>
-                <em>Ex: Confirmado <strong>DKE5MBZEFC</strong>. Transferiste 49.00MT...</em>
-            </p>
+      <div>
+        <label class="label-campo" for="inputComprovativo">Cola aqui o SMS do M-Pesa/e-Mola</label>
+
+        <div class="caixa-dica">
+          <strong>Dica:</strong> Podes copiar a mensagem inteira ou só o código. O sistema trata do resto.<br><br>
+          <em>Ex: Confirmado <strong>DKE5MBZEFC</strong>. Transferiste 49.00MT...</em>
         </div>
 
         <input type="text" id="inputComprovativo" class="input-comprovativo" placeholder="Cola o SMS completo ou só o código aqui...">
-        <p id="msgCodigoDetetado" style="text-align: center; font-weight: bold; font-size: 0.85rem; margin-top: 5px; color: #16a34a;"></p>
-        <p id="msgPedido" style="text-align: center; font-weight: bold; font-size: 0.85rem; margin-top: 5px; color: red;"></p>
+        <p id="msgCodigoDetetado" class="msg-validacao"></p>
+        <p id="msgPedido" class="msg-validacao"></p>
       </div>
 
-      <button id="btnEnviarPedido" class="btn-whatsapp" style="border: none; cursor: pointer; width: 100%; font-family: inherit;">📲 Enviar Comprovativo e Pedir Premium</button>
-      <p class="nota-seguranca">🔒 O teu pedido será analisado pela equipa MZLINK.</p>
+      <button type="button" id="btnEnviarPedido" class="btn-whatsapp-enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Enviar Comprovativo e Pedir Premium
+      </button>
+      <p class="nota-seguranca">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        O teu pedido será analisado pela equipa MZLINK.
+      </p>
     </div>
   </section>
 
-  <footer class="rodape"><p>© 2026 MZLINK — Encontre, Compare, Resolva. 🇲🇿</p></footer>
+  <footer class="rodape"><p>© 2026 MZLINK — Encontre, Compare, Resolva.</p></footer>
 
-    <script src="sessao.js" charset="UTF-8"></script>
+      <script src="sessao.js" charset="UTF-8"></script>
   <script src="header.js"></script>
-  
+
   <script>
     const PAGAMENTO_CONFIG = {
       mpesa:    { numero: "852337913", nome: "AMÓS ELDIO" },
@@ -174,169 +918,232 @@
     function limparNumero(n) { return String(n).replace(/\D/g, '').replace(/^258/, ''); }
     function formatarNumero(n) { return limparNumero(n).replace(/^(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3'); }
 
-    // Preencher os números e ativar os botões de copiar
+    function premiumEstaAtivo(premiumAte) {
+      if (!premiumAte) return false;
+      var str = String(premiumAte);
+      if (str.length <= 10) str += "T23:59:59";
+      var d = new Date(str);
+      if (isNaN(d.getTime())) return false;
+      return d >= new Date();
+    }
+
+    // Preencher números e preço
     document.getElementById('numMpesa').textContent = formatarNumero(PAGAMENTO_CONFIG.mpesa.numero);
     document.getElementById('nomeMpesa').textContent = 'Nome: ' + PAGAMENTO_CONFIG.mpesa.nome;
     document.getElementById('numEmola').textContent = formatarNumero(PAGAMENTO_CONFIG.emola.numero);
     document.getElementById('nomeEmola').textContent = 'Nome: ' + PAGAMENTO_CONFIG.emola.nome;
     document.getElementById('preco').textContent = PAGAMENTO_CONFIG.preco;
 
+    // Botões copiar
     document.querySelectorAll('[data-copiar]').forEach(botao => {
-        botao.addEventListener('click', function () {
-          const id = botao.getAttribute('data-copiar');
-          const numero = id === 'numMpesa' ? limparNumero(PAGAMENTO_CONFIG.mpesa.numero) : limparNumero(PAGAMENTO_CONFIG.emola.numero);
-          navigator.clipboard.writeText(numero).then(() => {
-            const original = botao.innerHTML;
-            botao.innerHTML = '✅ Copiado!';
-            setTimeout(() => { botao.innerHTML = original; }, 2000);
-          });
+      botao.addEventListener('click', function () {
+        const id = botao.getAttribute('data-copiar');
+        const numero = id === 'numMpesa'
+          ? limparNumero(PAGAMENTO_CONFIG.mpesa.numero)
+          : limparNumero(PAGAMENTO_CONFIG.emola.numero);
+
+        navigator.clipboard.writeText(numero).then(() => {
+          const original = botao.innerHTML;
+          botao.textContent = 'Copiado';
+          setTimeout(() => { botao.innerHTML = original; }, 1800);
         });
+      });
     });
 
-    // ===== 1. EXTRATOR E VALIDADOR DE SMS =====
+    // 1. Extrator de SMS
     document.getElementById('inputComprovativo').addEventListener('input', function() {
-        const texto = this.value.trim();
-        const msg = document.getElementById('msgCodigoDetetado');
-        
-        const regexMpesa = /(?:Confirmado|ID|TxID|Ref)\s*([A-Z0-9]{9,10})/i;
-        const matchMpesa = texto.match(regexMpesa);
-        const regexEmola = /\b\d{10}\b/;
-        const matchEmola = texto.match(regexEmola);
+      const texto = this.value.trim();
+      const msg = document.getElementById('msgCodigoDetetado');
 
-        let codigo = null;
-        let valido = false;
+      const regexMpesa = /(?:Confirmado|ID|TxID|Ref)\s*([A-Z0-9]{9,10})/i;
+      const matchMpesa = texto.match(regexMpesa);
+      const regexEmola = /\b\d{10}\b/;
+      const matchEmola = texto.match(regexEmola);
 
-        // Se o utilizador colou APENAS o código (sem espaços ou texto extra)
-        const apenasCodigo = /^[A-Z0-9]{9,10}$/i.test(texto);
+      let codigo = null;
+      let valido = false;
+      const apenasCodigo = /^[A-Z0-9]{9,10}$/i.test(texto);
 
-        if (apenasCodigo) {
-            codigo = texto.toUpperCase();
-            valido = true; // Confia no código, pois o utilizador colou só ele
-        } else if (matchMpesa && matchMpesa[1]) {
-            codigo = matchMpesa[1].toUpperCase();
-            if (texto.includes(PAGAMENTO_CONFIG.mpesa.numero) || texto.toUpperCase().includes(PAGAMENTO_CONFIG.mpesa.nome.split(' ')[0])) valido = true;
-        } else if (matchEmola && matchEmola[0]) {
-            codigo = matchEmola[0];
-            if (texto.includes(PAGAMENTO_CONFIG.emola.numero) || texto.toUpperCase().includes(PAGAMENTO_CONFIG.emola.nome.split(' ')[0])) valido = true;
-        }
+      if (apenasCodigo) {
+        codigo = texto.toUpperCase();
+        valido = true;
+      } else if (matchMpesa && matchMpesa[1]) {
+        codigo = matchMpesa[1].toUpperCase();
+        if (texto.includes(PAGAMENTO_CONFIG.mpesa.numero) || texto.toUpperCase().includes(PAGAMENTO_CONFIG.mpesa.nome.split(' ')[0])) valido = true;
+      } else if (matchEmola && matchEmola[0]) {
+        codigo = matchEmola[0];
+        if (texto.includes(PAGAMENTO_CONFIG.emola.numero) || texto.toUpperCase().includes(PAGAMENTO_CONFIG.emola.nome.split(' ')[0])) valido = true;
+      }
 
-        if (codigo) {
-            this.value = codigo; 
-            if (valido) {
-                msg.innerText = "✅ Código detetado com sucesso!";
-                msg.style.color = "#16a34a";
-            } else {
-                msg.innerText = "⚠️ Pagamento para outro número! Verifica.";
-                msg.style.color = "#dc2626";
-            }
+      if (codigo) {
+        this.value = codigo;
+        if (valido) {
+          msg.innerText = "Código detetado com sucesso.";
+          msg.style.color = "#16a34a";
         } else {
-            msg.innerText = "";
+          msg.innerText = "Atenção: pagamento para outro número. Verifica.";
+          msg.style.color = "#dc2626";
         }
+      } else {
+        msg.innerText = "";
+      }
     });
 
-    // ===== 2. VERIFICAR SE JÁ É PREMIUM =====
+    // 2. Verificar se já é Premium (com validação de data)
     document.addEventListener("DOMContentLoaded", async function() {
       const dataElement = document.getElementById("dataExpiracaoCard");
       const seccaoCartao = document.querySelector(".cartao-vip-seccao");
-      
+
       let sessao = null;
       try { sessao = JSON.parse(localStorage.getItem(CHAVE)); } catch(e) {}
       if (!sessao || !sessao.access_token) return;
 
       try {
-        const resUser = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } });
-        if(!resUser.ok) return;
+        const resUser = await fetch(SUPABASE_URL + "/auth/v1/user", {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token }
+        });
+        if (!resUser.ok) return;
         const user = await resUser.json();
-        
-        const resPerfil = await fetch(SUPABASE_URL + "/rest/v1/profissionais?user_id=eq." + encodeURIComponent(user.id) + "&categoria=eq.loja&select=plano,premium_ate", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } });
+
+        const resPerfil = await fetch(
+          SUPABASE_URL + "/rest/v1/profissionais?user_id=eq." + encodeURIComponent(user.id) +
+          "&categoria=eq.loja&select=plano,premium_ate",
+          { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } }
+        );
         const dadosPerfil = await resPerfil.json();
 
         if (dadosPerfil.length > 0) {
-          const isPremium = dadosPerfil[0].plano === 'premium';
+          const isPremiumAtivo = dadosPerfil[0].plano === 'premium' && premiumEstaAtivo(dadosPerfil[0].premium_ate);
           const btnBasico = document.getElementById("btnPlanoBasico");
           const btnPremium = document.getElementById("btnPlanoPremium");
           const btnHeroPremium = document.getElementById("btnHeroPremium");
-          
-          if (isPremium && dadosPerfil[0].premium_ate) {
-            if (seccaoCartao) seccaoCartao.style.display = "flex";
-            const d = new Date(dadosPerfil[0].premium_ate);
-            if (dataElement) dataElement.innerText = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth()+1).padStart(2, '0')}/${d.getFullYear()}`;
 
-            if (btnPremium) { btnPremium.innerText = "🔄 Renovar Premium"; btnPremium.style.background = "#1E40AF"; btnPremium.style.color = "#fff"; }
-            if (btnHeroPremium) { btnHeroPremium.innerText = "🔄 Renovar Premium"; }
-            if (btnBasico) { 
-                btnBasico.innerText = "Mudar para Básico"; 
-                btnBasico.disabled = false; 
-                btnBasico.style.background = "#fff"; btnBasico.style.color = "#dc2626"; btnBasico.style.border = "2px solid #dc2626";
-                btnBasico.onclick = () => alert("Para voltar ao Básico, contacta o suporte.");
+          if (isPremiumAtivo) {
+            if (seccaoCartao) seccaoCartao.style.display = "flex";
+            const str = String(dadosPerfil[0].premium_ate);
+            const d = new Date(str.length <= 10 ? str + "T12:00:00" : str);
+            if (dataElement) {
+              dataElement.innerText =
+                String(d.getDate()).padStart(2, '0') + '/' +
+                String(d.getMonth() + 1).padStart(2, '0') + '/' +
+                d.getFullYear();
             }
-            
+
+            if (btnPremium) {
+              btnPremium.innerText = "Renovar Premium";
+              btnPremium.style.background = "#1E40AF";
+              btnPremium.style.color = "#fff";
+            }
+            if (btnHeroPremium) btnHeroPremium.innerText = "Renovar Premium";
+
+            if (btnBasico) {
+              btnBasico.innerText = "Mudar para Básico";
+              btnBasico.disabled = false;
+              btnBasico.onclick = () => alert("Para voltar ao Básico, contacta o suporte.");
+            }
+
             document.getElementById("tituloPagamento").innerText = "Renovar Conta Premium";
-            document.getElementById("subPagamento").innerHTML = "A sua conta já é Premium! Faça um novo pagamento para adicionar <strong>+30 dias</strong>.";
+            document.getElementById("subPagamento").innerHTML = "A tua conta já é Premium. Faz um novo pagamento para adicionar <strong>+30 dias</strong>.";
           } else {
-            if (btnBasico) btnBasico.innerText = "Plano Atual";
+            if (btnBasico) btnBasico.innerText = "Plano atual";
           }
         }
-      } catch (e) { console.error("Erro:", e); }
+      } catch (e) {
+        console.error("Erro:", e);
+      }
     });
 
-    // ===== 3. ENVIAR COMPROVATIVO =====
+    // 3. Enviar comprovativo
     document.getElementById("btnEnviarPedido").addEventListener("click", async function(e) {
       e.preventDefault();
       const comprovativo = document.getElementById("inputComprovativo").value.trim();
       const msg = document.getElementById("msgPedido");
-      const msgDeteção = document.getElementById('msgCodigoDetetado');
-      
+      const msgDeteccao = document.getElementById('msgCodigoDetetado');
+
       let sessao = null;
       try { sessao = JSON.parse(localStorage.getItem(CHAVE)); } catch(e) {}
 
       if (!sessao || !sessao.access_token) {
-        msg.style.color = "red"; msg.textContent = "Faz login para pedir o Premium!";
-        setTimeout(() => window.location.href = "login.html", 2000); return;
+        msg.style.color = "red";
+        msg.textContent = "Faz login para pedir o Premium.";
+        setTimeout(() => window.location.href = "login.html", 1800);
+        return;
       }
 
       if (!comprovativo) {
-        msg.style.color = "red"; msg.textContent = "Cola o SMS ou o código do comprovativo."; return;
+        msg.style.color = "red";
+        msg.textContent = "Cola o SMS ou o código do comprovativo.";
+        return;
       }
 
-      if (msgDeteção.style.color === 'rgb(220, 38, 38)') {
-          alert("❌ Erro: O comprovativo não foi enviado para o número do MZLINK.");
-          return;
+      if (msgDeteccao.style.color === 'rgb(220, 38, 38)') {
+        alert("Erro: o comprovativo não foi enviado para o número do MZLINK.");
+        return;
       }
 
-      this.textContent = "A registar..."; this.disabled = true;
-      msg.style.color = "#667085"; msg.textContent = "";
+      this.textContent = "A registar...";
+      this.disabled = true;
+      msg.style.color = "#667085";
+      msg.textContent = "";
 
       try {
-        const resUser = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } });
+        const resUser = await fetch(SUPABASE_URL + "/auth/v1/user", {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token }
+        });
         const userData = await resUser.json();
-        
-        const resPerfil = await fetch(SUPABASE_URL + "/rest/v1/profissionais?user_id=eq." + userData.id + "&categoria=eq.loja&limit=1", { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } });
+
+        const resPerfil = await fetch(
+          SUPABASE_URL + "/rest/v1/profissionais?user_id=eq." + userData.id + "&categoria=eq.loja&limit=1",
+          { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token } }
+        );
         const dados = await resPerfil.json();
         const nomeLoja = (dados.length > 0) ? dados[0].nome : "Sem nome";
 
         const resPedido = await fetch(SUPABASE_URL + "/rest/v1/pedidos_premium", {
           method: "POST",
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: userData.id, nome_loja: nomeLoja, numero_comprovativo: comprovativo, status: "pendente" })
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: "Bearer " + sessao.access_token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            user_id: userData.id,
+            nome_loja: nomeLoja,
+            numero_comprovativo: comprovativo,
+            status: "pendente"
+          })
         });
 
         if (resPedido.ok) {
-          msg.style.color = "green"; msg.textContent = "Pedido enviado! A abrir o WhatsApp...";
+          msg.style.color = "green";
+          msg.textContent = "Pedido enviado. A abrir o WhatsApp...";
+
           setTimeout(() => {
-            const textoZap = "Olá Equipa MZLINK! Quero ativar/renovar o Premium. 👑\n\n🏪 Nome da Loja: *" + nomeLoja + "*\n📧 E-mail: *" + userData.email + "*\n🧾 Nº do Comprovativo: *" + comprovativo + "*\n\nVou enviar a foto agora!";
+            const textoZap =
+              "Olá Equipa MZLINK. Quero ativar ou renovar o Premium.\n\n" +
+              "Nome da Loja: " + nomeLoja + "\n" +
+              "E-mail: " + userData.email + "\n" +
+              "Nº do Comprovativo: " + comprovativo + "\n\n" +
+              "Vou enviar a foto agora.";
+
             window.open("https://wa.me/" + PAGAMENTO_CONFIG.whatsapp + "?text=" + encodeURIComponent(textoZap), "_blank");
-            this.textContent = "📲 Enviar Comprovativo"; this.disabled = false;
-            document.getElementById("inputComprovativo").value = ""; msgDeteção.innerText = "";
-            msg.textContent = "Pedido registado! Envia a foto no WhatsApp.";
-          }, 1500);
+            this.textContent = "Enviar Comprovativo e Pedir Premium";
+            this.disabled = false;
+            document.getElementById("inputComprovativo").value = "";
+            msgDeteccao.innerText = "";
+            msg.textContent = "Pedido registado. Envia a foto no WhatsApp.";
+          }, 1400);
         } else {
-          msg.style.color = "red"; msg.textContent = "Erro ao registar pedido.";
-          this.textContent = "📲 Enviar Comprovativo"; this.disabled = false;
+          msg.style.color = "red";
+          msg.textContent = "Erro ao registar pedido.";
+          this.textContent = "Enviar Comprovativo e Pedir Premium";
+          this.disabled = false;
         }
       } catch (err) {
-        msg.style.color = "red"; msg.textContent = "Erro de ligação.";
-        this.textContent = "📲 Enviar Comprovativo"; this.disabled = false;
+        msg.style.color = "red";
+        msg.textContent = "Erro de ligação.";
+        this.textContent = "Enviar Comprovativo e Pedir Premium";
+        this.disabled = false;
       }
     });
   </script>
