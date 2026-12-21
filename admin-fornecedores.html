@@ -125,7 +125,7 @@
 
     .bloco-oculto { display: none !important; }
 
-    /* Fornecedores */
+    /* Fornecedores e Afiliados */
     .forn-item {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -315,6 +315,16 @@
         </div>
       </section>
 
+      <!-- Afiliados -->
+      <section class="mz-card">
+        <h2>Afiliados (Vender sem Stock)</h2>
+        <p class="sub">Ativa ou desativa afiliados. Só afiliados ativos podem gerar links de 7 dias e ver comissões.</p>
+        <p id="msgAfiliadosAdmin" class="mz-msg"></p>
+        <div id="listaAfiliadosAdmin">
+          <p class="sub">A carregar afiliados...</p>
+        </div>
+      </section>
+
       <button type="button" id="btnRecarregarAdmin" class="mz-btn mz-btn-outline mz-btn-full">Atualizar dados</button>
 
     </div>
@@ -323,5 +333,6 @@
 
   <script src="sessao.js"></script>
   <script src="admin-fornecedores.js?v=1"></script>
+  <script src="admin-afiliados.js?v=1"></script>
 </body>
 </html>
