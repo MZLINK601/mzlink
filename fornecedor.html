@@ -305,3 +305,167 @@
     }
   </style>
 </head>
+
+  <body>
+
+  <header class="forn-header">
+    <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+    <a href="index.html" class="btn-voltar-topo">Voltar ao site</a>
+  </header>
+
+  <main class="forn-main">
+
+    <!-- 1. Ecrã de carregamento -->
+    <section id="telaCarregando" class="mz-card">
+      <h2>A carregar...</h2>
+      <p class="sub">A verificar a tua sessão MZLINK.</p>
+    </section>
+
+    <!-- 2. Primeiro acesso: criar ficha de fornecedor (fica inativo) -->
+    <section id="telaRegistoFornecedor" class="mz-card bloco-oculto">
+      <h2>Registo de Fornecedor</h2>
+      <p class="sub">É o teu primeiro acesso como fornecedor. Preenche os dados da tua loja. A conta fica pendente até o Admin MZLINK ativar.</p>
+
+      <div class="aviso-amarelo">
+        O registo não é aberto ao público. Só fornecedores aprovados pelo Admin podem publicar produtos.
+      </div>
+
+      <form id="formRegistoFornecedor">
+        <label class="mz-label" for="regNomeLoja">Nome da loja / negócio</label>
+        <input type="text" id="regNomeLoja" class="mz-input" placeholder="Ex: Loja do Bairro" required maxlength="80">
+
+        <label class="mz-label" for="regZona">Zona de entrega</label>
+        <select id="regZona" class="mz-select" required>
+          <option value="">Escolhe a zona</option>
+          <option value="Maputo">Maputo</option>
+          <option value="Matola">Matola</option>
+        </select>
+
+        <button type="submit" id="btnCriarFornecedor" class="mz-btn mz-btn-primary">
+          Enviar pedido de fornecedor
+        </button>
+        <p id="msgRegisto" class="mz-msg"></p>
+      </form>
+    </section>
+
+    <!-- 3. Conta criada mas ainda inativa -->
+    <section id="telaPendente" class="mz-card bloco-oculto">
+      <h2>Conta pendente de ativação</h2>
+      <p class="sub">A tua conta de fornecedor (<strong id="pendenteNomeLoja">—</strong> · <span id="pendenteZona">—</span>) foi criada com sucesso. Falta apenas o Admin MZLINK ativar para poderes publicar produtos.</p>
+
+      <div class="aviso-amarelo">
+        Enquanto estiver inativa, não podes publicar produtos nem ver dados. Fala com a equipa para acelerar a ativação.
+      </div>
+
+      <a id="btnWhatsPendente" href="https://wa.me/258852337913?text=Ol%C3%A1%20Equipa%20MZLINK%2C%20acabei%20de%20criar%20a%20minha%20conta%20de%20fornecedor%20e%20gostaria%20de%20ativar." target="_blank" rel="noopener" class="mz-btn mz-btn-whats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        Falar com a Equipa no WhatsApp
+      </a>
+      <button type="button" id="btnAtualizarEstado" class="mz-btn mz-btn-outline" style="margin-top:10px;">
+        Já fui ativado? Atualizar
+      </button>
+    </section>
+
+    <!-- 4. Painel ativo do fornecedor -->
+    <section id="telaPainelAtivo" class="bloco-oculto">
+
+      <div class="mz-card">
+        <div class="loja-topo">
+          <div>
+            <div class="loja-nome" id="painelNomeLoja">—</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="painelEmail">—</div>
+          </div>
+          <span class="pill-zona" id="painelZona">—</span>
+        </div>
+        <p class="sub" style="margin-bottom:0;">Painel do fornecedor. Publica produtos para aprovação do Admin e controla o stock.</p>
+      </div>
+
+      <!-- Aviso se a taxa de entrega ainda não estiver definida -->
+      <div id="avisoTaxa" class="mz-card bloco-oculto" style="border-color: #d97706;">
+        <div class="aviso-amarelo" style="margin-bottom:0;">
+          <strong>Atenção:</strong> O Admin MZLINK ainda não definiu a taxa de entrega para a tua zona (<span id="avisoTaxaZona">—</span>). Podes criar produtos, mas eles não poderão ser aprovados enquanto a taxa não existir.
+        </div>
+      </div>
+
+      <!-- Formulário de novo produto -->
+      <div class="mz-card">
+        <h2>Publicar novo produto</h2>
+        <p class="sub">Define o teu preço. O preço público de revenda (2×) + entrega é calculado automaticamente pelo sistema.</p>
+
+        <form id="formProduto">
+          <label class="mz-label" for="prodNome">Nome do produto</label>
+          <input type="text" id="prodNome" class="mz-input" placeholder="Ex: Camisa polo masculina" required maxlength="100">
+
+          <label class="mz-label" for="prodDescricao">Descrição</label>
+          <textarea id="prodDescricao" class="mz-textarea" placeholder="Detalhes do produto, tamanho, cor, material..." required maxlength="500"></textarea>
+
+          <label class="mz-label" for="prodCategoria">Categoria</label>
+          <select id="prodCategoria" class="mz-select" required>
+            <option value="">Escolhe a categoria</option>
+            <option value="Roupas e Moda">Roupas e Moda</option>
+            <option value="Eletrónica">Eletrónica</option>
+            <option value="Casa e Decoração">Casa e Decoração</option>
+            <option value="Acessórios">Acessórios</option>
+            <option value="Beleza e Cuidados">Beleza e Cuidados</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Outros">Outros</option>
+            <option value="Saúde e Suplementos">Saúde e Suplementos (requer revisão)</option>
+          </select>
+
+          <label class="mz-label" for="prodPreco">O teu preço (MT)</label>
+          <input type="number" id="prodPreco" class="mz-input" placeholder="Ex: 500" min="1" step="1" required inputmode="numeric">
+
+          <div class="preview-preco" id="previewCalculoPreco">
+            Escreve o teu preço para ver o cálculo automático do preço público.
+          </div>
+
+          <label class="mz-label" for="prodQuantidade">Quantidade em stock</label>
+          <input type="number" id="prodQuantidade" class="mz-input" placeholder="Ex: 10" min="0" step="1" required inputmode="numeric">
+
+          <label class="mz-label">Fotos do produto (até 4)</label>
+          <input type="file" id="inputFotosFornecedor" accept="image/*" multiple style="display:none;">
+          <button type="button" id="btnAddFotosFornecedor" class="mz-btn mz-btn-outline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Adicionar fotos
+          </button>
+          <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;" id="contadorFotosFornecedor">0/4 fotos</div>
+          <div class="fotos-grid" id="previewFotosFornecedor"></div>
+
+          <button type="submit" id="btnPublicarProduto" class="mz-btn mz-btn-gold" style="margin-top:8px;">
+            Enviar para aprovação
+          </button>
+          <p id="msgProduto" class="mz-msg"></p>
+        </form>
+      </div>
+
+      <!-- Lista de produtos do fornecedor -->
+      <div class="mz-card">
+        <h2>Os meus produtos</h2>
+        <p class="sub">Estado de cada produto enviado para o Admin MZLINK.</p>
+        <div id="listaProdutosFornecedor">
+          <p class="sub">A carregar...</p>
+        </div>
+      </div>
+
+      <!-- Resumo financeiro (leitura) -->
+      <div class="mz-card">
+        <h2>Resumo financeiro</h2>
+        <p class="sub">Valores calculados sobre vendas confirmadas (só leitura).</p>
+        <div class="preview-preco">
+          <div>A receber (aguarda entrega/confirmação): <strong id="finAReceber">0 MT</strong></div>
+          <div>Já recebido: <strong id="finRecebido">0 MT</strong></div>
+        </div>
+      </div>
+
+      <button type="button" id="btnSairFornecedor" class="mz-btn mz-btn-outline">
+        Sair da conta
+      </button>
+
+    </section>
+
+  </main>
+
+  <script src="sessao.js"></script>
+  <script src="fornecedor.js?v=1"></script>
+</body>
+</html>
