@@ -438,6 +438,19 @@
     <script src="galeria.js" defer></script>
 
     <script>
+
+        (function redirecionarLinkAfiliado() {
+    try {
+        var params = new URLSearchParams(window.location.search);
+        var prod = params.get("produto");
+        var ref = params.get("ref");
+        if (prod) {
+            var destino = "pedidos.html?produto=" + encodeURIComponent(prod) +
+                (ref ? "&ref=" + encodeURIComponent(ref) : "");
+            window.location.replace(destino);
+        }
+    } catch (e) {}
+})();
         (function initTheme() {
             const stored = localStorage.getItem('mzlink_tema');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
