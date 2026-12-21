@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Fornecedores — MZLINK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #16191f;
+      --surface-card: #1e222a;
+      --border: #2a2f38;
+      --text: #f1f5f9;
+      --text-muted: #a1a9b8;
+      --gold: #d4af37;
+      --gold-light: #f3dc8a;
+      --green: #16a34a;
+      --blue: #1E40AF;
+      --dark-green: #112318;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+    a { text-decoration: none; color: inherit; }
+
+    .adm-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .adm-header .logo-img { height: 34px; display: block; }
+    .adm-header .nav-links { display: flex; gap: 8px; }
+    .adm-header .nav-btn {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-card);
+    }
+
+    .adm-main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    .mz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+    .mz-card h2 { font-size: 1.28rem; margin: 0 0 6px; color: var(--text); }
+    .mz-card p.sub { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; margin: 0 0 14px; }
+
+    .mz-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .mz-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .mz-input:focus { border-color: var(--gold); }
+
+    .mz-btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .mz-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mz-btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0b0d10; }
+    .mz-btn-green { background: var(--green); color: #fff; }
+    .mz-btn-red { background: rgba(220,38,38,0.16); color: #f87171; border: 1px solid rgba(220,38,38,0.35); }
+    .mz-btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .mz-btn-full { width: 100%; }
+
+    .mz-msg {
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+    .mz-msg.erro { color: #f87171; }
+    .mz-msg.ok { color: #4ade80; }
+
+    .bloco-oculto { display: none !important; }
+
+    /* Fornecedores */
+    .forn-item {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .forn-cabeca {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .forn-nome { font-weight: 800; font-size: 0.98rem; }
+    .forn-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .pill {
+      font-size: 0.66rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pill-ativo { background: rgba(22,163,74,0.18); color: #4ade80; }
+    .pill-inativo { background: rgba(220,38,38,0.15); color: #f87171; }
+
+    .taxas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .taxas-acoes {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Filtros de produtos */
+    .filtros {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+    }
+    .filtro-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-card);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filtro-btn.ativo {
+      background: var(--gold);
+      color: #0b0d10;
+      border-color: transparent;
+    }
+
+    /* Produtos */
+    .prod-item {
+      display: flex;
+      gap: 12px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .prod-item img, .prod-sem-foto {
+      width: 80px;
+      height: 80px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .prod-sem-foto {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; color: var(--text-muted);
+    }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-info h4 { margin: 0 0 4px; font-size: 0.92rem; font-family: 'Inter', sans-serif; }
+    .prod-meta { font-size: 0.75rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 6px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .b-pendente { background: rgba(217,119,6,0.2); color: #fbbf24; }
+    .b-aprovado { background: rgba(22,163,74,0.2); color: #4ade80; }
+    .b-rejeitado { background: rgba(220,38,38,0.2); color: #f87171; }
+    .b-esgotado { background: rgba(100,116,139,0.25); color: #cbd5e1; }
+    .b-revisao { background: rgba(59,130,246,0.25); color: #93c5fd; }
+
+    .prod-acoes {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .prod-botoes { display: flex; gap: 6px; }
+    .prod-botoes .mz-btn { flex: 1; }
+
+    @media (max-width: 440px) {
+      .taxas-grid { grid-template-columns: 1fr 1fr; }
+      .taxas-grid .taxa-guardar-wrap { grid-column: 1 / -1; }
+      .prod-item img, .prod-sem-foto { width: 68px; height: 68px; }
+    }
+  </style>
+</head>
+
+  <body>
+
+  <header class="adm-header">
+    <a href="admin.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+    <div class="nav-links">
+      <a href="admin.html" class="nav-btn">Painel Admin</a>
+      <a href="index.html" class="nav-btn">Site</a>
+    </div>
+  </header>
+
+  <main class="adm-main">
+
+    <!-- Ecrã de carregamento / sem permissão -->
+    <section id="telaCarregando" class="mz-card">
+      <h2>A verificar permissões...</h2>
+      <p class="sub">A confirmar se a tua conta é Admin MZLINK.</p>
+    </section>
+
+    <section id="telaSemPermissao" class="mz-card bloco-oculto">
+      <h2>Acesso restrito</h2>
+      <p class="sub">Esta página é apenas para o Admin MZLINK. Se achas que é um erro, fala com a equipa.</p>
+      <a href="index.html" class="mz-btn mz-btn-outline mz-btn-full">Voltar ao site</a>
+    </section>
+
+    <!-- Painel Admin -->
+    <div id="painelAdmin" class="bloco-oculto">
+
+      <!-- Produtos -->
+      <section class="mz-card">
+        <h2>Produtos de Fornecedores</h2>
+        <p class="sub">Aprova ou rejeita os produtos enviados. Produtos sensíveis aparecem marcados com "Requer revisão".</p>
+
+        <div class="filtros" id="filtrosProdutos">
+          <button type="button" class="filtro-btn ativo" data-filtro="pendente">Pendentes</button>
+          <button type="button" class="filtro-btn" data-filtro="revisao">Requer revisão</button>
+          <button type="button" class="filtro-btn" data-filtro="aprovado">Aprovados</button>
+          <button type="button" class="filtro-btn" data-filtro="rejeitado">Rejeitados</button>
+          <button type="button" class="filtro-btn" data-filtro="esgotado">Esgotados</button>
+          <button type="button" class="filtro-btn" data-filtro="todos">Todos</button>
+        </div>
+
+        <p id="msgProdutosAdmin" class="mz-msg"></p>
+        <div id="listaProdutosAdmin">
+          <p class="sub">A carregar produtos...</p>
+        </div>
+      </section>
+
+      <!-- Fornecedores e Taxas -->
+      <section class="mz-card">
+        <h2>Fornecedores e Taxas de Entrega</h2>
+        <p class="sub">Ativa ou desativa fornecedores e define a taxa de entrega por zona (Maputo e Matola). Sem taxa definida, o produto não pode ser aprovado.</p>
+
+        <p id="msgFornecedoresAdmin" class="mz-msg"></p>
+        <div id="listaFornecedores">
+          <p class="sub">A carregar fornecedores...</p>
+        </div>
+      </section>
+
+      <button type="button" id="btnRecarregarAdmin" class="mz-btn mz-btn-outline mz-btn-full">Atualizar dados</button>
+
+    </div>
+
+  </main>
+
+  <script src="sessao.js"></script>
+  <script src="admin-fornecedores.js?v=1"></script>
+</body>
+</html>
