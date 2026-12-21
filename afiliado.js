@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Vender sem Stock / Painel do Afiliado (Fase 2)
+   MZLINK · Vender sem Stock / Painel do Afiliado (Fase 3.3B)
    ============================================================ */
 
 (async function () {
@@ -178,25 +178,45 @@
     document.getElementById("painelEmailAfiliado").textContent = usuario.email || "";
     document.getElementById("painelCodigoAfiliado").textContent = afiliado.codigo_afiliado || "AF-XXXXXX";
 
-    // Resumo financeiro (Fase 3 vai preencher estes valores reais com base nos pedidos)
-    document.getElementById("afiAguardar").textContent = "0 MT";
-    document.getElementById("afiDisponivel").textContent = "0 MT";
-    document.getElementById("afiPaga").textContent = "0 MT";
-
+    await carregarResumoFinanceiroAfiliado();
     await carregarProdutosAfiliado();
     mostrarTela(telaPainel);
   }
 
-  // Arranca
-  try {
-    await iniciar();
-  } catch (e) {
-    console.error(e);
-    window.location.href = "login.html";
+  // ===== 4. RESUMO FINANCEIRO REAL =====
+  async function carregarResumoFinanceiroAfiliado() {
+    var aguardar = 0;
+    var disponivel = 0;
+    var paga = 0;
+
+    try {
+      var r = await fetch(
+        MZ.url + "/rest/v1/pedidos_revenda?afiliado_id=eq." + encodeURIComponent(usuario.id) +
+        "&select=status,parte_afiliado,pago_afiliado_feito",
+        { headers: cabecalhos() }
+      );
+
+      if (r.ok) {
+        var lista = await r.json();
+        lista.forEach(function (p) {
+          var valor = Number(p.parte_afiliado || 0);
+          if (p.pago_afiliado_feito === true) {
+            paga += valor;
+          } else if (p.status === "confirmado") {
+            disponivel += valor;
+          } else if (["pago_retido", "em_preparacao", "em_entrega", "entregue"].indexOf(p.status) !== -1) {
+            aguardar += valor;
+          }
+        });
+      }
+    } catch (e) {}
+
+    document.getElementById("afiAguardar").textContent = formatarMT(aguardar);
+    document.getElementById("afiDisponivel").textContent = formatarMT(disponivel);
+    document.getElementById("afiPaga").textContent = formatarMT(paga);
   }
 
-  // A Parte 2 (lista de produtos + gerar/partilhar links) vem logo abaixo
-    // ===== 4. LISTA DE PRODUTOS PARA REVENDER (via RPC no servidor) =====
+     // ===== 5. LISTA DE PRODUTOS PARA REVENDER =====
   async function carregarProdutosAfiliado() {
     listaProdutos.innerHTML = '<p class="sub">A carregar produtos...</p>';
     avisoProdutos("", false);
@@ -258,13 +278,10 @@
     }
   }
 
-  // ===== 5. GERAR LINK DE 7 DIAS E PARTILHAR NO WHATSAPP =====
+  // ===== 6. GERAR LINK DE 7 DIAS E PARTILHAR NO WHATSAPP =====
   async function gerarLinkEPartilhar(produtoId, btn) {
     var item = null;
-    // Vai buscar o nome/preco do produto na lista visivel para a mensagem
-    var cartoes = listaProdutos.querySelectorAll(".prod-revenda");
-    // Alternativa segura: consultar via RPC ou usar os dados guardados em cache
-    // Guardamos em cache simples para nao voltar a chamar o servidor
+
     try {
       var rLista = await fetch(MZ.url + "/rest/v1/rpc/listar_produtos_para_afiliado", {
         method: "POST",
@@ -307,14 +324,12 @@
 
       var urlFinal = "https://mzlink.co.mz/?ref=" + encodeURIComponent(codigo) + "&produto=" + encodeURIComponent(produtoId);
 
-      // Copia para a area de transferencia (se o browser permitir)
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(urlFinal);
         }
       } catch (e) {}
 
-      // Mensagem honesta, sem prometer resultados e com o preco publico oficial
       var nomeProduto = item ? item.nome : "produto MZLINK";
       var precoTxt = item ? (" - " + formatarMT(item.preco_publico_final)) : "";
       var mensagem = "Olha este produto no MZLINK: " + nomeProduto + precoTxt +
@@ -336,6 +351,14 @@
       btn.disabled = false;
       btn.textContent = textoOriginal;
     }
+  }
+
+  // Arranca
+  try {
+    await iniciar();
+  } catch (e) {
+    console.error(e);
+    window.location.href = "login.html";
   }
 
 })();
