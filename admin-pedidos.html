@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Pedidos — MZLINK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+      --text: #f1f5f9; --text-muted: #a1a9b8; --gold: #d4af37; --gold-light: #f3dc8a;
+      --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif; margin: 0;
+      background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+    a { text-decoration: none; color: inherit; }
+
+    .ap-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    }
+    .ap-header .logo-img { height: 34px; display: block; }
+    .ap-header .nav-links { display: flex; gap: 8px; }
+    .ap-header .nav-btn {
+      font-size: 0.76rem; font-weight: 700; color: var(--text-muted);
+      padding: 7px 11px; border: 1px solid var(--border);
+      border-radius: 999px; background: var(--surface-card);
+    }
+    .ap-main { max-width: 720px; margin: 0 auto; padding: 18px 14px 60px; }
+
+    .mz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px 16px; margin-bottom: 16px;
+    }
+    .mz-card h2 { font-size: 1.28rem; margin: 0 0 6px; }
+    .mz-card p.sub { color: var(--text-muted); font-size: 0.84rem; line-height: 1.5; margin: 0 0 14px; }
+
+    .ped-item {
+      background: var(--surface-card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px; font-size: 0.84rem;
+    }
+    .ped-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .ped-codigo { font-weight: 800; font-size: 0.95rem; }
+    .ped-meta { color: var(--text-muted); font-size: 0.77rem; line-height: 1.45; margin: 0 0 4px; }
+    .ped-fin { background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; margin: 8px 0; font-size: 0.78rem; line-height: 1.5; }
+
+    .badge {
+      font-size: 0.64rem; font-weight: 900; padding: 3px 8px;
+      border-radius: 999px; text-transform: uppercase; white-space: nowrap;
+    }
+    .b-aguarda_confirmacao { background: rgba(217,119,6,0.2); color: #fbbf24; }
+    .b-pago_retido { background: rgba(217,119,6,0.2); color: #fbbf24; }
+    .b-em_preparacao { background: rgba(59,130,246,0.25); color: #93c5fd; }
+    .b-em_entrega { background: rgba(147,51,234,0.25); color: #d8b4fe; }
+    .b-entregue { background: rgba(22,163,74,0.2); color: #4ade80; }
+    .b-confirmado, .b-pago { background: rgba(22,163,74,0.3); color: #86efac; }
+    .b-em_disputa, .b-cancelado, .b-devolvido { background: rgba(220,38,38,0.25); color: #fca5a5; }
+
+    .acoes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .mz-btn {
+      padding: 8px 11px; border: none; border-radius: 9px;
+      font-family: inherit; font-size: 0.75rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .mz-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .mz-btn-green { background: var(--green); color: #fff; }
+    .mz-btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0b0d10; }
+    .mz-btn-red { background: rgba(220,38,38,0.18); color: #f87171; border: 1px solid rgba(220,38,38,0.35); }
+    .mz-btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .mz-btn-full { width: 100%; justify-content: center; padding: 12px; font-size: 0.82rem; }
+
+    .mz-msg { font-size: 0.84rem; font-weight: 700; min-height: 18px; margin: 8px 0; }
+    .mz-msg.ok { color: #4ade80; }
+    .mz-msg.erro { color: #f87171; }
+    .bloco-oculto { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <header class="ap-header">
+    <a href="admin.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+    <div class="nav-links">
+      <a href="admin-fornecedores.html" class="nav-btn">Fornecedores</a>
+      <a href="admin.html" class="nav-btn">Painel Admin</a>
+      <a href="index.html" class="nav-btn">Site</a>
+    </div>
+  </header>
+
+  <main class="ap-main">
+    <section id="telaCarregando" class="mz-card">
+      <h2>A verificar permissões...</h2>
+      <p class="sub">A confirmar se a tua conta é Admin MZLINK.</p>
+    </section>
+
+    <section id="telaSemPermissao" class="mz-card bloco-oculto">
+      <h2>Acesso restrito</h2>
+      <p class="sub">Esta página é apenas para o Admin MZLINK.</p>
+      <a href="index.html" class="mz-btn mz-btn-outline mz-btn-full">Voltar ao site</a>
+    </section>
+
+    <section id="painelPedidos" class="bloco-oculto">
+      <div class="mz-card">
+        <h2>Pedidos de Revenda</h2>
+        <p class="sub">Confirma pagamentos, marca valores pagos a fornecedores e afiliados e resolve disputas. O sistema também corre o fecho automático de 48h ao abrir.</p>
+        <p id="msgAdminPedidos" class="mz-msg"></p>
+        <div id="listaAdminPedidos">
+          <p class="sub">A carregar pedidos...</p>
+        </div>
+        <button type="button" id="btnRecarregarPedidos" class="mz-btn mz-btn-outline mz-btn-full">Atualizar pedidos</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="sessao.js"></script>
+  <script src="admin-pedidos.js?v=1"></script>
+</body>
+</html>
