@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar Pedido — MZLINK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
+      --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --gold-light: #f3dc8a;
+      --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
+    }
+    body.dark-mode {
+      --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+      --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif; margin: 0;
+      background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
+    a { text-decoration: none; color: inherit; }
+
+    .ped-header {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 100;
+    }
+    .ped-header .logo-img { height: 36px; display: block; }
+    .ped-header .btn-voltar {
+      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
+      padding: 8px 12px; border: 1px solid var(--border);
+      border-radius: 999px; background: var(--surface-card);
+    }
+    .ped-main { max-width: 520px; margin: 0 auto; padding: 20px 16px 56px; }
+
+    .mz-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 20px 18px; margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+    .mz-card h2 { font-size: 1.35rem; margin: 0 0 8px; }
+    .mz-card p.sub { color: var(--text-muted); font-size: 0.88rem; line-height: 1.55; margin: 0 0 16px; }
+
+    .prod-topo { display: flex; gap: 14px; margin-bottom: 14px; }
+    .prod-topo img, .prod-topo .sem-foto {
+      width: 92px; height: 92px; border-radius: 12px; object-fit: cover;
+      flex-shrink: 0; background: var(--surface-card); border: 1px solid var(--border);
+    }
+    .prod-topo .sem-foto { display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-muted); }
+    .prod-topo-info h3 { margin: 0 0 4px; font-family: 'Inter', sans-serif; font-size: 1.05rem; }
+    .prod-topo-info p { margin: 0 0 3px; font-size: 0.8rem; color: var(--text-muted); }
+
+    .resumo-valores {
+      background: var(--surface-card); border: 1px dashed var(--border);
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    }
+    .resumo-linha { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 6px; color: var(--text-muted); }
+    .resumo-linha.total { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; margin-bottom: 0; font-weight: 900; color: var(--text); font-size: 1rem; }
+    .resumo-linha.total strong { color: var(--green); }
+
+    .caixa-pagamento { background: var(--surface-card); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.84rem; }
+    .caixa-pagamento strong { color: var(--text); }
+
+    .mz-label { display: block; font-size: 0.82rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .mz-input {
+      width: 100%; padding: 13px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 0.95rem; outline: none; margin-bottom: 14px;
+    }
+    .mz-input:focus { border-color: var(--gold); }
+
+    .mz-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      font-family: inherit; font-size: 0.95rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .mz-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mz-btn-primary { background: var(--green); color: #fff; }
+    .mz-btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #0b0d10; }
+    .mz-btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+
+    .mz-msg { font-size: 0.86rem; font-weight: 700; text-align: center; min-height: 20px; margin: 10px 0 0; }
+    .mz-msg.erro { color: var(--red); }
+    .mz-msg.ok { color: var(--green); }
+    .bloco-oculto { display: none !important; }
+
+    .sucesso-icone {
+      width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 14px;
+      background: rgba(22,163,74,0.14); border: 2px solid var(--green);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sucesso-icone svg { width: 32px; height: 32px; stroke: var(--green); }
+  </style>
+</head>
+
+  <body>
+
+  <header class="ped-header">
+    <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
+    <a href="index.html" class="btn-voltar">Voltar ao site</a>
+  </header>
+
+  <main class="ped-main">
+
+    <!-- 1. Carregando -->
+    <section id="telaCarregando" class="mz-card">
+      <h2>A preparar o pedido...</h2>
+      <p class="sub">A confirmar os dados do produto e a tua sessão.</p>
+    </section>
+
+    <!-- 2. Erro / indisponível -->
+    <section id="telaErro" class="mz-card bloco-oculto">
+      <h2>Pedido indisponível</h2>
+      <p class="sub" id="erroTexto">Não foi possível carregar este produto.</p>
+      <a href="index.html" class="mz-btn mz-btn-outline">Voltar ao site</a>
+    </section>
+
+    <!-- 3. Checkout -->
+    <section id="telaCheckout" class="bloco-oculto">
+
+      <div class="mz-card">
+        <h2>Finalizar Pedido</h2>
+        <p class="sub">Pagamento 100% seguro na plataforma. O dinheiro fica retido até confirmares a entrega.</p>
+
+        <div class="prod-topo">
+          <div id="prodFotoWrap"><div class="sem-foto">Sem foto</div></div>
+          <div class="prod-topo-info">
+            <h3 id="prodNome">—</h3>
+            <p id="prodCategoria">—</p>
+            <p id="prodFornecedor">—</p>
+          </div>
+        </div>
+
+        <div class="resumo-valores">
+          <div class="resumo-linha">
+            <span>Produto</span>
+            <span id="linhaBase">0 MT</span>
+          </div>
+          <div class="resumo-linha">
+            <span>Entrega</span>
+            <span id="linhaEntrega">0 MT</span>
+          </div>
+          <div class="resumo-linha total">
+            <span>Total a pagar</span>
+            <strong id="linhaTotal">0 MT</strong>
+          </div>
+        </div>
+
+        <div class="caixa-pagamento">
+          <p style="margin:0 0 8px 0; font-weight:800;">Paga para uma destas contas oficiais:</p>
+          <p style="margin:0 0 6px 0;"><strong>M-Pesa:</strong> 85 233 7913 <span style="color:var(--text-muted);">(Amós Eldio)</span></p>
+          <p style="margin:0;"><strong>e-Mola:</strong> 87 960 8566 <span style="color:var(--text-muted);">(Celeste)</span></p>
+        </div>
+
+        <form id="formPedido">
+          <label class="mz-label" for="clienteNome">Nome completo</label>
+          <input type="text" id="clienteNome" class="mz-input" placeholder="Ex: João Silva" required maxlength="100">
+
+          <label class="mz-label" for="clienteWhatsapp">Contacto WhatsApp</label>
+          <input type="tel" id="clienteWhatsapp" class="mz-input" placeholder="Ex: 84 000 0000" required maxlength="20" inputmode="tel">
+
+          <label class="mz-label" for="clienteBairro">Bairro / ponto de entrega</label>
+          <input type="text" id="clienteBairro" class="mz-input" placeholder="Ex: Bairro Central" required maxlength="120">
+
+          <label class="mz-label" for="inputComprovativo">Código do comprovativo (SMS)</label>
+          <input type="text" id="inputComprovativo" class="mz-input" placeholder="Cola o código do SMS M-Pesa / e-Mola" required maxlength="60">
+
+          <button type="submit" id="btnEnviarPedido" class="mz-btn mz-btn-primary">
+            Confirmar Pedido
+          </button>
+          <p id="msgPedido" class="mz-msg"></p>
+        </form>
+      </div>
+
+    </section>
+
+    <!-- 4. Sucesso -->
+    <section id="telaSucesso" class="mz-card bloco-oculto" style="text-align:center;">
+      <div class="sucesso-icone">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Pedido enviado</h2>
+      <p class="sub" id="sucessoTexto">O teu pedido foi registado. A equipa MZLINK vai confirmar o comprovativo.</p>
+
+      <div class="resumo-valores" style="text-align:left;">
+        <div class="resumo-linha">
+          <span>Código do pedido</span>
+          <strong id="sucessoCodigo" style="color:var(--gold);">—</strong>
+        </div>
+        <div class="resumo-linha total">
+          <span>Total pago</span>
+          <strong id="sucessoTotal">0 MT</strong>
+        </div>
+      </div>
+
+      <p class="sub" style="font-size:0.78rem; margin-bottom:14px;">Guarda o código do pedido. Acompanha o estado na tua área de compras.</p>
+      <a href="index.html" class="mz-btn mz-btn-outline">Voltar ao site</a>
+    </section>
+
+  </main>
+
+  <script src="sessao.js"></script>
+  <script src="pedido.js?v=1"></script>
+</body>
+</html>
