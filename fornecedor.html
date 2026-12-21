@@ -148,7 +148,7 @@
     .mz-msg.erro { color: var(--red); }
     .mz-msg.ok { color: var(--green); }
 
-    .bloco-oculto { display: none; }
+    .bloco-oculto { display: none !important; }
 
     .aviso-amarelo {
       background: rgba(217, 119, 6, 0.1);
@@ -447,6 +447,16 @@
         </div>
       </div>
 
+      <!-- Pedidos do fornecedor -->
+      <div class="mz-card">
+        <h2>Pedidos</h2>
+        <p class="sub">Pedidos confirmados pela equipa MZLINK. Atualiza o estado até à entrega.</p>
+        <p id="msgPedidosFornecedor" class="mz-msg"></p>
+        <div id="listaPedidosFornecedor">
+          <p class="sub">A carregar pedidos...</p>
+        </div>
+      </div>
+
       <!-- Resumo financeiro (leitura) -->
       <div class="mz-card">
         <h2>Resumo financeiro</h2>
@@ -467,5 +477,6 @@
 
   <script src="sessao.js"></script>
   <script src="fornecedor.js?v=1"></script>
+  <script src="fornecedor-pedidos.js?v=1"></script>
 </body>
 </html>
