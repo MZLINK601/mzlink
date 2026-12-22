@@ -23,6 +23,9 @@
   var usuario = null;
   var afiliado = null;
 
+  var produtosCache = [];
+  var filtrosAtivos = { busca: "", categoria: "", zona: "" };
+
   function mostrarTela(qual) {
     [telaCarregando, telaRegisto, telaPendente, telaPainel].forEach(function (el) {
       if (el) el.classList.add("bloco-oculto");
@@ -34,6 +37,10 @@
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+
+  function normalizar(t) {
+    return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
   function formatarMT(v) {
@@ -175,8 +182,10 @@
     document.getElementById("painelEmailAfiliado").textContent = usuario.email || "";
     document.getElementById("painelCodigoAfiliado").textContent = afiliado.codigo_afiliado || "AF-XXXXXX";
 
+    injetarEstiloCatalogo();
     await carregarResumoFinanceiroAfiliado();
     await carregarProdutosAfiliado();
+    ligarFiltrosCatalogo();
     mostrarTela(telaPainel);
 
     if ("Notification" in window && Notification.permission === "default") {
@@ -184,7 +193,7 @@
     }
   }
 
-     // ===== RESUMO FINANCEIRO + PARABENS + HISTORICO =====
+  // ===== RESUMO FINANCEIRO + PARABENS + HISTORICO =====
   async function carregarResumoFinanceiroAfiliado() {
     var aguardar = 0;
     var disponivel = 0;
@@ -204,7 +213,7 @@
       var valor = Number(p.parte_afiliado || 0);
       if (p.pago_afiliado_feito === true) {
         paga += valor;
-      } else if (p.status === "confirmado") {
+      } else if (p.status === "confirmado" || p.status === "pago") {
         disponivel += valor;
       } else if (["pago_retido", "em_preparacao", "em_entrega", "entregue"].indexOf(p.status) !== -1) {
         aguardar += valor;
@@ -304,7 +313,7 @@
         var estadoTxt = "A aguardar entrega";
         var estadoCls = "afi-hist-aguardar";
         if (p.pago_afiliado_feito === true) { estadoTxt = "Paga"; estadoCls = "afi-hist-paga"; }
-        else if (p.status === "confirmado") { estadoTxt = "Disponivel"; estadoCls = "afi-hist-disponivel"; }
+        else if (p.status === "confirmado" || p.status === "pago") { estadoTxt = "Disponivel"; estadoCls = "afi-hist-disponivel"; }
 
         var item = document.createElement("div");
         item.className = "afi-historico-item";
@@ -347,8 +356,171 @@
     try { localStorage.setItem("mzlink_afi_notif_browser", JSON.stringify(vistos.slice(-50))); } catch (e) {}
   }
 
-  // ===== LISTA DE PRODUTOS PARA REVENDER =====
+  function injetarEstiloCatalogo() {
+    if (document.getElementById("mz-cat-style")) return;
+    var st = document.createElement("style");
+    st.id = "mz-cat-style";
+    st.innerHTML = `
+      .cat-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+      .cat-busca { grid-column: 1 / -1; width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; }
+      .cat-busca:focus { border-color: var(--gold); }
+      .cat-select { width: 100%; padding: 10px 10px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.82rem; outline: none; }
+      .cat-select:focus { border-color: var(--gold); }
+      .cat-card { background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 14px; }
+      .cat-foto-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: var(--surface); overflow: hidden; }
+      .cat-foto-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .cat-foto-wrap .cat-sem-foto { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.8rem; }
+      .cat-selo { position: absolute; top: 10px; left: 10px; background: linear-gradient(135deg, #f3dc8a, #d4af37); color: #0b0d10; font-size: 0.66rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
+      .cat-stock-selo { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.68rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+      .cat-corpo { padding: 14px 14px 16px; }
+      .cat-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+      .cat-nome { margin: 0; font-family: 'Inter', sans-serif; font-size: 1.02rem; font-weight: 800; color: var(--text); line-height: 1.25; }
+      .cat-categoria-pill { font-size: 0.66rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+      .cat-zona-linha { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-muted); margin: 0 0 10px; }
+      .cat-zona-linha svg { width: 14px; height: 14px; stroke: currentColor; flex-shrink: 0; }
+      .cat-precos { background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+      .cat-preco-linha { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; margin-bottom: 4px; }
+      .cat-preco-linha:last-child { margin-bottom: 0; }
+      .cat-preco-linha .lbl { color: var(--text-muted); }
+      .cat-preco-linha .val-cliente { font-weight: 800; color: var(--text); font-size: 0.95rem; }
+      .cat-preco-linha .val-ganho { font-weight: 900; color: var(--green); font-size: 0.95rem; }
+      .cat-btn-partilhar { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, #f3dc8a, #d4af37); color: #0b0d10; font-family: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+      .cat-btn-partilhar:disabled { opacity: 0.5; cursor: not-allowed; }
+      .cat-btn-partilhar svg { width: 16px; height: 16px; stroke: currentColor; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function preencherCategorias() {
+    var sel = document.getElementById("catCategoria");
+    if (!sel) return;
+    var cats = [];
+    produtosCache.forEach(function (item) {
+      if (item.categoria && cats.indexOf(item.categoria) === -1) cats.push(item.categoria);
+    });
+    cats.sort();
+    sel.innerHTML = '<option value="">Todas as categorias</option>';
+    cats.forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+
+  function aplicarFiltros() {
+    var t = normalizar(filtrosAtivos.busca);
+    var cat = filtrosAtivos.categoria;
+    var zona = filtrosAtivos.zona;
+
+    return produtosCache.filter(function (item) {
+      if (cat && item.categoria !== cat) return false;
+      if (zona && item.zona !== zona) return false;
+      if (t) {
+        var nomeNorm = normalizar(item.nome);
+        var fornNorm = normalizar(item.fornecedor_nome);
+        if (nomeNorm.indexOf(t) === -1 && fornNorm.indexOf(t) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderizarProdutosAfiliado() {
+    var itens = aplicarFiltros();
+
+    if (!itens.length) {
+      if (produtosCache.length === 0) {
+        listaProdutos.innerHTML = '<p class="sub">Ainda não há produtos aprovados com stock disponível para revenda.</p>';
+      } else {
+        listaProdutos.innerHTML = '<p class="sub">Nenhum produto encontrado com esses filtros.</p>';
+      }
+      return;
+    }
+
+    listaProdutos.innerHTML = "";
+
+    itens.forEach(function (item) {
+      var div = document.createElement("div");
+      div.className = "cat-card";
+
+      var temFoto = item.fotos && item.fotos.length > 0;
+      var fotoHtml = temFoto
+        ? '<img src="' + esc(item.fotos[0]) + '" alt="">'
+        : '<div class="cat-sem-foto">Sem foto</div>';
+
+      var seloHtml = Number(item.quantidade) === 1
+        ? '<span class="cat-selo">Ultima unidade</span>'
+        : "";
+
+            var stockHtml = '<span class="cat-stock-selo">' + Number(item.quantidade) + ' em stock</span>';
+
+      div.innerHTML =
+        '<div class="cat-foto-wrap">' + fotoHtml + seloHtml + stockHtml + '</div>' +
+        '<div class="cat-corpo">' +
+          '<div class="cat-topo">' +
+            '<h4 class="cat-nome">' + esc(item.nome) + '</h4>' +
+            '<span class="cat-categoria-pill">' + esc(item.categoria) + '</span>' +
+          '</div>' +
+          '<p class="cat-zona-linha">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+            esc(item.fornecedor_nome) + ' · ' + esc(item.zona) +
+          '</p>' +
+          '<div class="cat-precos">' +
+            '<div class="cat-preco-linha">' +
+              '<span class="lbl">Preco ao cliente</span>' +
+              '<span class="val-cliente">' + formatarMT(item.preco_publico_final) + '</span>' +
+            '</div>' +
+            '<div class="cat-preco-linha">' +
+              '<span class="lbl">Ganhas por venda confirmada</span>' +
+              '<span class="val-ganho">' + formatarMT(item.comissao_afiliado) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="cat-btn-partilhar" data-partilhar="' + item.id + '">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
+            'Partilhar link (7 dias)' +
+          '</button>' +
+        '</div>';
+
+      listaProdutos.appendChild(div);
+    });
+
+    listaProdutos.querySelectorAll("[data-partilhar]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        gerarLinkEPartilhar(btn.getAttribute("data-partilhar"), btn);
+      });
+    });
+  }
+
+  function ligarFiltrosCatalogo() {
+    var busca = document.getElementById("catBusca");
+    var cat = document.getElementById("catCategoria");
+    var zona = document.getElementById("catZona");
+
+    if (busca && !busca.dataset.ligado) {
+      busca.dataset.ligado = "1";
+      busca.addEventListener("input", function () {
+        filtrosAtivos.busca = this.value || "";
+        renderizarProdutosAfiliado();
+      });
+    }
+    if (cat && !cat.dataset.ligado) {
+      cat.dataset.ligado = "1";
+      cat.addEventListener("change", function () {
+        filtrosAtivos.categoria = this.value || "";
+        renderizarProdutosAfiliado();
+      });
+    }
+    if (zona && !zona.dataset.ligado) {
+      zona.dataset.ligado = "1";
+      zona.addEventListener("change", function () {
+        filtrosAtivos.zona = this.value || "";
+        renderizarProdutosAfiliado();
+      });
+    }
+  }
+
   async function carregarProdutosAfiliado() {
+    injetarEstiloCatalogo();
     listaProdutos.innerHTML = '<p class="sub">A carregar produtos...</p>';
     avisoProdutos("", false);
 
@@ -364,44 +536,9 @@
         throw new Error(erro && erro.message ? erro.message : "Erro ao carregar os produtos.");
       }
 
-      var itens = await r.json();
-
-      if (!itens || !itens.length) {
-        listaProdutos.innerHTML = '<p class="sub">Ainda não há produtos aprovados com stock disponível para revenda.</p>';
-        return;
-      }
-
-      listaProdutos.innerHTML = "";
-
-      itens.forEach(function (item) {
-        var div = document.createElement("div");
-        div.className = "prod-revenda";
-
-        var fotoHtml = (item.fotos && item.fotos.length > 0)
-          ? '<img src="' + esc(item.fotos[0]) + '" alt="">'
-          : '<div class="sem-foto">Sem foto</div>';
-
-        div.innerHTML =
-          fotoHtml +
-          '<div class="prod-revenda-info">' +
-            '<h4>' + esc(item.nome) + '</h4>' +
-            '<p class="meta">' + esc(item.categoria) + ' · ' + esc(item.fornecedor_nome) + ' (' + esc(item.zona) + ')</p>' +
-            '<p class="meta">Preço ao cliente: <strong>' + formatarMT(item.preco_publico_final) + '</strong></p>' +
-            '<div class="ganho-badge">Ganhas ' + formatarMT(item.comissao_afiliado) + ' por venda confirmada</div>' +
-            '<div class="prod-revenda-acoes">' +
-              '<button type="button" class="mz-btn mz-btn-gold" data-partilhar="' + item.id + '">Partilhar link (7 dias)</button>' +
-            '</div>' +
-          '</div>';
-
-        listaProdutos.appendChild(div);
-      });
-
-      listaProdutos.querySelectorAll("[data-partilhar]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          gerarLinkEPartilhar(btn.getAttribute("data-partilhar"), btn);
-        });
-      });
-
+      produtosCache = (await r.json()) || [];
+      preencherCategorias();
+      renderizarProdutosAfiliado();
     } catch (err) {
       console.error(err);
       listaProdutos.innerHTML = '<p class="sub" style="color:var(--red);">Não foi possível carregar os produtos agora.</p>';
@@ -410,23 +547,11 @@
   }
 
   async function gerarLinkEPartilhar(produtoId, btn) {
-    var item = null;
-
-    try {
-      var rLista = await fetch(MZ.url + "/rest/v1/rpc/listar_produtos_para_afiliado", {
-        method: "POST",
-        headers: cabecalhos({ "Content-Type": "application/json" }),
-        body: "{}"
-      });
-      if (rLista.ok) {
-        var todos = await rLista.json();
-        item = todos.find(function (x) { return String(x.id) === String(produtoId); }) || null;
-      }
-    } catch (e) {}
+    var item = produtosCache.find(function (x) { return String(x.id) === String(produtoId); }) || null;
 
     btn.disabled = true;
-    var textoOriginal = btn.textContent;
-    btn.textContent = "A gerar link...";
+    var textoOriginal = btn.innerHTML;
+    btn.innerHTML = "A gerar link...";
     avisoProdutos("", false);
 
     try {
@@ -456,20 +581,20 @@
       var mensagem = "Olha este produto no MZLINK: " + nomeProduto + precoTxt +
         ". Compra segura com Pagamento Protegido aqui: " + urlFinal + " (link válido por 7 dias).";
 
-      btn.textContent = "Link gerado";
+      btn.innerHTML = "Link gerado";
       avisoProdutos("Link de 7 dias gerado e copiado. A abrir o WhatsApp...", false);
 
       setTimeout(function () {
         window.open("https://wa.me/?text=" + encodeURIComponent(mensagem), "_blank", "noopener");
         btn.disabled = false;
-        btn.textContent = textoOriginal;
+        btn.innerHTML = textoOriginal;
       }, 800);
 
     } catch (err) {
       console.error(err);
       avisoProdutos(err.message || "Erro ao gerar link.", true);
       btn.disabled = false;
-      btn.textContent = textoOriginal;
+      btn.innerHTML = textoOriginal;
     }
   }
 
