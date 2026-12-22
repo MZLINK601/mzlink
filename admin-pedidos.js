@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Admin de Pedidos de Revenda (Fase 3.3B)
+   MZLINK · Admin de Pedidos de Revenda (com Parabens WhatsApp)
    ============================================================ */
 
 (async function () {
@@ -13,6 +13,7 @@
   var btnRecarregar = document.getElementById("btnRecarregarPedidos");
 
   var token = null;
+  var afiliadosMap = {};
 
   function mostrarTela(qual) {
     [telaCarregando, telaSemPermissao, painelPedidos].forEach(function (el) {
@@ -86,6 +87,16 @@
     aviso("", false);
 
     try {
+      var rAf = await fetch(MZ.url + "/rest/v1/afiliados?select=id,nome,telefone_pagamento", {
+        headers: cabecalhos()
+      });
+      if (rAf.ok) {
+        var listaAf = await rAf.json();
+        listaAf.forEach(function (a) { afiliadosMap[String(a.id)] = a; });
+      }
+    } catch (e) {}
+
+    try {
       var r = await fetch(MZ.url + "/rest/v1/pedidos_revenda?order=criado_em.desc", {
         headers: cabecalhos()
       });
@@ -148,6 +159,19 @@
         }
         if (p.status !== "pago") {
           acoes += '<button type="button" class="mz-btn mz-btn-green" data-acao="marcar_pago" data-id="' + p.id + '">Concluir como Pago</button>';
+        }
+      }
+
+      if (Number(p.parte_afiliado || 0) > 0 && (p.status === "confirmado" || p.status === "pago" || p.pago_afiliado_feito === true)) {
+        var af = afiliadosMap[String(p.afiliado_id)];
+        var tel = af && af.telefone_pagamento ? String(af.telefone_pagamento).replace(/\D/g, "") : "";
+        if (tel && tel.indexOf("258") !== 0) tel = "258" + tel;
+        if (tel) {
+          var msgAviso = "Pedido concluido! Parabens! A sua comissao de " +
+            formatarMT(p.parte_afiliado) + " (pedido " + (p.codigo_pedido || p.id) +
+            ") ja esta disponivel na sua conta MZLINK. Continue vendendo!";
+          var linkZap = "https://wa.me/" + tel + "?text=" + encodeURIComponent(msgAviso);
+          acoes += '<a class="mz-btn mz-btn-gold" target="_blank" rel="noopener" href="' + linkZap + '" style="text-decoration:none;">Enviar Parabens (WhatsApp)</a>';
         }
       }
 
