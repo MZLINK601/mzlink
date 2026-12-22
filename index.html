@@ -472,6 +472,11 @@
     <script src="galeria.js" defer></script>
 
     <script>
+        if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+        }
         (function redirecionarLinkAfiliado() {
             try {
                 var params = new URLSearchParams(window.location.search);
