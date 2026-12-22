@@ -191,6 +191,40 @@
       color: var(--green);
     }
 
+    /* Filtros do catálogo */
+    .cat-filtros {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cat-busca {
+      grid-column: 1 / -1;
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .cat-busca:focus { border-color: var(--gold); }
+    .cat-select {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .cat-select:focus { border-color: var(--gold); }
+
+    /* Fallback de cartão simples para produtos */
     .prod-revenda {
       display: flex;
       gap: 12px;
@@ -226,16 +260,6 @@
       padding: 3px 10px;
       border-radius: 999px;
       margin: 4px 0 8px;
-    }
-
-    .prod-revenda-acoes {
-      display: flex;
-      gap: 8px;
-    }
-    .prod-revenda-acoes .mz-btn {
-      padding: 9px 12px;
-      font-size: 0.78rem;
-      border-radius: 9px;
     }
 
     @media (max-width: 420px) {
@@ -337,10 +361,23 @@
         </div>
       </div>
 
-      <!-- Produtos disponíveis para revenda -->
+      <!-- Catálogo de produtos para revenda -->
       <div class="mz-card">
-        <h2>Produtos para revender</h2>
-        <p class="sub">Cada produto mostra o que ganhas por venda confirmada. O link gerado é válido durante 7 dias.</p>
+        <h2>Catálogo de Produtos</h2>
+        <p class="sub">Partilha com o teu link. Ganhas 30% por cada venda confirmada. Link válido por 7 dias.</p>
+
+        <div class="cat-filtros">
+          <input type="search" id="catBusca" class="cat-busca" placeholder="Pesquisar produto...">
+          <select id="catCategoria" class="cat-select">
+            <option value="">Todas as categorias</option>
+          </select>
+          <select id="catZona" class="cat-select">
+            <option value="">Todas as zonas</option>
+            <option value="Maputo">Maputo</option>
+            <option value="Matola">Matola</option>
+          </select>
+        </div>
+
         <p id="msgProdutosAfiliado" class="mz-msg"></p>
         <div id="listaProdutosAfiliado">
           <p class="sub">A carregar produtos...</p>
@@ -356,6 +393,6 @@
   </main>
 
   <script src="sessao.js"></script>
-  <script src="afiliado.js?v=3"></script>
+  <script src="afiliado.js?v=4"></script>
 </body>
 </html>
