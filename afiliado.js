@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Vender sem Stock / Painel do Afiliado (Fase 3.3B)
+   MZLINK · Vender sem Stock / Painel do Afiliado
    ============================================================ */
 
 (async function () {
@@ -52,7 +52,6 @@
     msgProdutos.className = "mz-msg " + (erro ? "erro" : "ok");
   }
 
-  // ===== 1. INICIAR / VERIFICAR SESSAO =====
   async function iniciar() {
     var sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -113,7 +112,6 @@
     mostrarTela(telaPendente);
   }
 
-  // ===== 2. REGISTO INICIAL DO AFILIADO (fica inativo) =====
   formRegisto.addEventListener("submit", async function (e) {
     e.preventDefault();
 
@@ -172,7 +170,6 @@
     });
   }
 
-  // ===== 3. PAINEL ATIVO =====
   async function mostrarPainelAtivo() {
     document.getElementById("painelNomeAfiliado").textContent = afiliado.nome || "—";
     document.getElementById("painelEmailAfiliado").textContent = usuario.email || "";
@@ -181,42 +178,176 @@
     await carregarResumoFinanceiroAfiliado();
     await carregarProdutosAfiliado();
     mostrarTela(telaPainel);
+
+    if ("Notification" in window && Notification.permission === "default") {
+      try { Notification.requestPermission(); } catch (e) {}
+    }
   }
 
-  // ===== 4. RESUMO FINANCEIRO REAL =====
+     // ===== RESUMO FINANCEIRO + PARABENS + HISTORICO =====
   async function carregarResumoFinanceiroAfiliado() {
     var aguardar = 0;
     var disponivel = 0;
     var paga = 0;
+    var lista = [];
 
     try {
       var r = await fetch(
         MZ.url + "/rest/v1/pedidos_revenda?afiliado_id=eq." + encodeURIComponent(usuario.id) +
-        "&select=status,parte_afiliado,pago_afiliado_feito",
+        "&select=id,codigo_pedido,status,parte_afiliado,pago_afiliado_feito,confirmado_em,atualizado_em&order=atualizado_em.desc",
         { headers: cabecalhos() }
       );
-
-      if (r.ok) {
-        var lista = await r.json();
-        lista.forEach(function (p) {
-          var valor = Number(p.parte_afiliado || 0);
-          if (p.pago_afiliado_feito === true) {
-            paga += valor;
-          } else if (p.status === "confirmado") {
-            disponivel += valor;
-          } else if (["pago_retido", "em_preparacao", "em_entrega", "entregue"].indexOf(p.status) !== -1) {
-            aguardar += valor;
-          }
-        });
-      }
+      if (r.ok) lista = await r.json();
     } catch (e) {}
+
+    lista.forEach(function (p) {
+      var valor = Number(p.parte_afiliado || 0);
+      if (p.pago_afiliado_feito === true) {
+        paga += valor;
+      } else if (p.status === "confirmado") {
+        disponivel += valor;
+      } else if (["pago_retido", "em_preparacao", "em_entrega", "entregue"].indexOf(p.status) !== -1) {
+        aguardar += valor;
+      }
+    });
 
     document.getElementById("afiAguardar").textContent = formatarMT(aguardar);
     document.getElementById("afiDisponivel").textContent = formatarMT(disponivel);
     document.getElementById("afiPaga").textContent = formatarMT(paga);
+
+    renderizarNotificacoesEHistorico(lista);
+    verificarNotificacoesBrowser(lista);
   }
 
-     // ===== 5. LISTA DE PRODUTOS PARA REVENDER =====
+  function injetarEstiloNotificacoesAfiliado() {
+    if (document.getElementById("mz-afi-notif-style")) return;
+    var st = document.createElement("style");
+    st.id = "mz-afi-notif-style";
+    st.innerHTML = `
+      .afi-parabens { background: linear-gradient(160deg, #1b2028 0%, #111419 100%); border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; color: #f1f5f9; box-shadow: 0 12px 28px rgba(0,0,0,0.35); }
+      .afi-parabens h3 { margin: 0 0 4px; font-family: 'Playfair Display', serif; font-size: 1.15rem; color: #f3dc8a; }
+      .afi-parabens p { margin: 0 0 10px; font-size: 0.86rem; line-height: 1.45; color: #e2e8f0; }
+      .afi-parabens-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+      .afi-parabens button { padding: 9px 12px; border-radius: 9px; border: none; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+      .btn-fechar-notif { background: transparent; border: 1px solid rgba(255,255,255,0.18); color: #cbd5e1; }
+      .btn-ver-comissoes { background: linear-gradient(135deg, #f3dc8a, #d4af37); color: #0b0d10; }
+      .afi-historico-item { background: var(--surface-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+      .afi-historico-item .cod { font-weight: 800; }
+      .afi-historico-item .meta { font-size: 0.72rem; color: var(--text-muted); }
+      .afi-historico-item .val { font-weight: 900; color: var(--green); white-space: nowrap; }
+      .afi-hist-badge { font-size: 0.62rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; display: inline-block; margin-top: 2px; }
+      .afi-hist-aguardar { background: rgba(217,119,6,0.18); color: #b45309; }
+      .afi-hist-disponivel { background: rgba(22,163,74,0.18); color: var(--green); }
+      .afi-hist-paga { background: rgba(30,64,175,0.16); color: var(--blue); }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function renderizarNotificacoesEHistorico(lista) {
+    injetarEstiloNotificacoesAfiliado();
+    var painel = document.getElementById("telaPainelAfiliado");
+    if (!painel) return;
+
+    var antigoNotif = document.getElementById("afiNotificacoesBox");
+    if (antigoNotif) antigoNotif.remove();
+    var antigoHist = document.getElementById("afiHistoricoComissoes");
+    if (antigoHist) antigoHist.remove();
+
+    var vistos = [];
+    try { vistos = JSON.parse(localStorage.getItem("mzlink_afi_notif_vistos") || "[]"); } catch (e) {}
+
+    var paraParabens = lista.filter(function (p) {
+      var concluido = (p.status === "confirmado" || p.status === "pago" || p.pago_afiliado_feito === true);
+      return concluido && Number(p.parte_afiliado || 0) > 0 && vistos.indexOf(String(p.id)) === -1;
+    });
+
+    if (paraParabens.length > 0) {
+      var box = document.createElement("div");
+      box.id = "afiNotificacoesBox";
+      box.className = "afi-parabens";
+      var p0 = paraParabens[0];
+      var extra = paraParabens.length > 1 ? " Tens mais " + (paraParabens.length - 1) + " pedido(s) concluido(s) na lista abaixo." : "";
+
+      box.innerHTML =
+        '<h3>Pedido concluido</h3>' +
+        '<p>Parabens! A sua comissao de <strong>' + formatarMT(p0.parte_afiliado) +
+        '</strong> (pedido <strong>' + esc(p0.codigo_pedido || ("#" + p0.id)) +
+        '</strong>) ja esta disponivel na sua conta. Continue vendendo!' + extra + '</p>' +
+        '<div class="afi-parabens-acoes">' +
+          '<button type="button" class="btn-ver-comissoes" id="btnOkParabens">Ver comissoes</button>' +
+          '<button type="button" class="btn-fechar-notif" id="btnFecharParabens">Fechar</button>' +
+        '</div>';
+
+      painel.insertBefore(box, painel.firstChild);
+
+      function marcarVistos() {
+        paraParabens.forEach(function (x) { vistos.push(String(x.id)); });
+        try { localStorage.setItem("mzlink_afi_notif_vistos", JSON.stringify(vistos.slice(-50))); } catch (e) {}
+      }
+      document.getElementById("btnFecharParabens").onclick = function () { marcarVistos(); box.remove(); };
+      document.getElementById("btnOkParabens").onclick = function () {
+        marcarVistos(); box.remove();
+        var hist = document.getElementById("afiHistoricoComissoes");
+        if (hist) hist.scrollIntoView({ behavior: "smooth" });
+      };
+    }
+
+    if (lista.length > 0) {
+      var card = document.createElement("div");
+      card.id = "afiHistoricoComissoes";
+      card.className = "mz-card";
+      card.innerHTML = '<h2>Historico de comissoes</h2><p class="sub">Cada pedido com a tua comissao e o estado atual.</p>';
+
+      lista.forEach(function (p) {
+        var valor = Number(p.parte_afiliado || 0);
+        if (valor <= 0) return;
+        var estadoTxt = "A aguardar entrega";
+        var estadoCls = "afi-hist-aguardar";
+        if (p.pago_afiliado_feito === true) { estadoTxt = "Paga"; estadoCls = "afi-hist-paga"; }
+        else if (p.status === "confirmado") { estadoTxt = "Disponivel"; estadoCls = "afi-hist-disponivel"; }
+
+        var item = document.createElement("div");
+        item.className = "afi-historico-item";
+        item.innerHTML =
+          '<div>' +
+            '<div class="cod">' + esc(p.codigo_pedido || ("#" + p.id)) + '</div>' +
+            '<div class="meta">Estado: ' + esc(p.status) + '</div>' +
+            '<span class="afi-hist-badge ' + estadoCls + '">' + estadoTxt + '</span>' +
+          '</div>' +
+          '<div class="val">' + formatarMT(valor) + '</div>';
+        card.appendChild(item);
+      });
+
+      var resumo = document.getElementById("afiAguardar");
+      var alvo = resumo && resumo.closest(".mz-card");
+      if (alvo && alvo.parentNode) {
+        alvo.parentNode.insertBefore(card, alvo.nextSibling);
+      } else {
+        painel.appendChild(card);
+      }
+    }
+  }
+
+  function verificarNotificacoesBrowser(lista) {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+    var vistos = [];
+    try { vistos = JSON.parse(localStorage.getItem("mzlink_afi_notif_browser") || "[]"); } catch (e) {}
+    lista.forEach(function (p) {
+      var concluido = (p.status === "confirmado" || p.pago_afiliado_feito === true);
+      if (!concluido || Number(p.parte_afiliado || 0) <= 0) return;
+      if (vistos.indexOf(String(p.id)) !== -1) return;
+      try {
+        new Notification("Pedido concluido — MZLINK", {
+          body: "Parabens! A sua comissao de " + formatarMT(p.parte_afiliado) + " ja esta disponivel na sua conta."
+        });
+      } catch (e) {}
+      vistos.push(String(p.id));
+    });
+    try { localStorage.setItem("mzlink_afi_notif_browser", JSON.stringify(vistos.slice(-50))); } catch (e) {}
+  }
+
+  // ===== LISTA DE PRODUTOS PARA REVENDER =====
   async function carregarProdutosAfiliado() {
     listaProdutos.innerHTML = '<p class="sub">A carregar produtos...</p>';
     avisoProdutos("", false);
@@ -278,7 +409,6 @@
     }
   }
 
-  // ===== 6. GERAR LINK DE 7 DIAS E PARTILHAR NO WHATSAPP =====
   async function gerarLinkEPartilhar(produtoId, btn) {
     var item = null;
 
@@ -302,15 +432,8 @@
     try {
       var rLink = await fetch(MZ.url + "/rest/v1/links_afiliado", {
         method: "POST",
-        headers: cabecalhos({
-          "Content-Type": "application/json",
-          "Prefer": "return=representation"
-        }),
-        body: JSON.stringify({
-          afiliado_id: usuario.id,
-          produto_id: Number(produtoId),
-          ativo: true
-        })
+        headers: cabecalhos({ "Content-Type": "application/json", "Prefer": "return=representation" }),
+        body: JSON.stringify({ afiliado_id: usuario.id, produto_id: Number(produtoId), ativo: true })
       });
 
       if (!rLink.ok) {
@@ -325,16 +448,13 @@
       var urlFinal = "https://mzlink.co.mz/?ref=" + encodeURIComponent(codigo) + "&produto=" + encodeURIComponent(produtoId);
 
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(urlFinal);
-        }
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(urlFinal);
       } catch (e) {}
 
       var nomeProduto = item ? item.nome : "produto MZLINK";
       var precoTxt = item ? (" - " + formatarMT(item.preco_publico_final)) : "";
       var mensagem = "Olha este produto no MZLINK: " + nomeProduto + precoTxt +
-        ". Compra segura com Pagamento Protegido aqui: " + urlFinal +
-        " (link válido por 7 dias).";
+        ". Compra segura com Pagamento Protegido aqui: " + urlFinal + " (link válido por 7 dias).";
 
       btn.textContent = "Link gerado";
       avisoProdutos("Link de 7 dias gerado e copiado. A abrir o WhatsApp...", false);
@@ -353,7 +473,6 @@
     }
   }
 
-  // Arranca
   try {
     await iniciar();
   } catch (e) {
