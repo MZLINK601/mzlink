@@ -11,9 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 
     <style>
-        /* ============================================================
-           1. DESIGN TOKENS
-           ============================================================ */
         :root {
             --bg: #faf9f6;
             --surface: #ffffff;
@@ -37,9 +34,6 @@
             --dark-green: #0f1115;
         }
 
-        /* ============================================================
-           2. BASE
-           ============================================================ */
         * { box-sizing: border-box; }
         body {
             font-family: 'Inter', system-ui, sans-serif;
@@ -54,9 +48,6 @@
         h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
         a { color: inherit; text-decoration: none; }
 
-        /* ============================================================
-           3. CABEÇALHO
-           ============================================================ */
         .header-premium { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; }
         .header-container { max-width: 1300px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
         .logo-img { height: 40px; display: block; }
@@ -64,9 +55,6 @@
         .btn-voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
         .btn-voltar:hover { border-color: var(--gold); color: var(--gold); }
 
-        /* ============================================================
-           4. TOPO DA PÁGINA
-           ============================================================ */
         .termos-hero { background: var(--dark-green); color: #faf9f6; padding: clamp(48px, 9vw, 96px) 20px; text-align: center; }
         .termos-hero__inner { max-width: 800px; margin: 0 auto; }
         .termos-hero__badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 8px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.07); font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
@@ -75,9 +63,6 @@
         .termos-hero__rule { display: block; width: 72px; height: 2px; margin: 24px auto; background: var(--gold); }
         .termos-hero p { margin: 0; color: #cfd5df; font-size: 0.95rem; }
 
-        /* ============================================================
-           5. CONTEÚDO
-           ============================================================ */
         .termos-main { max-width: 800px; margin: -32px auto 0; padding: 0 20px 60px; position: relative; z-index: 2; }
         .termos-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: clamp(24px, 5vw, 44px); box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
         .termos-intro { margin: 0 0 8px; color: var(--text-muted); font-size: 1rem; }
@@ -104,6 +89,10 @@
         .termos-plano ul { margin: 0; padding-left: 18px; }
         .termos-plano li { margin-bottom: 4px; font-size: 0.85rem; }
 
+        .termos-tabela { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 12px 0 14px; }
+        .termos-tabela th, .termos-tabela td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; color: var(--text); }
+        .termos-tabela th { background: var(--surface-card); font-weight: 800; color: var(--text-muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; }
+
         .termos-contactos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
         .btn-contacto { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; transition: transform 0.2s; }
         .btn-contacto:hover { transform: translateY(-2px); }
@@ -111,17 +100,11 @@
         .btn-contacto--whatsapp { background: #25D366; color: #fff; }
         .btn-contacto--email { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 
-        /* ============================================================
-           6. RODAPÉ E TEMA
-           ============================================================ */
         .termos-footer { background: var(--dark-green); color: #a1a9b8; padding: 32px 20px; text-align: center; font-size: 0.8rem; }
         .termos-footer strong { display: block; margin-bottom: 8px; color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.2rem; }
 
         #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
-        /* ============================================================
-           7. TELEMÓVEL
-           ============================================================ */
         @media (max-width: 640px) {
             .header-container { padding: 10px 15px; }
             .logo-img { height: 34px; }
@@ -129,6 +112,7 @@
             .termos-card { border-radius: 16px; }
             .termos-planos { grid-template-columns: 1fr; }
             .btn-contacto { width: 100%; }
+            .termos-tabela { font-size: 0.78rem; }
         }
     </style>
 </head>
@@ -152,22 +136,24 @@
             </p>
             <h1>Termos e Condições de Uso</h1>
             <span class="termos-hero__rule" aria-hidden="true"></span>
-            <p>Última atualização: Dezembro de 2026</p>
+            <p>Última atualização: 22 de dezembro de 2026</p>
         </div>
     </section>
 
     <main class="termos-main">
         <article class="termos-card">
-            <p class="termos-intro">Bem-vindo ao MZLINK. Ao aceder ou utilizar a nossa plataforma (site ou aplicação), concordas com os presentes Termos e Condições. Se não concordares, por favor, não utilizes os nossos serviços.</p>
+            <p class="termos-intro">Bem-vindo ao MZLINK. Ao aceder ou utilizar a nossa plataforma (site ou aplicação), concordas com os presentes Termos e Condições. O MZLINK funciona em dois modelos: (1) marketplace clássico com Pagamento Protegido para vendedores próprios, e (2) programa "Vender sem Stock" com fornecedores e afiliados. Se não concordares, por favor, não utilizes os nossos serviços.</p>
 
             <section class="termos-secao">
                 <h2><span class="termos-num">01</span>Sobre o MZLINK</h2>
-                <p>O MZLINK é um marketplace 100% moçambicano que conecta compradores e vendedores de produtos e serviços. O MZLINK <strong>não é o vendedor</strong> dos produtos anunciados, atuando como intermediário de confiança e facilitador de pagamentos.</p>
+                <p>O MZLINK é um marketplace 100% moçambicano que conecta compradores e vendedores de produtos e serviços. No marketplace clássico, o MZLINK <strong>não é o vendedor</strong> dos produtos anunciados, atuando como intermediário de confiança e facilitador de pagamentos.</p>
+                <p>No programa <strong>"Vender sem Stock"</strong>, o MZLINK atua também como intermediário comercial e financeiro: define a regra do preço público, a divisão de valores entre fornecedor, afiliado e MZLINK, e gere o pagamento protegido do início ao fim.</p>
             </section>
 
             <section class="termos-secao">
                 <h2><span class="termos-num">02</span>Registo e Conta</h2>
                 <p>Para usufruir de certas funcionalidades (como o Pagamento Protegido), é obrigatório criar uma conta. O acesso é feito com o teu e-mail e um código de 8 dígitos que recebes na tua caixa de entrada. O utilizador compromete-se a fornecer informações verdadeiras, incluindo um número de WhatsApp e e-mail válidos.</p>
+                <p>Contas de <strong>fornecedor</strong> e de <strong>afiliado</strong> são criadas com estado pendente e só ficam ativas depois da aprovação da equipa MZLINK.</p>
             </section>
 
             <section class="termos-secao">
@@ -180,6 +166,7 @@
                     <li><strong>O vendedor recebe o valor exato que definiu no seu anúncio.</strong> A taxa de 4% é um acréscimo pago pelo comprador para garantir a proteção da compra.</li>
                     <li>O MZLINK retém o dinheiro do vendedor até que o comprador confirme a receção do produto ou serviço, ou até que o prazo de segurança termine.</li>
                     <li>Se o vendedor não enviar o produto, o comprador tem o direito de abrir uma disputa e o dinheiro será devolvido.</li>
+                    <li>Compras acima de <strong>10.000 MT (total)</strong> não passam pelo pagamento automático por segurança, devendo ser combinadas diretamente com o vendedor.</li>
                 </ul>
                 <p style="margin-top: 15px;"><strong>Nota sobre os Pagamentos:</strong> Enquanto a plataforma está em fase de lançamento, os pagamentos são recebidos em nome dos fundadores: <strong>M-Pesa: Amós Mavie</strong> e <strong>e-Mola: Celeste</strong>. Em breve, estes nomes serão alterados para a conta oficial da empresa MZLINK.</p>
             </section>
@@ -208,7 +195,7 @@
                             <li>Anúncios ilimitados</li>
                             <li>Até 20 fotos por anúncio</li>
                             <li>Destaque nas pesquisas</li>
-                            <li>Selo Verificado</li>
+                            <li>Selo PREMIUM</li>
                             <li>Suporte prioritário</li>
                         </ul>
                     </div>
@@ -223,15 +210,58 @@
                     <li>O vendedor encontra e partilha o link da sua loja a partir do seu Perfil.</li>
                     <li>O link pode ser partilhado no WhatsApp, TikTok, Facebook e outras redes, com a mensagem "Vê os meus produtos e compra com Proteção MZLINK!".</li>
                     <li>Quem abre o link vê os produtos do vendedor e pode comprar com o Pagamento Protegido ou pedir um orçamento por WhatsApp.</li>
-                    <li>A proteção do MZLINK aplica-se apenas às compras concluídas dentro da plataforma, conforme as secções 03 e 07. Combinar a compra fora da plataforma, depois de abrir o link, não está protegido.</li>
+                    <li>A proteção do MZLINK aplica-se apenas às compras concluídas dentro da plataforma, conforme as secções 03 e 12. Combinar a compra fora da plataforma, depois de abrir o link, não está protegido.</li>
                     <li>O vendedor é responsável pelo uso que faz do link e pelo conteúdo da sua loja. O MZLINK pode desativar o link de lojas que violem estes Termos.</li>
                 </ul>
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">07</span>Reclamações e Devoluções</h2>
+                <h2><span class="termos-num">07</span>Programa "Vender sem Stock" — Fornecedores</h2>
+                <p>O fornecedor aprovado publica produtos na plataforma sem precisar de loja física nem de stock próprio. Ao publicar, aceita as regras abaixo:</p>
                 <ul>
-                    <li>O comprador tem <strong>4 dias</strong>, contados a partir do dia do pagamento, para reclamar.</li>
+                    <li>O fornecedor indica apenas o <strong>seu preço de fornecimento</strong>, a descrição, a categoria, a quantidade e fotos do produto.</li>
+                    <li>Todo produto novo entra como <strong>pendente</strong> e só fica visível depois de aprovado pelo Admin MZLINK.</li>
+                    <li>O <strong>preço público</strong> do produto é calculado pelo sistema como: <strong>(preço do fornecedor × 2) + taxa de entrega da zona</strong>. O fornecedor não pode alterar o preço público.</li>
+                    <li>O valor da <strong>taxa de entrega</strong> é definido pelo Admin MZLINK, por fornecedor e por zona (Maputo e Matola). Sem taxa definida, o produto não pode ser aprovado.</li>
+                    <li>O fornecedor atualiza o stock. Quando o stock chega a 0, o produto passa automaticamente a <strong>esgotado</strong>.</li>
+                    <li>Alterações de preço, nome, descrição ou categoria depois de aprovado fazem o produto voltar a <strong>pendente</strong> para nova aprovação.</li>
+                    <li>Produtos de <strong>categorias sensíveis</strong> (saúde, emagrecimento, suplementos, medicamentos) são automaticamente marcados como <strong>"requer revisão"</strong> e nunca são publicados sem aprovação expressa do Admin.</li>
+                    <li>O fornecedor recebe, por cada venda confirmada, <strong>o preço de fornecimento + a taxa de entrega</strong> da zona do comprador.</li>
+                </ul>
+            </section>
+
+            <section class="termos-secao">
+                <h2><span class="termos-num">08</span>Programa "Vender sem Stock" — Afiliados</h2>
+                <p>O afiliado (revendedor) aprovado divulga produtos MZLINK com o seu link pessoal e recebe comissão por venda confirmada.</p>
+                <ul>
+                    <li>O afiliado tem acesso ao <strong>catálogo de produtos aprovados</strong> com stock disponível.</li>
+                    <li>Cada afiliado gera <strong>links pessoais válidos por 7 dias</strong>. Se o cliente comprar por esse link dentro do prazo, a comissão é do afiliado.</li>
+                    <li>A comissão do afiliado é de <strong>30% sobre o preço base do produto (2×)</strong>, arredondada para baixo em Meticais inteiros, <strong>sem incluir a taxa de entrega</strong>.</li>
+                    <li>O afiliado <strong>não pode alterar preços</strong>, nem prometer resultados, garantias ou benefícios que não estejam descritos na plataforma.</li>
+                    <li>A comissão só fica disponível depois de a venda ser confirmada pelo comprador e o pedido entrar no estado <strong>confirmado</strong>.</li>
+                    <li>Links expirados (mais de 7 dias) ou de afiliados inativos não geram comissão.</li>
+                </ul>
+            </section>
+
+            <section class="termos-secao">
+                <h2><span class="termos-num">09</span>Programa "Vender sem Stock" — Preços, Divisão e Confirmação</h2>
+                <p>Em cada venda confirmada no modelo "Vender sem Stock", a divisão é calculada e guardada no momento da compra, em Meticais inteiros:</p>
+                <table class="termos-tabela">
+                    <tr><th>Parte</th><th>Valor</th></tr>
+                    <tr><td>Fornecedor (produto + entrega)</td><td>Preço de fornecimento + taxa de entrega da zona</td></tr>
+                    <tr><td>Afiliado</td><td>30% do preço base (2×), arredondado para baixo</td></tr>
+                    <tr><td>MZLINK</td><td>Restante valor do preço base (2×), garantindo que a soma fecha certo</td></tr>
+                </table>
+                <p>Se não existir afiliado associado ao pedido, a parte do afiliado reverte para a MZLINK. Os pagamentos a fornecedores e afiliados são feitos manualmente pela equipa MZLINK via M-Pesa ou e-Mola, após confirmação.</p>
+
+                <p><strong>Estados possíveis do pedido:</strong> aguarda confirmação, pago e retido, em preparação, em entrega, entregue, confirmado, pago. Estados de desvio: cancelado, devolvido, em disputa.</p>
+                <ul>
+                    <li>O fornecedor marca <strong>em preparação</strong>, <strong>em entrega</strong> e <strong>entregue</strong> (com foto de entrega).</li>
+                      <section class="termos-secao">
+                <h2><span class="termos-num">10</span>Reclamações e Devoluções</h2>
+                <ul>
+                    <li>O comprador tem <strong>4 dias</strong>, contados a partir do dia do pagamento, para reclamar no marketplace clássico (Escrow).</li>
+                    <li>No programa "Vender sem Stock", o comprador dispõe de <strong>48 horas</strong> após o estado "entregue" para confirmar ou abrir disputa; se não o fizer, o pedido é confirmado automaticamente.</li>
                     <li>Se o produto não for recebido, o valor é devolvido a quem pagou.</li>
                     <li>A devolução aplica-se <strong>apenas a compras feitas pelo Pagamento Protegido</strong>.</li>
                     <li>Se o comprador e o vendedor combinarem o pagamento diretamente, fora do Pagamento Protegido, o MZLINK não garante o pagamento nem faz devoluções.</li>
@@ -239,23 +269,32 @@
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">08</span>Responsabilidades do Vendedor</h2>
-                <p>O vendedor é o único responsável pela veracidade das fotos, descrições e pelo estado do produto.</p>
+                <h2><span class="termos-num">11</span>Responsabilidades do Vendedor e Produtos Proibidos</h2>
+                <p>O vendedor ou fornecedor é o único responsável pela veracidade das fotos, descrições e pelo estado do produto.</p>
                 <p>É proibido anunciar drogas, armas, produtos roubados ou falsificados, medicamentos sem autorização, conteúdo adulto ou ofensivo, anúncios enganosos e serviços ilegais em Moçambique. O MZLINK pode remover anúncios que violem estas regras, e os reincidentes podem ser suspensos de forma permanente.</p>
+                <p>Produtos de saúde, emagrecimento, suplementos ou medicamentos passam por <strong>revisão obrigatória</strong> antes de serem publicados e só ficam visíveis após aprovação expressa do Admin MZLINK.</p>
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">09</span>Resolução de Disputas</h2>
-                <p>Em caso de conflito entre comprador e vendedor, o MZLINK atuará como mediador. O MZLINK reserva-se o direito de reter os fundos e, se necessário, reembolsar o comprador caso o vendedor não prove a entrega do produto.</p>
+                <h2><span class="termos-num">12</span>Resolução de Disputas</h2>
+                <p>Em caso de conflito entre comprador e vendedor (ou entre comprador, fornecedor e afiliado, no modelo "Vender sem Stock"), o MZLINK atuará como mediador. O MZLINK reserva-se o direito de reter os fundos e, se necessário, reembolsar o comprador caso o vendedor ou fornecedor não prove a entrega do produto.</p>
+                <p>As decisões podem incluir:</p>
+                <ul>
+                    <li>Reembolso ao comprador (pedido passa a cancelado e o stock é reposto);</li>
+                    <li>Marcação do pedido como devolvido;</li>
+                    <li>Libertação do pagamento para o fornecedor, se a entrega for comprovada.</li>
+                </ul>
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">10</span>Privacidade dos Dados</h2>
+                <h2><span class="termos-num">13</span>Privacidade dos Dados</h2>
                 <p>Os dados dos utilizadores (e-mail, WhatsApp) são guardados de forma segura e só são partilhados entre comprador e vendedor no momento da transação, para fins de entrega.</p>
+                <p>No modelo "Vender sem Stock", os dados do comprador (nome, contacto e bairro) só são revelados ao fornecedor depois de o pagamento ser confirmado pela equipa MZLINK.</p>
+                <p>Os registos de pagamento e comprovativos são guardados para auditoria interna e resolução de disputas.</p>
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">11</span>Contactos e Suporte</h2>
+                <h2><span class="termos-num">14</span>Contactos e Suporte</h2>
                 <p>Para reclamações, denúncias de anúncios suspeitos ou qualquer dúvida, fala com a nossa equipa.</p>
                 <div class="termos-contactos">
                     <a class="btn-contacto btn-contacto--whatsapp" href="https://wa.me/258852337913" target="_blank" rel="noopener">WhatsApp: 85 233 7913</a>
@@ -264,8 +303,8 @@
             </section>
 
             <section class="termos-secao">
-                <h2><span class="termos-num">12</span>Alterações nos Termos</h2>
-                <p>O MZLINK pode atualizar estes Termos a qualquer momento. Recomendamos que consultes esta página periodicamente.</p>
+                <h2><span class="termos-num">15</span>Alterações nos Termos</h2>
+                <p>O MZLINK pode atualizar estes Termos a qualquer momento. Recomendamos que consultes esta página periodicamente. A versão em vigor é sempre a publicada em mzlink.co.mz/termos.html.</p>
             </section>
         </article>
     </main>
@@ -301,4 +340,4 @@
         })();
     </script>
 </body>
-    </html>
+                </html>
