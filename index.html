@@ -111,7 +111,7 @@
         .card-tag { font-size: 0.75rem !important; color: var(--text-muted) !important; }
         .card-location { font-size: 0.75rem !important; color: var(--text-muted) !important; }
 
-        .btn-avaliar-clean { background: transparent !important; color: var(--gold) !important; border: 1px solid var(--gold) !important; padding: 4px 10px !important; border-radius: 999px !important; font-size: 0.65rem !important; font-weight: 700 !important; cursor: pointer !important; position: absolute !important; top: 15px !important; right: 15px !important; z-index: 20 !important; transition: all 0.2s !important; }
+                .btn-avaliar-clean { background: transparent !important; color: var(--gold) !important; border: 1px solid var(--gold) !important; padding: 4px 10px !important; border-radius: 999px !important; font-size: 0.65rem !important; font-weight: 700 !important; cursor: pointer !important; position: absolute !important; top: 15px !important; right: 15px !important; z-index: 20 !important; transition: all 0.2s !important; }
         .btn-avaliar-clean:hover { background: var(--gold) !important; color: #0f1115 !important; }
         .card-actions { display: flex !important; gap: 6px !important; margin-top: 15px !important; position: relative !important; z-index: 10 !important; width: 100% !important; overflow: hidden !important; }
         .btn-card { flex: 1 !important; border-radius: 999px !important; font-weight: 600 !important; font-size: 0.8rem !important; padding: 10px 0 !important; text-align: center; display: flex !important; justify-content: center !important; align-items: center !important; border: none; cursor: pointer; height: 40px !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
@@ -185,7 +185,6 @@
             .header-container { flex-wrap: wrap; padding: 10px 15px; gap: 10px; }
             .header-search { order: 3; width: 100%; max-width: 100%; }
             .header-actions .header-icon { display: none; }
-            #btnInstalarApp { display: none !important; }
             .mz-hero { justify-content: center; padding: 96px 20px 112px; min-height: 80vh; }
             .mz-hero__content { text-align: center; }
             .mz-hero__title { font-size: clamp(2.35rem, 11vw, 3.6rem); }
@@ -378,10 +377,7 @@
         <div style="background: var(--surface); border-radius: 24px; padding: 30px 25px; max-width: 400px; width: 100%; text-align: center; position: relative;">
             <button onclick="fecharModalInstalar()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">&times;</button>
             <h2 style="color: var(--gold); font-family: 'Playfair Display', serif;">MZLINK no Teu Ecrã</h2>
-            <div id="instrucoesiPhone" style="display: none; background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin: 20px 0;">
-                <p style="margin: 0 0 10px 0; font-weight: 700;">No iPhone (Safari):</p>
-                <ol style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;"><li>Toca em <b>Partilhar</b> (quadrado com seta).</li><li>Toca em <b>Adicionar ao Ecrã Principal</b>.</li></ol>
-            </div>
+            <div id="instrucoesiPhone" style="display: none; background: var(--surface-card); padding: 15px; border-radius: 12px; text-align: left; margin: 20px 0;"></div>
             <button id="btnInstalarNativo" onclick="triggerInstalar()" style="display: none; width: 100%; background: var(--dark-green); color: #fff; font-weight: 700; padding: 15px; border-radius: 12px; border: none; margin-bottom: 20px;">Instalar Agora</button>
             <div id="qrCodeContainer" style="display: none; margin-bottom: 20px;">
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Aponta a câmara do telemóvel:</p>
@@ -473,10 +469,11 @@
 
     <script>
         if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-        navigator.serviceWorker.register("/sw.js").catch(function () {});
-    });
+            window.addEventListener("load", function () {
+                navigator.serviceWorker.register("/sw.js").catch(function () {});
+            });
         }
+
         (function redirecionarLinkAfiliado() {
             try {
                 var params = new URLSearchParams(window.location.search);
@@ -517,12 +514,40 @@
         let deferredPrompt;
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+
         function abrirModalInstalar() {
-            const modal = document.getElementById('modalInstalar'); modal.style.display = 'flex';
-            document.getElementById('qrCodeContainer').style.display = 'block'; document.getElementById('instrucoesiPhone').style.display = 'none'; document.getElementById('btnInstalarNativo').style.display = 'none';
-            if (isIOS) { document.getElementById('instrucoesiPhone').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; }
-            else if (deferredPrompt) { document.getElementById('btnInstalarNativo').style.display = 'block'; document.getElementById('qrCodeContainer').style.display = 'none'; }
+            const modal = document.getElementById('modalInstalar');
+            modal.style.display = 'flex';
+
+            const qr = document.getElementById('qrCodeContainer');
+            const ios = document.getElementById('instrucoesiPhone');
+            const btn = document.getElementById('btnInstalarNativo');
+
+            qr.style.display = 'none';
+            ios.style.display = 'none';
+            btn.style.display = 'none';
+
+            if (isIOS) {
+                ios.style.display = 'block';
+                ios.innerHTML =
+                    '<p style="margin:0 0 10px 0; font-weight:700;">No iPhone (Safari):</p>' +
+                    '<ol style="margin:0; padding-left:20px; font-size:0.85rem; color:var(--text-muted); line-height:1.6;">' +
+                    '<li>Toca em Partilhar (quadrado com seta).</li>' +
+                    '<li>Toca em Adicionar ao Ecra Principal.</li></ol>';
+            } else if (deferredPrompt) {
+                btn.style.display = 'block';
+            } else if (/Android/i.test(navigator.userAgent)) {
+                ios.style.display = 'block';
+                ios.innerHTML =
+                    '<p style="margin:0 0 10px 0; font-weight:700;">No Chrome (Android):</p>' +
+                    '<ol style="margin:0; padding-left:20px; font-size:0.85rem; color:var(--text-muted); line-height:1.6;">' +
+                    '<li>Toca no menu (tres pontos no canto superior).</li>' +
+                    '<li>Escolhe "Instalar aplicacao" ou "Adicionar ao ecra principal".</li></ol>';
+            } else {
+                qr.style.display = 'block';
+            }
         }
+
         function fecharModalInstalar() { document.getElementById('modalInstalar').style.display = 'none'; }
         async function triggerInstalar() { if (deferredPrompt) { deferredPrompt.prompt(); const { outcome } = await deferredPrompt.userChoice; if (outcome === 'accepted') { fecharModalInstalar(); } deferredPrompt = null; } }
 
@@ -542,43 +567,43 @@
         function respostaLocalMZBot(texto) {
             const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             if (t.includes("pagamento") || t.includes("protegido") || t.includes("escrow") || t.includes("seguro") || t.includes("dinheiro")) {
-                return "O Pagamento Protegido MZLINK funciona assim: pagas o produto + taxa (4%, máximo 500 MT). O dinheiro fica retido na plataforma e só é libertado ao vendedor depois de confirmares que recebeste o produto. Tens 4 dias para reclamar se algo falhar.";
+                                return "O Pagamento Protegido MZLINK funciona assim: pagas o produto + taxa (4%, maximo 500 MT). O dinheiro fica retido na plataforma e so e libertado ao vendedor depois de confirmares que recebeste o produto. Tens 4 dias para reclamar se algo falhar.";
             }
             if (t.includes("taxa") || t.includes("comissao") || t.includes("4%") || t.includes("500")) {
-                return "A taxa MZLINK é 4% sobre o preço, com teto máximo de 500 MT. Quem paga é o comprador (produto + taxa). O vendedor recebe exatamente o valor que colocou no anúncio.";
+                return "A taxa MZLINK e 4% sobre o preco, com teto maximo de 500 MT. Quem paga e o comprador (produto + taxa). O vendedor recebe exatamente o valor que colocou no anuncio.";
             }
             if (t.includes("comprar") || t.includes("compra")) {
-                return "Para comprar com proteção: escolhe o anúncio, clica em Comprar, paga para M-Pesa (85 233 7913 - Amós Mavie) ou e-Mola (87 960 8566 - Celeste), cola o código do SMS e confirma. Depois acompanhas tudo em Minhas Compras (recibo.html).";
+                return "Para comprar com protecao: escolhe o anuncio, clica em Comprar, paga para M-Pesa (85 233 7913 - Amos Mavie) ou e-Mola (87 960 8566 - Celeste), cola o codigo do SMS e confirma. Depois acompanhas tudo em Minhas Compras (recibo.html).";
             }
             if (t.includes("vender") || t.includes("anuncio") || t.includes("publicar")) {
-                return "Para vender: cria conta em login.html, abre Publicar Anúncio, coloca nome, preço, fotos e WhatsApp. O básico permite até 4 fotos; o Premium (49 MT/mês) permite até 20 fotos e destaque.";
+                return "Para vender: cria conta em login.html, abre Publicar Anuncio, coloca nome, preco, fotos e WhatsApp. O basico permite ate 4 fotos; o Premium (49 MT/mes) permite ate 20 fotos e destaque.";
             }
             if (t.includes("problema") || t.includes("disputa") || t.includes("nao recebi") || t.includes("atraso") || t.includes("reembolso")) {
                 return "Se tiveres um problema com uma compra, vai a Minhas Compras (recibo.html) e clica em Tenho um Problema. A equipa MZLINK analisa a disputa e pode reembolsar-te ou libertar o pagamento ao vendedor.";
             }
             if (t.includes("premium")) {
-                return "O Modo Premium custa 49 MT/mês e dá até 20 fotos por anúncio (contra 4 no básico), destaque na pesquisa e selo PREMIUM.";
+                return "O Modo Premium custa 49 MT/mes e da ate 20 fotos por anuncio (contra 4 no basico), destaque na pesquisa e selo PREMIUM.";
             }
             if (t.includes("10000") || t.includes("limite") || t.includes("alto") || t.includes("caro")) {
-                return "Compras acima de 10.000 MT (total) não passam pelo pagamento automático por segurança. Nesses casos o botão muda para Falar com Vendedor, para combinarem os detalhes diretamente.";
+                return "Compras acima de 10.000 MT (total) nao passam pelo pagamento automatico por seguranca. Nesses casos o botao muda para Falar com Vendedor, para combinarem os detalhes diretamente.";
             }
             if (t.includes("conta") || t.includes("mpesa") || t.includes("m-pesa") || t.includes("emola") || t.includes("e-mola") || t.includes("pagar")) {
-                return "Contas oficiais durante a fase inicial: M-Pesa 85 233 7913 (Amós Mavie) e e-Mola 87 960 8566 (Celeste). Em breve passará para conta oficial MZLINK.";
+                return "Contas oficiais durante a fase inicial: M-Pesa 85 233 7913 (Amos Mavie) e e-Mola 87 960 8566 (Celeste). Em breve passara para conta oficial MZLINK.";
             }
             if (t.includes("afiliado") || t.includes("stock") || t.includes("revender")) {
                 return "O programa Vender sem Stock permite partilhar produtos aprovados com o teu link de 7 dias e ganhar 30% por venda confirmada. Entra em vender-sem-stock.html para saber mais.";
             }
             if (t.includes("ola") || t.includes("bom dia") || t.includes("boa tarde") || t.includes("boa noite") || t.includes("oi")) {
-                return "Olá. Sou o assistente MZLINK. Pergunta-me sobre Pagamento Protegido, taxas, como comprar, como vender, disputas ou Modo Premium.";
+                return "Ola. Sou o assistente MZLINK. Pergunta-me sobre Pagamento Protegido, taxas, como comprar, como vender, disputas ou Modo Premium.";
             }
-            return "Não encontrei resposta automática para isso. Fala diretamente com a equipa MZLINK no WhatsApp para te ajudarmos.";
+            return "Nao encontrei resposta automatica para isso. Fala diretamente com a equipa MZLINK no WhatsApp para te ajudarmos.";
         }
 
         function adicionarBotaoWhatsAppSuporte() {
             if (!chatHistorico || document.getElementById("btnSuporteWhatsApp")) return;
             const wrap = document.createElement("div");
             wrap.style.cssText = "align-self: flex-start; margin-top:4px;";
-            wrap.innerHTML = '<a id="btnSuporteWhatsApp" href="https://wa.me/258852337913?text=' + encodeURIComponent("Olá equipa MZLINK, preciso de ajuda no suporte.") + '" target="_blank" rel="noopener" style="display:inline-block; background:#25D366; color:#fff; font-weight:700; padding:10px 16px; border-radius:999px; font-size:0.85rem; text-decoration:none;">Falar com a Equipa no WhatsApp</a>';
+            wrap.innerHTML = '<a id="btnSuporteWhatsApp" href="https://wa.me/258852337913?text=' + encodeURIComponent("Ola equipa MZLINK, preciso de ajuda no suporte.") + '" target="_blank" rel="noopener" style="display:inline-block; background:#25D366; color:#fff; font-weight:700; padding:10px 16px; border-radius:999px; font-size:0.85rem; text-decoration:none;">Falar com a Equipa no WhatsApp</a>';
             chatHistorico.appendChild(wrap);
             chatHistorico.scrollTop = chatHistorico.scrollHeight;
         }
