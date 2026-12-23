@@ -31,7 +31,7 @@
 
   var usuario = null;
   var fornecedor = null;
-  var taxaEntrega = null; // null = ainda nao definida pelo Admin
+  var taxaEntrega = null;
   var ficheiros = [];
   var LIMITE_FOTOS = 4;
 
@@ -63,7 +63,6 @@
     msgProduto.className = "mz-msg " + (erro ? "erro" : "ok");
   }
 
-  // ===== 1. VERIFICAR SESSÃO E FORNECEDOR =====
   async function iniciar() {
     var sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -126,7 +125,6 @@
     mostrarTela(telaPendente);
   }
 
-  // ===== 2. REGISTO INICIAL DO FORNECEDOR (fica inativo) =====
   formRegisto.addEventListener("submit", async function (e) {
     e.preventDefault();
 
@@ -179,7 +177,12 @@
     btnAtualizarEstado.textContent = "Já fui ativado? Atualizar";
   });
 
-  // ===== 3. PAINEL ATIVO: TAXA DE ENTREGA =====
+  if (btnSair) {
+    btnSair.addEventListener("click", function () {
+      MZ.sair();
+    });
+  }
+
   async function mostrarPainelAtivo() {
     document.getElementById("painelNomeLoja").textContent = fornecedor.nome_loja || "—";
     document.getElementById("painelEmail").textContent = usuario.email || "";
@@ -222,24 +225,7 @@
     }
   }
 
-  // ===== 4. SAIR =====
-  if (btnSair) {
-    btnSair.addEventListener("click", function () {
-      MZ.sair();
-    });
-  }
-
-  // Arranca
-  try {
-    await iniciar();
-  } catch (e) {
-    console.error(e);
-    window.location.href = "login.html";
-  }
-
-  // ===== RESTO DAS FUNCOES (preco, fotos, produtos, stock) ===
-
-    // ===== 5. PRE-VISUALIZACAO DO PRECO (calculo oficial vive no servidor) =====
+     // ===== 5. PRE-VISUALIZACAO DO PRECO (regra 1,5x + 20%) =====
   function atualizarPreviewPreco() {
     var p = Number(inputPreco.value);
     if (!p || p <= 0) {
@@ -248,8 +234,8 @@
     }
 
     p = Math.round(p);
-    var base = p * 2;
-    var comissao = Math.floor(base * 0.30);
+    var base = Math.round(p * 1.5);
+    var comissao = Math.floor(base * 0.20);
     var margem = base - p - comissao;
     var entregaTxt = taxaEntrega === null
       ? "Entrega por definir pelo Admin"
@@ -261,17 +247,16 @@
 
     previewPreco.innerHTML =
       "<div>O teu preço: <strong>" + formatarMT(p) + "</strong></div>" +
-      "<div>Preço de revenda (2×): <strong>" + formatarMT(base) + "</strong></div>" +
+      "<div>Preço de revenda (1,5×): <strong>" + formatarMT(base) + "</strong></div>" +
       "<div>" + entregaTxt + "</div>" +
       "<div>" + totalTxt + "</div>" +
-      "<div style='color:var(--text-muted); font-size:0.78rem; margin-top:4px;'>Divisão do produto (2×): fornecedor " +
+      "<div style='color:var(--text-muted); font-size:0.78rem; margin-top:4px;'>Divisão do produto (1,5×): fornecedor " +
         formatarMT(p) + " · afiliado " + formatarMT(comissao) + " · MZLINK " + formatarMT(margem) +
       "</div>";
   }
 
   inputPreco.addEventListener("input", atualizarPreviewPreco);
 
-  // ===== 6. FOTOS: COMPRESSAO + PREVIEW =====
   function atualizarContadorFotos() {
     contadorFotos.textContent = ficheiros.length + "/" + LIMITE_FOTOS + " fotos";
     btnAddFotos.disabled = ficheiros.length >= LIMITE_FOTOS;
@@ -355,7 +340,6 @@
     });
   }
 
-  // ===== 7. PUBLICAR PRODUTO =====
   formProduto.addEventListener("submit", async function (e) {
     e.preventDefault();
 
@@ -489,7 +473,7 @@
           ? '<div class="motivo-rejeicao">Motivo: ' + esc(item.motivo_rejeicao) + '</div>'
           : "";
 
-        var precoBase = Number(item.preco_fornecedor || 0) * 2;
+        var precoBase = Math.round(Number(item.preco_fornecedor || 0) * 1.5);
         var precoPubTxt = taxaEntrega === null
           ? formatarMT(precoBase) + " + entrega"
           : formatarMT(precoBase + taxaEntrega);
