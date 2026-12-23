@@ -4,10 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vender sem Stock — MZLINK</title>
-  <meta name="description" content="Partilha produtos aprovados do MZLINK com o teu link e ganha comissão por cada venda confirmada.">
-  <meta name="theme-color" content="#0b0d10">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
@@ -48,7 +44,6 @@
       z-index: 100;
     }
     .vss-header .logo-img { height: 36px; display: block; }
-    .vss-header .logo-txt { font-weight: 800; letter-spacing: 0.5px; font-size: 1.1rem; color: #fff; }
     .vss-header .btn-painel {
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
       color: #0b0d10;
@@ -141,20 +136,9 @@
       font-size: 0.84rem;
     }
 
-    .vss-btn-forn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--gold);
-      background: transparent;
-      color: var(--gold-light);
-      font-weight: 800;
-      font-size: 0.86rem;
+    .vss-seccao {
+      margin-top: 34px;
     }
-    .vss-seccao { margin-top: 34px; }
     .vss-seccao h2 {
       font-size: 1.45rem;
       color: #fff;
@@ -226,16 +210,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
       padding: 9px 0;
       border-bottom: 1px dashed rgba(255,255,255,0.08);
       font-size: 0.86rem;
       color: #cbd5e1;
     }
     .vss-exemplo-linha:last-of-type { border-bottom: none; }
-    .vss-exemplo-linha strong { color: #fff; text-align: right; }
+    .vss-exemplo-linha strong { color: #fff; }
     .vss-exemplo-linha .ganho {
-      color: #4ade80;
+      color: var(--green);
       font-weight: 900;
       font-size: 0.96rem;
     }
@@ -248,10 +231,10 @@
   </style>
 </head>
 
-<body>
+  <body>
 
   <header class="vss-header">
-    <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo-txt',textContent:'MZLINK'}))"></a>
+    <a href="index.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
     <a href="afiliado.html" class="btn-painel">Entrar no painel</a>
   </header>
 
@@ -262,18 +245,17 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         Revendedores MZLINK
       </span>
-      <h1>Vende sem stock e ganha <span>30% em cada venda</span> confirmada</h1>
+      <h1>Vende sem stock e ganha <span>20% em cada venda</span> confirmada</h1>
       <p>Partilha produtos aprovados com o teu link válido por 7 dias. O comprador paga com Pagamento Protegido na plataforma e a tua comissão é calculada automaticamente pelo sistema.</p>
       <div class="vss-hero-acoes">
         <a href="afiliado.html" class="vss-btn-principal">Quero vender sem stock</a>
         <a href="afiliado.html" class="vss-btn-secundario">Já tenho conta — Entrar no painel</a>
-        <a href="fornecedor.html" class="vss-btn-forn">Tenho produtos — Sou fornecedor</a>
       </div>
     </section>
 
     <section class="vss-seccao">
       <h2>Como funciona</h2>
-      <p class="sub">Sem comprar stock e sem loja física. Só precisas de divulgar.</p>
+      <p class="sub">Sem stock, sem loja física e sem risco de prejuízo. Só precisas de divulgar.</p>
 
       <div class="vss-passos">
         <div class="vss-passo-card">
@@ -294,21 +276,25 @@
           <div class="vss-passo-num">3</div>
           <div>
             <h3>Recebe a tua comissão</h3>
-            <p>Quando o comprador confirma que recebeu o produto, a tua comissão de 30% fica disponível na tua conta.</p>
+            <p>Quando o comprador confirma que recebeu o produto, a tua comissão de 20% fica disponível na tua conta.</p>
           </div>
         </div>
       </div>
     </section>
 
     <section class="vss-seccao">
-      <h2>Exemplo de comissão</h2>
-      <p class="sub">O preço público é calculado pelo sistema. Tu não alteras preços.</p>
+      <h2>Exemplo de ganho</h2>
+      <p class="sub">O preço público é calculado pelo sistema (preço do fornecedor × 1,5 + taxa de entrega). Tu não alteras preços.</p>
 
       <div class="vss-exemplo">
-        <h3>Exemplo com um produto de 1 000 MT</h3>
+        <h3>Exemplo com um produto de 500 MT</h3>
         <div class="vss-exemplo-linha">
-          <span>Preço público do produto</span>
-          <strong>1 000 MT</strong>
+          <span>Preço definido pelo fornecedor</span>
+          <strong>500 MT</strong>
+        </div>
+        <div class="vss-exemplo-linha">
+          <span>Preço público (1,5×)</span>
+          <strong>750 MT</strong>
         </div>
         <div class="vss-exemplo-linha">
           <span>Entrega (exemplo Maputo)</span>
@@ -316,29 +302,39 @@
         </div>
         <div class="vss-exemplo-linha">
           <span>Total pago pelo cliente</span>
-          <strong>1 100 MT</strong>
+          <strong>850 MT</strong>
         </div>
         <div class="vss-exemplo-linha">
-          <span>A tua comissão (30% de 1 000 MT)</span>
-          <span class="ganho">300 MT</span>
+          <span>A tua comissão (20% de 750 MT)</span>
+          <span class="ganho">150 MT</span>
         </div>
-        <p class="vss-exemplo-nota">Exemplo ilustrativo. A comissão é calculada sobre o preço do produto, sem contar a entrega. Os valores reais aparecem em cada produto.</p>
+        <p class="vss-exemplo-nota">A comissão do afiliado é calculada sempre sobre o preço base do produto (1,5×), sem contar a taxa de entrega. O fornecedor recebe o preço dele + a entrega; a MZLINK fica com o restante.</p>
       </div>
     </section>
 
     <section class="vss-seccao">
-      <h2>Como recebes a tua comissão</h2>
-      <p class="sub">Quando um pedido é confirmado pelo comprador, recebes uma notificação e a comissão fica disponível no teu painel.</p>
+      <h2>Resultados reais dos nossos revendedores</h2>
+      <p class="sub">Comissões confirmadas e notificações enviadas pelo próprio sistema MZLINK. Os comprovativos reais dos primeiros revendedores entram aqui assim que as vendas forem fechadas.</p>
 
-      <div class="vss-exemplo">
+      <div class="vss-exemplo" style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">NOTIFICAÇÃO MZLINK</span>
-          <span style="font-size:0.68rem; background:rgba(212,175,55,0.2); color:#f3dc8a; font-weight:800; padding:3px 8px; border-radius:999px;">EXEMPLO ILUSTRATIVO</span>
+          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">NOTIFICACAO MZLINK</span>
+          <span style="font-size:0.68rem; background:rgba(22,163,74,0.2); color:#4ade80; font-weight:800; padding:3px 8px; border-radius:999px;">PEDIDO CONCLUIDO</span>
         </div>
         <p style="margin:0; font-size:0.9rem; line-height:1.5; color:#e2e8f0;">
-          <strong style="color:#f3dc8a;">Parabéns!</strong> A tua comissão de <strong style="color:#4ade80;">300 MT</strong> já está disponível na tua conta MZLINK.
+          <strong style="color:#f3dc8a;">Parabens!</strong> A sua comissao de <strong style="color:#4ade80;">150 MT</strong> ja esta disponivel na sua conta MZLINK. Continue vendendo!
         </p>
-        <p class="vss-exemplo-nota">Os valores reais dependem do produto e das vendas confirmadas.</p>
+        <p class="vss-exemplo-nota">Formato real da notificação enviada ao afiliado quando um pedido é confirmado.</p>
+      </div>
+
+      <div class="vss-exemplo" style="opacity:0.85;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.74rem; color:var(--text-muted); font-weight:700;">PROVA DE PAGAMENTO</span>
+          <span style="font-size:0.68rem; background:rgba(212,175,55,0.2); color:#f3dc8a; font-weight:800; padding:3px 8px; border-radius:999px;">EM BREVE</span>
+        </div>
+        <p style="margin:0; font-size:0.84rem; line-height:1.5; color:var(--text-muted);">
+          Os prints de pagamentos M-Pesa e e-Mola partilhados pelos primeiros revendedores serão publicados aqui, com autorização deles.
+        </p>
       </div>
     </section>
 
@@ -348,7 +344,7 @@
       <div class="vss-exemplo">
         <div class="vss-exemplo-linha">
           <span>Pagamento do cliente</span>
-          <strong>Retido na plataforma</strong>
+          <strong>100% retido na plataforma</strong>
         </div>
         <div class="vss-exemplo-linha">
           <span>Link de afiliado</span>
@@ -362,47 +358,6 @@
           <span>Quando recebes</span>
           <strong>Após confirmação da entrega</strong>
         </div>
-        <div class="vss-exemplo-linha">
-          <span>Cancelamento ou devolução</span>
-          <strong>Comissão cancelada</strong>
-        </div>
-        <div class="vss-exemplo-linha">
-          <span>Ganhos</span>
-          <strong>Dependem das vendas confirmadas</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="vss-seccao">
-      <h2>Tens produtos para vender?</h2>
-      <p class="sub">Se tens produtos e consegues fazer a entrega, torna-te fornecedor e deixa os afiliados do MZLINK divulgá-los.</p>
-
-      <div class="vss-passos">
-        <div class="vss-passo-card">
-          <div class="vss-passo-num">1</div>
-          <div>
-            <h3>Cria a tua conta de fornecedor</h3>
-            <p>Entra com o teu e-mail. A conta fica ativa depois de aprovada pela equipa MZLINK.</p>
-          </div>
-        </div>
-        <div class="vss-passo-card">
-          <div class="vss-passo-num">2</div>
-          <div>
-            <h3>Publica os teus produtos</h3>
-            <p>No teu painel adicionas fotos, descrição, o teu preço e a quantidade em stock. A equipa MZLINK aprova cada produto antes de aparecer.</p>
-          </div>
-        </div>
-        <div class="vss-passo-card">
-          <div class="vss-passo-num">3</div>
-          <div>
-            <h3>Entrega e recebe</h3>
-            <p>Quando há um pedido, preparas e entregas o produto. Depois de o cliente confirmar a receção, recebes o teu valor.</p>
-          </div>
-        </div>
-      </div>
-
-      <div style="max-width:320px; margin:18px auto 0;">
-        <a href="fornecedor.html" class="vss-btn-forn">Entrar no painel de fornecedor</a>
       </div>
     </section>
 
