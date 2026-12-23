@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Admin de Fornecedores (Produtos + Taxas)
+   MZLINK · Admin de Fornecedores (Produtos + Taxas) — 1,5x + 20%
    ============================================================ */
 
 (async function () {
@@ -55,7 +55,6 @@
     msgFornecedores.className = "mz-msg " + (erro ? "erro" : "ok");
   }
 
-  // ===== 1. VERIFICAR SESSAO E ADMIN =====
   async function iniciar() {
     var sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -65,7 +64,6 @@
 
     token = sessao.access_token;
 
-    // Verificar se e admin no servidor (RPC is_admin)
     var ehAdmin = false;
     try {
       var rAdm = await fetch(MZ.url + "/rest/v1/rpc/is_admin", {
@@ -79,7 +77,6 @@
       }
     } catch (e) {}
 
-    // Fallback: tentar ler a tabela admins (RLS so deixa admins)
     if (!ehAdmin) {
       try {
         var rUser = await fetch(MZ.url + "/auth/v1/user", { headers: cabecalhos() });
@@ -106,14 +103,11 @@
     await carregarTudo();
   }
 
-  // ===== 2. CARREGAR DADOS =====
   async function carregarTudo() {
     try {
-      var [rForn, rTaxas, rProd] = await Promise.all([
-        fetch(MZ.url + "/rest/v1/fornecedores?order=criado_em.desc", { headers: cabecalhos() }),
-        fetch(MZ.url + "/rest/v1/taxas_entrega?select=*", { headers: cabecalhos() }),
-        fetch(MZ.url + "/rest/v1/produtos_revenda?order=criado_em.desc", { headers: cabecalhos() })
-      ]);
+      var rForn = await fetch(MZ.url + "/rest/v1/fornecedores?order=criado_em.desc", { headers: cabecalhos() });
+      var rTaxas = await fetch(MZ.url + "/rest/v1/taxas_entrega?select=*", { headers: cabecalhos() });
+      var rProd = await fetch(MZ.url + "/rest/v1/produtos_revenda?order=criado_em.desc", { headers: cabecalhos() });
 
       fornecedoresCache = rForn.ok ? await rForn.json() : [];
       taxasCache = rTaxas.ok ? await rTaxas.json() : [];
@@ -128,7 +122,6 @@
     }
   }
 
-  // ===== 3. HELPERS DE RELACAO =====
   function obterFornecedor(id) {
     return fornecedoresCache.find(function (f) { return String(f.id) === String(id); }) || null;
   }
@@ -164,13 +157,7 @@
 
   ouvirFiltros();
 
-  // Arranca
-  await iniciar();
-
-  // A Parte 2 (renderizarProdutos, renderizarFornecedores, acoes) vem logo abaixo
-
-    // ===== 4. RENDERIZAR PRODUTOS =====
-  function renderizarProdutos() {
+     function renderizarProdutos() {
     var lista = produtosCache.slice();
 
     if (filtroAtual === "revisao") {
@@ -192,7 +179,7 @@
       var fornZona = forn ? forn.zona : "—";
       var taxa = forn ? obterTaxaZona(forn.id, forn.zona) : null;
 
-      var precoBase = Number(item.preco_fornecedor || 0) * 2;
+      var precoBase = Math.round(Number(item.preco_fornecedor || 0) * 1.5);
       var precoPublico = (taxa === null) ? precoBase : (precoBase + taxa);
       var taxaTxt = (taxa === null) ? "Entrega por definir" : ("Entrega: " + formatarMT(taxa));
 
@@ -225,7 +212,7 @@
           '<p class="prod-meta">' +
             esc(item.categoria) + ' · Stock: ' + Number(item.quantidade || 0) + '<br>' +
             'Fornecedor: <strong>' + esc(fornNome) + '</strong> (' + esc(fornZona) + ')<br>' +
-            'Teu custo: ' + formatarMT(item.preco_fornecedor) + ' · Base 2x: ' + formatarMT(precoBase) + ' · ' + taxaTxt + '<br>' +
+            'Teu custo: ' + formatarMT(item.preco_fornecedor) + ' · Base 1,5x: ' + formatarMT(precoBase) + ' · ' + taxaTxt + '<br>' +
             'Preço público: <strong>' + formatarMT(precoPublico) + '</strong>' +
           '</p>' +
           '<div>' +
@@ -241,12 +228,10 @@
       listaProdutosEl.appendChild(div);
     });
 
-    // Eventos Aprovar
     listaProdutosEl.querySelectorAll("[data-aprovar]").forEach(function (btn) {
       btn.addEventListener("click", function () { aprovarProduto(btn.getAttribute("data-aprovar"), btn); });
     });
 
-    // Eventos Rejeitar
     listaProdutosEl.querySelectorAll("[data-rejeitar]").forEach(function (btn) {
       btn.addEventListener("click", function () { rejeitarProduto(btn.getAttribute("data-rejeitar"), btn); });
     });
@@ -293,7 +278,7 @@
 
   async function rejeitarProduto(id, btn) {
     var motivo = window.prompt("Motivo da rejeição (obrigatório):", "");
-    if (motivo === null) return; // cancelou
+    if (motivo === null) return;
     motivo = motivo.trim();
     if (!motivo) {
       avisoProduto("Escreve o motivo da rejeição.", true);
@@ -322,7 +307,6 @@
     }
   }
 
-  // ===== 5. RENDERIZAR FORNECEDORES + TAXAS =====
   function renderizarFornecedores() {
     if (!fornecedoresCache.length) {
       listaFornecedoresEl.innerHTML = '<p class="sub">Ainda não há fornecedores registados.</p>';
@@ -451,5 +435,7 @@
       });
     });
   }
+
+  await iniciar();
 
 })();
