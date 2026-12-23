@@ -191,7 +191,6 @@
       color: var(--green);
     }
 
-    /* Filtros do catálogo */
     .cat-filtros {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -224,7 +223,6 @@
     }
     .cat-select:focus { border-color: var(--gold); }
 
-    /* Fallback de cartão simples para produtos */
     .prod-revenda {
       display: flex;
       gap: 12px;
@@ -280,13 +278,11 @@
 
   <main class="afi-main">
 
-    <!-- 1. A carregar -->
     <section id="telaCarregando" class="mz-card">
       <h2>A carregar...</h2>
       <p class="sub">A verificar a tua sessão MZLINK.</p>
     </section>
 
-    <!-- 2. Primeiro acesso: criar ficha de afiliado (fica inativa) -->
     <section id="telaRegistoAfiliado" class="mz-card bloco-oculto">
       <h2>Vender sem Stock</h2>
       <p class="sub">Ganha comissão em cada venda confirmada partilhando produtos MZLINK no teu WhatsApp. Preenche os teus dados para pedir acesso.</p>
@@ -309,7 +305,6 @@
       </form>
     </section>
 
-    <!-- 3. Conta criada mas pendente de ativação -->
     <section id="telaPendente" class="mz-card bloco-oculto">
       <h2>Conta de afiliado pendente</h2>
       <p class="sub">A tua conta (<strong id="pendenteNomeAfiliado">—</strong>) foi criada. Falta o Admin MZLINK ativar para poderes começar a partilhar links e ganhar comissões.</p>
@@ -327,7 +322,6 @@
       </button>
     </section>
 
-    <!-- 4. Painel ativo do afiliado -->
     <section id="telaPainelAfiliado" class="bloco-oculto">
 
       <div class="mz-card">
@@ -338,10 +332,9 @@
           </div>
           <span class="pill-codigo" id="painelCodigoAfiliado">AF-XXXXXX</span>
         </div>
-        <p class="sub" style="margin-bottom:0;">Partilha os produtos abaixo com o teu link pessoal. A comissão de <strong>30%</strong> (sobre o preço base do produto, sem entrega) é tua quando a venda for confirmada.</p>
+        <p class="sub" style="margin-bottom:0;">Partilha os produtos abaixo com o teu link pessoal. A comissão de <strong>20%</strong> (sobre o preço base do produto, sem entrega) é tua quando a venda for confirmada.</p>
       </div>
 
-      <!-- Resumo financeiro -->
       <div class="mz-card">
         <h2>As tuas comissões</h2>
         <p class="sub">Valores atualizados a partir das vendas confirmadas.</p>
@@ -361,10 +354,9 @@
         </div>
       </div>
 
-      <!-- Catálogo de produtos para revenda -->
       <div class="mz-card">
         <h2>Catálogo de Produtos</h2>
-        <p class="sub">Partilha com o teu link. Ganhas 30% por cada venda confirmada. Link válido por 7 dias.</p>
+        <p class="sub">Partilha com o teu link. Ganhas 20% por cada venda confirmada. Link válido por 7 dias.</p>
 
         <div class="cat-filtros">
           <input type="search" id="catBusca" class="cat-busca" placeholder="Pesquisar produto...">
