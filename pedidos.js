@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Checkout de Produto de Fornecedor (Fase 3.2)
+   MZLINK · Checkout de Produto de Fornecedor (1,5x + 20%)
    ============================================================ */
 
 (async function () {
@@ -54,7 +54,6 @@
     return h;
   }
 
-  // ===== 1. LER PARAMETROS DO URL =====
   function lerParametros() {
     var params = new URLSearchParams(window.location.search);
     var p = params.get("produto") || params.get("produto_id") || params.get("id");
@@ -63,7 +62,6 @@
     refCodigo = r ? String(r).trim() : null;
   }
 
-  // ===== 2. VERIFICAR SESSAO =====
   async function verificarSessao() {
     var sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -85,7 +83,6 @@
     return true;
   }
 
-  // ===== 3. CARREGAR PRODUTO NO SERVIDOR =====
   async function carregarProduto() {
     if (!produtoId || isNaN(produtoId)) {
       mostrarErro("Link inválido ou produto não indicado.");
@@ -138,7 +135,6 @@
     document.getElementById("linhaTotal").textContent = formatarMT(produto.preco_publico_final);
   }
 
-  // Arranca
   mostrarTela(telaCarregando);
   lerParametros();
 
@@ -148,10 +144,7 @@
     if (okProd) mostrarTela(telaCheckout);
   }
 
-  // A Parte 2 (submit do pedido para pedidos_revenda) vem logo abaixo
-
-    // ===== 4. ENVIAR PEDIDO =====
-  formPedido.addEventListener("submit", async function (e) {
+     formPedido.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     var nome = document.getElementById("clienteNome").value.trim();
@@ -200,23 +193,33 @@
       var criado = await r.json();
       var pedido = criado[0];
 
-      document.getElementById("sucessoCodigo").textContent = pedido.codigo_pedido || "—";
+      var codPed = pedido.codigo_pedido || "—";
+      document.getElementById("sucessoCodigo").textContent = codPed;
       document.getElementById("sucessoTotal").textContent = formatarMT(pedido.preco_publico_total);
 
       document.getElementById("sucessoTexto").textContent =
-        "O teu pedido foi registado. Aguarda a confirmação do comprovativo pela equipa MZLINK.";
+        "O teu pedido foi registado. A equipa MZLINK vai confirmar o comprovativo. Acompanha o estado em Meus Pedidos.";
+
+      try { localStorage.setItem("mzlink_ultimo_pedido", codPed); } catch (e) {}
+
+      var btnWhats = document.getElementById("btnAvisarWhatsPedido");
+      if (btnWhats) {
+        var msgW = "Olá equipa MZLINK, acabei de registar o pedido " + codPed +
+          " no valor de " + formatarMT(pedido.preco_publico_total) +
+          ". Vou enviar o comprovativo agora.";
+        btnWhats.href = "https://wa.me/258852337913?text=" + encodeURIComponent(msgW);
+      }
 
       mostrarTela(telaSucesso);
 
     } catch (err) {
       console.error(err);
-      var msg = err.message || "Erro ao registar pedido.";
-      // Mensagem mais amigável para erros conhecidos do trigger
-      if (msg.indexOf("Esgotado") !== -1) msg = "Produto esgotado neste momento.";
-      else if (msg.indexOf("Taxa de entrega") !== -1) msg = "Entrega ainda não configurada para esta zona.";
-      else if (msg.indexOf("aprovado") !== -1) msg = "Este produto não está disponível para compra.";
+      var msgErro = err.message || "Erro ao registar pedido.";
+      if (msgErro.indexOf("Esgotado") !== -1) msgErro = "Produto esgotado neste momento.";
+      else if (msgErro.indexOf("Taxa de entrega") !== -1) msgErro = "Entrega ainda não configurada para esta zona.";
+      else if (msgErro.indexOf("aprovado") !== -1) msgErro = "Este produto não está disponível para compra.";
 
-      avisoPedido(msg, true);
+      avisoPedido(msgErro, true);
       btnEnviar.disabled = false;
       btnEnviar.textContent = "Confirmar Pedido";
     }
