@@ -77,6 +77,7 @@
       width: 100%; padding: 14px; border: none; border-radius: 12px;
       font-family: inherit; font-size: 0.95rem; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-sizing: border-box; text-align: center;
     }
     .mz-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mz-btn-primary { background: var(--green); color: #fff; }
@@ -106,20 +107,17 @@
 
   <main class="ped-main">
 
-    <!-- 1. Carregando -->
     <section id="telaCarregando" class="mz-card">
       <h2>A preparar o pedido...</h2>
       <p class="sub">A confirmar os dados do produto e a tua sessão.</p>
     </section>
 
-    <!-- 2. Erro / indisponível -->
     <section id="telaErro" class="mz-card bloco-oculto">
       <h2>Pedido indisponível</h2>
       <p class="sub" id="erroTexto">Não foi possível carregar este produto.</p>
       <a href="index.html" class="mz-btn mz-btn-outline">Voltar ao site</a>
     </section>
 
-    <!-- 3. Checkout -->
     <section id="telaCheckout" class="bloco-oculto">
 
       <div class="mz-card">
@@ -152,7 +150,7 @@
 
         <div class="caixa-pagamento">
           <p style="margin:0 0 8px 0; font-weight:800;">Paga para uma destas contas oficiais:</p>
-          <p style="margin:0 0 6px 0;"><strong>M-Pesa:</strong> 85 233 7913 <span style="color:var(--text-muted);">(Amós Eldio)</span></p>
+          <p style="margin:0 0 6px 0;"><strong>M-Pesa:</strong> 85 233 7913 <span style="color:var(--text-muted);">(Amós Mavie)</span></p>
           <p style="margin:0;"><strong>e-Mola:</strong> 87 960 8566 <span style="color:var(--text-muted);">(Celeste)</span></p>
         </div>
 
@@ -178,13 +176,12 @@
 
     </section>
 
-    <!-- 4. Sucesso -->
     <section id="telaSucesso" class="mz-card bloco-oculto" style="text-align:center;">
       <div class="sucesso-icone">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       </div>
       <h2>Pedido enviado</h2>
-      <p class="sub" id="sucessoTexto">O teu pedido foi registado. A equipa MZLINK vai confirmar o comprovativo.</p>
+      <p class="sub" id="sucessoTexto">O teu pedido foi registado. A equipa MZLINK vai confirmar o comprovativo e o estado aparece em Meus Pedidos.</p>
 
       <div class="resumo-valores" style="text-align:left;">
         <div class="resumo-linha">
@@ -197,13 +194,32 @@
         </div>
       </div>
 
-      <p class="sub" style="font-size:0.78rem; margin-bottom:14px;">Guarda o código do pedido. Acompanha o estado na tua área de compras.</p>
-      <a href="index.html" class="mz-btn mz-btn-outline">Voltar ao site</a>
+      <div class="resumo-valores" style="text-align:left;">
+        <div class="resumo-linha" style="margin-bottom:0;">
+          <span style="font-weight:800; color:var(--text);">O que acontece agora</span>
+        </div>
+        <p class="sub" style="margin:8px 0 4px; font-size:0.82rem;">1. A equipa MZLINK confirma o pagamento (normalmente até 1 hora).</p>
+        <p class="sub" style="margin:0 0 4px; font-size:0.82rem;">2. O fornecedor prepara e envia o produto.</p>
+        <p class="sub" style="margin:0 0 4px; font-size:0.82rem;">3. O fornecedor marca "entregue" com foto.</p>
+        <p class="sub" style="margin:0; font-size:0.82rem;">4. Confirmas a receção em Meus Pedidos e o pagamento é libertado.</p>
+      </div>
+
+      <a href="meus-pedidos.html" class="mz-btn mz-btn-primary" style="margin-bottom:10px;">
+        Acompanhar o meu pedido
+      </a>
+
+      <a id="btnAvisarWhatsPedido" href="#" target="_blank" rel="noopener" class="mz-btn mz-btn-outline" style="margin-bottom:10px; border-color:#25D366; color:#25D366;">
+        Avisar a equipa no WhatsApp
+      </a>
+
+      <a href="index.html" class="mz-btn mz-btn-outline">
+        Voltar ao site
+      </a>
     </section>
 
   </main>
 
   <script src="sessao.js"></script>
-  <script src="pedidos.js?v=1"></script>
+  <script src="pedidos.js?v=2"></script>
 </body>
 </html>
