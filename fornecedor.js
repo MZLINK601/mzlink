@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Painel do Fornecedor (Fase 1)
+   MZLINK · Painel do Fornecedor (1,5x + 20%)
    ============================================================ */
 
 (async function () {
@@ -63,6 +63,7 @@
     msgProduto.className = "mz-msg " + (erro ? "erro" : "ok");
   }
 
+  // ===== 1. SESSAO E CARREGAR FORNECEDOR =====
   async function iniciar() {
     var sessao = await MZ.sessaoValida();
     if (!sessao || !sessao.access_token) {
@@ -125,57 +126,62 @@
     mostrarTela(telaPendente);
   }
 
-  formRegisto.addEventListener("submit", async function (e) {
-    e.preventDefault();
+  // ===== 2. REGISTO DO FORNECEDOR =====
+  if (formRegisto) {
+    formRegisto.addEventListener("submit", async function (e) {
+      e.preventDefault();
 
-    var nomeLoja = document.getElementById("regNomeLoja").value.trim();
-    var zona = document.getElementById("regZona").value;
+      var nomeLoja = document.getElementById("regNomeLoja").value.trim();
+      var zona = document.getElementById("regZona").value;
 
-    if (!nomeLoja || !zona) {
-      msgRegisto.textContent = "Preenche o nome da loja e escolhe a zona.";
-      msgRegisto.className = "mz-msg erro";
-      return;
-    }
-
-    btnCriarFornecedor.disabled = true;
-    msgRegisto.textContent = "A criar a conta de fornecedor...";
-    msgRegisto.className = "mz-msg";
-
-    try {
-      var r = await fetch(MZ.url + "/rest/v1/fornecedores", {
-        method: "POST",
-        headers: cabecalhos({ "Content-Type": "application/json", Prefer: "return=representation" }),
-        body: JSON.stringify({
-          id: usuario.id,
-          nome_loja: nomeLoja,
-          zona: zona,
-          ativo: false,
-          email: usuario.email || null
-        })
-      });
-
-      if (!r.ok) {
-        var err = await r.json().catch(function () { return null; });
-        throw new Error(err && err.message ? err.message : "Não foi possível criar a conta.");
+      if (!nomeLoja || !zona) {
+        msgRegisto.textContent = "Preenche o nome da loja e escolhe a zona.";
+        msgRegisto.className = "mz-msg erro";
+        return;
       }
 
-      var criado = await r.json();
-      fornecedor = criado[0];
-      mostrarPendente();
-    } catch (err) {
-      msgRegisto.textContent = err.message || "Erro ao criar conta.";
-      msgRegisto.className = "mz-msg erro";
-      btnCriarFornecedor.disabled = false;
-    }
-  });
+      btnCriarFornecedor.disabled = true;
+      msgRegisto.textContent = "A criar a conta de fornecedor...";
+      msgRegisto.className = "mz-msg";
 
-  btnAtualizarEstado.addEventListener("click", async function () {
-    btnAtualizarEstado.disabled = true;
-    btnAtualizarEstado.textContent = "A verificar...";
-    await carregarFornecedor();
-    btnAtualizarEstado.disabled = false;
-    btnAtualizarEstado.textContent = "Já fui ativado? Atualizar";
-  });
+      try {
+        var r = await fetch(MZ.url + "/rest/v1/fornecedores", {
+          method: "POST",
+          headers: cabecalhos({ "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify({
+            id: usuario.id,
+            nome_loja: nomeLoja,
+            zona: zona,
+            ativo: false,
+            email: usuario.email || null
+          })
+        });
+
+        if (!r.ok) {
+          var err = await r.json().catch(function () { return null; });
+          throw new Error(err && err.message ? err.message : "Não foi possível criar a conta.");
+        }
+
+        var criado = await r.json();
+        fornecedor = criado[0];
+        mostrarPendente();
+      } catch (err) {
+        msgRegisto.textContent = err.message || "Erro ao criar conta.";
+        msgRegisto.className = "mz-msg erro";
+        btnCriarFornecedor.disabled = false;
+      }
+    });
+  }
+
+  if (btnAtualizarEstado) {
+    btnAtualizarEstado.addEventListener("click", async function () {
+      btnAtualizarEstado.disabled = true;
+      btnAtualizarEstado.textContent = "A verificar...";
+      await carregarFornecedor();
+      btnAtualizarEstado.disabled = false;
+      btnAtualizarEstado.textContent = "Já fui ativado? Atualizar";
+    });
+  }
 
   if (btnSair) {
     btnSair.addEventListener("click", function () {
@@ -183,6 +189,7 @@
     });
   }
 
+  // ===== 3. PAINEL ATIVO E TAXA DE ENTREGA =====
   async function mostrarPainelAtivo() {
     document.getElementById("painelNomeLoja").textContent = fornecedor.nome_loja || "—";
     document.getElementById("painelEmail").textContent = usuario.email || "";
@@ -225,7 +232,7 @@
     }
   }
 
-     // ===== 5. PRE-VISUALIZACAO DO PRECO (regra 1,5x + 20%) =====
+     // ===== 4. PRE-VISUALIZACAO DO PRECO (1,5x + 20%) =====
   function atualizarPreviewPreco() {
     var p = Number(inputPreco.value);
     if (!p || p <= 0) {
@@ -255,8 +262,11 @@
       "</div>";
   }
 
-  inputPreco.addEventListener("input", atualizarPreviewPreco);
+  if (inputPreco) {
+    inputPreco.addEventListener("input", atualizarPreviewPreco);
+  }
 
+  // ===== 5. FOTOS: COMPRESSAO E PREVIEW =====
   function atualizarContadorFotos() {
     contadorFotos.textContent = ficheiros.length + "/" + LIMITE_FOTOS + " fotos";
     btnAddFotos.disabled = ficheiros.length >= LIMITE_FOTOS;
@@ -289,29 +299,33 @@
     });
   }
 
-  btnAddFotos.addEventListener("click", function () {
-    inputFotos.click();
-  });
-
-  inputFotos.addEventListener("change", function (e) {
-    var novos = Array.prototype.slice.call(e.target.files || []);
-    if (!novos.length) return;
-
-    var espaco = LIMITE_FOTOS - ficheiros.length;
-    if (espaco <= 0) {
-      alert("Limite de 4 fotos atingido.");
-      return;
-    }
-
-    novos.slice(0, espaco).forEach(function (f) {
-      if (!f.type || f.type.indexOf("image/") !== 0) return;
-      ficheiros.push({ file: f, url: URL.createObjectURL(f) });
+  if (btnAddFotos) {
+    btnAddFotos.addEventListener("click", function () {
+      inputFotos.click();
     });
+  }
 
-    inputFotos.value = "";
-    renderPreviewFotos();
-    atualizarContadorFotos();
-  });
+  if (inputFotos) {
+    inputFotos.addEventListener("change", function (e) {
+      var novos = Array.prototype.slice.call(e.target.files || []);
+      if (!novos.length) return;
+
+      var espaco = LIMITE_FOTOS - ficheiros.length;
+      if (espaco <= 0) {
+        alert("Limite de 4 fotos atingido.");
+        return;
+      }
+
+      novos.slice(0, espaco).forEach(function (f) {
+        if (!f.type || f.type.indexOf("image/") !== 0) return;
+        ficheiros.push({ file: f, url: URL.createObjectURL(f) });
+      });
+
+      inputFotos.value = "";
+      renderPreviewFotos();
+      atualizarContadorFotos();
+    });
+  }
 
   async function comprimirImagem(file) {
     return new Promise(function (resolve) {
@@ -340,99 +354,102 @@
     });
   }
 
-  formProduto.addEventListener("submit", async function (e) {
-    e.preventDefault();
+  // ===== 6. PUBLICAR PRODUTO =====
+  if (formProduto) {
+    formProduto.addEventListener("submit", async function (e) {
+      e.preventDefault();
 
-    var nome = document.getElementById("prodNome").value.trim();
-    var descricao = document.getElementById("prodDescricao").value.trim();
-    var categoria = document.getElementById("prodCategoria").value;
-    var preco = Math.round(Number(inputPreco.value));
-    var quantidade = Math.max(0, Math.floor(Number(inputQuantidade.value)));
+      var nome = document.getElementById("prodNome").value.trim();
+      var descricao = document.getElementById("prodDescricao").value.trim();
+      var categoria = document.getElementById("prodCategoria").value;
+      var preco = Math.round(Number(inputPreco.value));
+      var quantidade = Math.max(0, Math.floor(Number(inputQuantidade.value)));
 
-    if (!nome || !descricao || !categoria || !preco || preco <= 0 || isNaN(quantidade)) {
-      avisoProduto("Preenche todos os campos corretamente. O preço tem de ser maior que 0.", true);
-      return;
-    }
-
-    btnPublicarProduto.disabled = true;
-    avisoProduto("A enviar o produto para aprovação...", false);
-
-    try {
-      var rProd = await fetch(MZ.url + "/rest/v1/produtos_revenda", {
-        method: "POST",
-        headers: cabecalhos({ "Content-Type": "application/json", Prefer: "return=representation" }),
-        body: JSON.stringify({
-          fornecedor_id: usuario.id,
-          nome: nome,
-          descricao: descricao,
-          categoria: categoria,
-          preco_fornecedor: preco,
-          quantidade: quantidade,
-          fotos: []
-        })
-      });
-
-      if (!rProd.ok) {
-        var erro = await rProd.json().catch(function () { return null; });
-        throw new Error(erro && erro.message ? erro.message : "Não foi possível guardar o produto.");
+      if (!nome || !descricao || !categoria || !preco || preco <= 0 || isNaN(quantidade)) {
+        avisoProduto("Preenche todos os campos corretamente. O preço tem de ser maior que 0.", true);
+        return;
       }
 
-      var criado = await rProd.json();
-      var produtoId = criado[0].id;
+      btnPublicarProduto.disabled = true;
+      avisoProduto("A enviar o produto para aprovação...", false);
 
-      var urlsFinais = [];
-      for (var i = 0; i < ficheiros.length; i++) {
-        if (!ficheiros[i].file) continue;
-        avisoProduto("A enviar fotos (" + (i + 1) + "/" + ficheiros.length + ")...", false);
-
-        var fComprimido = await comprimirImagem(ficheiros[i].file);
-        var caminho = usuario.id + "/" + produtoId + "/" + Date.now() + "_" + i + ".jpg";
-
-        var rUp = await fetch(MZ.url + "/storage/v1/object/fornecedor-fotos/" + caminho, {
+      try {
+        var rProd = await fetch(MZ.url + "/rest/v1/produtos_revenda", {
           method: "POST",
-          headers: {
-            apikey: MZ.key,
-            Authorization: "Bearer " + usuario._token,
-            "Content-Type": "image/jpeg",
-            "x-upsert": "true"
-          },
-          body: fComprimido
+          headers: cabecalhos({ "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify({
+            fornecedor_id: usuario.id,
+            nome: nome,
+            descricao: descricao,
+            categoria: categoria,
+            preco_fornecedor: preco,
+            quantidade: quantidade,
+            fotos: []
+          })
         });
 
-        if (rUp.ok) {
-          urlsFinais.push(MZ.url + "/storage/v1/object/public/fornecedor-fotos/" + caminho);
+        if (!rProd.ok) {
+          var erro = await rProd.json().catch(function () { return null; });
+          throw new Error(erro && erro.message ? erro.message : "Não foi possível guardar o produto.");
         }
-      }
 
-      if (urlsFinais.length > 0) {
-        await fetch(MZ.url + "/rest/v1/produtos_revenda?id=eq." + produtoId, {
-          method: "PATCH",
-          headers: cabecalhos({ "Content-Type": "application/json" }),
-          body: JSON.stringify({ fotos: urlsFinais })
+        var criado = await rProd.json();
+        var produtoId = criado[0].id;
+
+        var urlsFinais = [];
+        for (var i = 0; i < ficheiros.length; i++) {
+          if (!ficheiros[i].file) continue;
+          avisoProduto("A enviar fotos (" + (i + 1) + "/" + ficheiros.length + ")...", false);
+
+          var fComprimido = await comprimirImagem(ficheiros[i].file);
+          var caminho = usuario.id + "/" + produtoId + "/" + Date.now() + "_" + i + ".jpg";
+
+          var rUp = await fetch(MZ.url + "/storage/v1/object/fornecedor-fotos/" + caminho, {
+            method: "POST",
+            headers: {
+              apikey: MZ.key,
+              Authorization: "Bearer " + usuario._token,
+              "Content-Type": "image/jpeg",
+              "x-upsert": "true"
+            },
+            body: fComprimido
+          });
+
+          if (rUp.ok) {
+            urlsFinais.push(MZ.url + "/storage/v1/object/public/fornecedor-fotos/" + caminho);
+          }
+        }
+
+        if (urlsFinais.length > 0) {
+          await fetch(MZ.url + "/rest/v1/produtos_revenda?id=eq." + produtoId, {
+            method: "PATCH",
+            headers: cabecalhos({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ fotos: urlsFinais })
+          });
+        }
+
+        formProduto.reset();
+        ficheiros.forEach(function (f) {
+          if (f.url && f.url.indexOf("blob:") === 0) URL.revokeObjectURL(f.url);
         });
+        ficheiros = [];
+        renderPreviewFotos();
+        atualizarContadorFotos();
+        atualizarPreviewPreco();
+
+        avisoProduto("Produto enviado. Fica pendente até aprovação do Admin.", false);
+        await listarProdutos();
+
+      } catch (err) {
+        console.error(err);
+        avisoProduto(err.message || "Erro ao enviar o produto.", true);
       }
 
-      formProduto.reset();
-      ficheiros.forEach(function (f) {
-        if (f.url && f.url.indexOf("blob:") === 0) URL.revokeObjectURL(f.url);
-      });
-      ficheiros = [];
-      renderPreviewFotos();
-      atualizarContadorFotos();
-      atualizarPreviewPreco();
+      btnPublicarProduto.disabled = false;
+    });
+  }
 
-      avisoProduto("Produto enviado. Fica pendente até aprovação do Admin.", false);
-      await listarProdutos();
-
-    } catch (err) {
-      console.error(err);
-      avisoProduto(err.message || "Erro ao enviar o produto.", true);
-    }
-
-    btnPublicarProduto.disabled = false;
-  });
-
-  // ===== 8. LISTAR PRODUTOS + ATUALIZAR STOCK =====
+  // ===== 7. LISTAR PRODUTOS E ATUALIZAR STOCK =====
   async function listarProdutos() {
     listaProdutos.innerHTML = '<p class="sub">A carregar...</p>';
 
@@ -528,6 +545,14 @@
     } catch (e) {
       listaProdutos.innerHTML = "<p class='sub'>Erro de ligação.</p>";
     }
+  }
+
+  // ===== ARRANQUE =====
+  try {
+    await iniciar();
+  } catch (e) {
+    console.error(e);
+    window.location.href = "login.html";
   }
 
 })();
