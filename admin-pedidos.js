@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Admin de Pedidos de Revenda (com Parabens WhatsApp)
+   MZLINK · Admin de Pedidos de Revenda
    ============================================================ */
 
 (async function () {
@@ -92,6 +92,7 @@
       });
       if (rAf.ok) {
         var listaAf = await rAf.json();
+        afiliadosMap = {};
         listaAf.forEach(function (a) { afiliadosMap[String(a.id)] = a; });
       }
     } catch (e) {}
@@ -182,7 +183,7 @@
       }
 
       if (p.status === "entregue") {
-        acoes += '<button type="button" class="mz-btn mz-btn-outline" data-acao="confirmar_manual" data-id="' + p.id + '">Confirmar receção manualmente</button>';
+        acoes += '<button type="button" class="mz-btn mz-btn-outline" data-acao="confirmar_manual" data-id="' + p.id + '">Confirmar recepção manualmente</button>';
       }
 
       div.innerHTML =
@@ -209,7 +210,15 @@
     });
   }
 
-  async function executarAcao(acao, id, btn) {
+     async function executarAcao(acao, id, btn) {
+    if (acao === "confirmar_pagamento") {
+      var ok = window.confirm("Confirma na tua carteira M-Pesa/e-Mola que o dinheiro entrou. Não confirmes só pela captura do cliente.");
+      if (!ok) {
+        btn.disabled = false;
+        return;
+      }
+    }
+
     btn.disabled = true;
     var txt = btn.textContent;
     btn.textContent = "A atualizar...";
