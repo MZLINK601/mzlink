@@ -263,13 +263,13 @@
     <a href="admin.html"><img src="logo-mzlink.png" alt="MZLINK" class="logo-img"></a>
     <div class="nav-links">
       <a href="admin.html" class="nav-btn">Painel Admin</a>
+      <a href="admin-pedidos.html" class="nav-btn">Pedidos</a>
       <a href="index.html" class="nav-btn">Site</a>
     </div>
   </header>
 
   <main class="adm-main">
 
-    <!-- Ecrã de carregamento / sem permissão -->
     <section id="telaCarregando" class="mz-card">
       <h2>A verificar permissões...</h2>
       <p class="sub">A confirmar se a tua conta é Admin MZLINK.</p>
@@ -281,8 +281,10 @@
       <a href="index.html" class="mz-btn mz-btn-outline mz-btn-full">Voltar ao site</a>
     </section>
 
-    <!-- Painel Admin -->
     <div id="painelAdmin" class="bloco-oculto">
+
+      <!-- Configuracoes Vender sem Stock -->
+      <div id="cardConfigRevenda"></div>
 
       <!-- Produtos -->
       <section class="mz-card">
@@ -334,5 +336,6 @@
   <script src="sessao.js"></script>
   <script src="admin-fornecedores.js?v=1"></script>
   <script src="admin-afiliados.js?v=1"></script>
+  <script src="admin-revenda-config.js?v=1"></script>
 </body>
 </html>
