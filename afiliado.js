@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Painel do Afiliado + Catálogo
+   MZLINK · Painel do Afiliado (margem escolhida + link 7 dias)
    ============================================================ */
 
 (async function () {
@@ -9,14 +9,12 @@
   var telaRegisto = document.getElementById("telaRegistoAfiliado");
   var telaPendente = document.getElementById("telaPendente");
   var telaPainel = document.getElementById("telaPainelAfiliado");
-
   var formRegisto = document.getElementById("formRegistoAfiliado");
   var msgRegisto = document.getElementById("msgRegistoAfiliado");
   var btnCriar = document.getElementById("btnCriarAfiliado");
   var btnAtualizar = document.getElementById("btnAtualizarEstadoAfi");
   var btnSair = document.getElementById("btnSairAfiliado");
   var btnWhatsPendente = document.getElementById("btnWhatsPendenteAfi");
-
   var listaProdutos = document.getElementById("listaProdutosAfiliado");
   var msgProdutos = document.getElementById("msgProdutosAfiliado");
 
@@ -96,6 +94,9 @@
       .cat-preco-linha .lbl{color:var(--text-muted)}
       .cat-preco-linha .val-cliente{font-weight:800;color:var(--text);font-size:.95rem}
       .cat-preco-linha .val-ganho{font-weight:900;color:var(--green);font-size:.95rem}
+      .cat-margem-wrap{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+      .cat-margem-wrap label{font-size:.76rem;font-weight:800;color:var(--text-muted);white-space:nowrap}
+      .cat-margem-wrap input{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.9rem;text-align:center}
       .cat-btn-partilhar{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#f3dc8a,#d4af37);color:#0b0d10;font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
       .cat-btn-partilhar:disabled{opacity:.5}
       .cat-btn-partilhar svg{width:16px;height:16px;stroke:currentColor}
@@ -106,17 +107,9 @@
   async function iniciar() {
     injetarEstilos();
     var sessao = await MZ.sessaoValida();
-    if (!sessao || !sessao.access_token) {
-      window.location.href = "login.html";
-      return;
-    }
-    var rUser = await fetch(MZ.url + "/auth/v1/user", {
-      headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token }
-    });
-    if (!rUser.ok) {
-      window.location.href = "login.html";
-      return;
-    }
+    if (!sessao || !sessao.access_token) { window.location.href = "login.html"; return; }
+    var rUser = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+    if (!rUser.ok) { window.location.href = "login.html"; return; }
     usuario = await rUser.json();
     usuario._token = sessao.access_token;
     await carregarAfiliado();
@@ -141,49 +134,31 @@
     mostrarTela(telaPendente);
   }
 
-  formRegisto.addEventListener("submit", async function (e) {
-    e.preventDefault();
-    var nome = document.getElementById("regNomeAfiliado").value.trim();
-    var tel = document.getElementById("regTelefoneAfiliado").value.replace(/\s/g, "");
-    if (!nome || !tel) {
-      msgRegisto.textContent = "Preenche o nome e o número de pagamento.";
-      msgRegisto.className = "mz-msg erro";
-      return;
-    }
-    btnCriar.disabled = true;
-    msgRegisto.textContent = "A criar conta...";
-    msgRegisto.className = "mz-msg";
-    try {
-      var r = await fetch(MZ.url + "/rest/v1/afiliados", {
-        method: "POST",
-        headers: cab({ "Content-Type": "application/json", Prefer: "return=representation" }),
-        body: JSON.stringify({
-          id: usuario.id, nome: nome, email: usuario.email || null,
-          telefone_pagamento: tel, ativo: false
-        })
-      });
-      if (!r.ok) {
-        var erro = await r.json().catch(function () { return null; });
-        throw new Error(erro && erro.message ? erro.message : "Erro ao criar conta.");
-      }
-      var criado = await r.json();
-      afiliado = criado[0];
-      mostrarPendente();
-    } catch (err) {
-      msgRegisto.textContent = err.message || "Erro ao criar conta.";
-      msgRegisto.className = "mz-msg erro";
-      btnCriar.disabled = false;
-    }
-  });
+  if (formRegisto) {
+    formRegisto.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var nome = document.getElementById("regNomeAfiliado").value.trim();
+      var tel = document.getElementById("regTelefoneAfiliado").value.replace(/\s/g, "");
+      if (!nome || !tel) { msgRegisto.textContent = "Preenche o nome e o número de pagamento."; msgRegisto.className = "mz-msg erro"; return; }
+      btnCriar.disabled = true; msgRegisto.textContent = "A criar conta..."; msgRegisto.className = "mz-msg";
+      try {
+        var r = await fetch(MZ.url + "/rest/v1/afiliados", {
+          method: "POST", headers: cab({ "Content-Type": "application/json", Prefer: "return=representation" }),
+          body: JSON.stringify({ id: usuario.id, nome: nome, email: usuario.email || null, telefone_pagamento: tel, ativo: false })
+        });
+        if (!r.ok) { var erro = await r.json().catch(function () { return null; }); throw new Error(erro && erro.message ? erro.message : "Erro ao criar conta."); }
+        var criado = await r.json(); afiliado = criado[0]; mostrarPendente();
+      } catch (err) { msgRegisto.textContent = err.message || "Erro ao criar conta."; msgRegisto.className = "mz-msg erro"; btnCriar.disabled = false; }
+    });
+  }
 
-  btnAtualizar.addEventListener("click", async function () {
-    btnAtualizar.disabled = true;
-    btnAtualizar.textContent = "A verificar...";
-    await carregarAfiliado();
-    btnAtualizar.disabled = false;
-    btnAtualizar.textContent = "Já fui ativado? Atualizar";
-  });
-
+  if (btnAtualizar) {
+    btnAtualizar.addEventListener("click", async function () {
+      btnAtualizar.disabled = true; btnAtualizar.textContent = "A verificar...";
+      await carregarAfiliado();
+      btnAtualizar.disabled = false; btnAtualizar.textContent = "Já fui ativado? Atualizar";
+    });
+  }
   if (btnSair) btnSair.addEventListener("click", function () { MZ.sair(); });
 
   async function mostrarPainel() {
@@ -199,25 +174,18 @@
      async function carregarResumo() {
     var aguardar = 0, disponivel = 0, paga = 0, lista = [];
     try {
-      var r = await fetch(
-        MZ.url + "/rest/v1/pedidos_revenda?afiliado_id=eq." + encodeURIComponent(usuario.id) +
-        "&select=id,codigo_pedido,status,parte_afiliado,pago_afiliado_feito,atualizado_em&order=atualizado_em.desc",
-        { headers: cab() }
-      );
+      var r = await fetch(MZ.url + "/rest/v1/pedidos_revenda?afiliado_id=eq." + encodeURIComponent(usuario.id) + "&select=id,codigo_pedido,status,parte_afiliado,pago_afiliado_feito,atualizado_em&order=atualizado_em.desc", { headers: cab() });
       if (r.ok) lista = await r.json();
     } catch (e) {}
-
     lista.forEach(function (p) {
       var v = Number(p.parte_afiliado || 0);
       if (p.pago_afiliado_feito === true) paga += v;
       else if (p.status === "confirmado" || p.status === "pago") disponivel += v;
       else if (["pago_retido","em_preparacao","em_entrega","entregue"].indexOf(p.status) !== -1) aguardar += v;
     });
-
     document.getElementById("afiAguardar").textContent = mt(aguardar);
     document.getElementById("afiDisponivel").textContent = mt(disponivel);
     document.getElementById("afiPaga").textContent = mt(paga);
-
     renderizarNotifEHist(lista);
   }
 
@@ -237,14 +205,12 @@
 
     if (para.length > 0) {
       var box = document.createElement("div");
-      box.id = "afiNotificacoesBox";
-      box.className = "afi-parabens";
+      box.id = "afiNotificacoesBox"; box.className = "afi-parabens";
       var p0 = para[0];
       var extra = para.length > 1 ? " Tens mais " + (para.length - 1) + " pedido(s) concluido(s) abaixo." : "";
       box.innerHTML =
         '<h3>Pedido concluido</h3>' +
-        '<p>Parabens! A sua comissao de <strong>' + mt(p0.parte_afiliado) + '</strong> (pedido <strong>' +
-        esc(p0.codigo_pedido || ("#" + p0.id)) + '</strong>) ja esta disponivel na sua conta. Continue vendendo!' + extra + '</p>' +
+        '<p>Parabens! A sua comissao de <strong>' + mt(p0.parte_afiliado) + '</strong> (pedido <strong>' + esc(p0.codigo_pedido || ("#" + p0.id)) + '</strong>) ja esta disponivel na sua conta. Continue vendendo!' + extra + '</p>' +
         '<div class="afi-parabens-acoes">' +
           '<button type="button" class="btn-ver-comissoes" id="btnOkParabens">Ver comissoes</button>' +
           '<button type="button" class="btn-fechar-notif" id="btnFecharParabens">Fechar</button>' +
@@ -264,8 +230,7 @@
 
     if (lista.length > 0) {
       var card = document.createElement("div");
-      card.id = "afiHistoricoComissoes";
-      card.className = "mz-card";
+      card.id = "afiHistoricoComissoes"; card.className = "mz-card";
       card.innerHTML = '<h2>Historico de comissoes</h2><p class="sub">Cada pedido com a tua comissao e o estado atual.</p>';
       lista.forEach(function (p) {
         var v = Number(p.parte_afiliado || 0);
@@ -294,9 +259,7 @@
     avisoProd("", false);
     try {
       var r = await fetch(MZ.url + "/rest/v1/rpc/listar_produtos_para_afiliado", {
-        method: "POST",
-        headers: cab({ "Content-Type": "application/json" }),
-        body: "{}"
+        method: "POST", headers: cab({ "Content-Type": "application/json" }), body: "{}"
       });
       if (!r.ok) {
         var erro = await r.json().catch(function () { return null; });
@@ -315,15 +278,11 @@
     var sel = document.getElementById("catCategoria");
     if (!sel) return;
     var cats = [];
-    produtosCache.forEach(function (i) {
-      if (i.categoria && cats.indexOf(i.categoria) === -1) cats.push(i.categoria);
-    });
+    produtosCache.forEach(function (i) { if (i.categoria && cats.indexOf(i.categoria) === -1) cats.push(i.categoria); });
     cats.sort();
     sel.innerHTML = '<option value="">Todas as categorias</option>';
     cats.forEach(function (c) {
-      var o = document.createElement("option");
-      o.value = c; o.textContent = c;
-      sel.appendChild(o);
+      var o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o);
     });
   }
 
@@ -331,18 +290,9 @@
     var busca = document.getElementById("catBusca");
     var cat = document.getElementById("catCategoria");
     var zona = document.getElementById("catZona");
-    if (busca && !busca.dataset.ok) {
-      busca.dataset.ok = "1";
-      busca.addEventListener("input", function () { filtros.busca = this.value || ""; renderizarProdutos(); });
-    }
-    if (cat && !cat.dataset.ok) {
-      cat.dataset.ok = "1";
-      cat.addEventListener("change", function () { filtros.categoria = this.value || ""; renderizarProdutos(); });
-    }
-    if (zona && !zona.dataset.ok) {
-      zona.dataset.ok = "1";
-      zona.addEventListener("change", function () { filtros.zona = this.value || ""; renderizarProdutos(); });
-    }
+    if (busca && !busca.dataset.ok) { busca.dataset.ok = "1"; busca.addEventListener("input", function () { filtros.busca = this.value || ""; renderizarProdutos(); }); }
+    if (cat && !cat.dataset.ok) { cat.dataset.ok = "1"; cat.addEventListener("change", function () { filtros.categoria = this.value || ""; renderizarProdutos(); }); }
+    if (zona && !zona.dataset.ok) { zona.dataset.ok = "1"; zona.addEventListener("change", function () { filtros.zona = this.value || ""; renderizarProdutos(); }); }
   }
 
   function aplicarFiltros() {
@@ -355,6 +305,22 @@
       }
       return true;
     });
+  }
+
+  function atualizarPrevisao(id) {
+    var prod = produtosCache.find(function (x) { return String(x.id) === String(id); });
+    if (!prod) return;
+    var inMargem = document.getElementById("margem_" + id);
+    var margem = Math.max(0, Math.round(Number(inMargem.value) || 0));
+    if (margem > prod.margem_max_afiliado) {
+      margem = prod.margem_max_afiliado;
+      inMargem.value = margem;
+    }
+    var final = Number(prod.preco_base) + margem;
+    var elFinal = document.getElementById("precoFinal_" + id);
+    var elGanho = document.getElementById("ganho_" + id);
+    if (elFinal) elFinal.textContent = mt(final);
+    if (elGanho) elGanho.textContent = mt(margem);
   }
 
   function renderizarProdutos() {
@@ -373,6 +339,7 @@
         ? '<img src="' + esc(item.fotos[0]) + '" alt="">'
         : '<div class="cat-sem-foto">Sem foto</div>';
       var selo = Number(item.quantidade) === 1 ? '<span class="cat-selo">Ultima unidade</span>' : "";
+      var maxMargem = Number(item.margem_max_afiliado || 0);
       div.innerHTML =
         '<div class="cat-foto-wrap">' + foto + selo + '<span class="cat-stock-selo">' + Number(item.quantidade) + ' em stock</span></div>' +
         '<div class="cat-corpo">' +
@@ -383,8 +350,13 @@
             esc(item.fornecedor_nome) + ' · ' + esc(item.zona) +
           '</p>' +
           '<div class="cat-precos">' +
-            '<div class="cat-preco-linha"><span class="lbl">Preco ao cliente</span><span class="val-cliente">' + mt(item.preco_publico_final) + '</span></div>' +
-            '<div class="cat-preco-linha"><span class="lbl">Ganhas por venda confirmada</span><span class="val-ganho">' + mt(item.comissao_afiliado) + '</span></div>' +
+            '<div class="cat-preco-linha"><span class="lbl">Preco base</span><span class="val-cliente">' + mt(item.preco_base) + '</span></div>' +
+            '<div class="cat-preco-linha"><span class="lbl">Preco final ao cliente</span><span class="val-cliente" id="precoFinal_' + item.id + '">' + mt(item.preco_base) + '</span></div>' +
+            '<div class="cat-preco-linha"><span class="lbl">Ganhas por venda confirmada</span><span class="val-ganho" id="ganho_' + item.id + '">0 MT</span></div>' +
+          '</div>' +
+          '<div class="cat-margem-wrap">' +
+            '<label for="margem_' + item.id + '">Tua margem (0 a ' + mt(maxMargem) + ')</label>' +
+            '<input type="number" min="0" max="' + maxMargem + '" step="1" value="0" id="margem_' + item.id + '" data-margem="' + item.id + '">' +
           '</div>' +
           '<button type="button" class="cat-btn-partilhar" data-partilhar="' + item.id + '">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>' +
@@ -393,22 +365,34 @@
         '</div>';
       listaProdutos.appendChild(div);
     });
+
+    listaProdutos.querySelectorAll("[data-margem]").forEach(function (inp) {
+      inp.addEventListener("input", function () { atualizarPrevisao(inp.getAttribute("data-margem")); });
+    });
     listaProdutos.querySelectorAll("[data-partilhar]").forEach(function (btn) {
       btn.addEventListener("click", function () { partilhar(btn.getAttribute("data-partilhar"), btn); });
     });
   }
 
   async function partilhar(id, btn) {
-    var item = produtosCache.find(function (x) { return String(x.id) === String(id); }) || null;
+    var item = produtosCache.find(function (x) { return String(x.id) === String(id); });
+    if (!item) return;
+    var inMargem = document.getElementById("margem_" + id);
+    var margem = Math.max(0, Math.round(Number(inMargem.value) || 0));
+    if (margem > item.margem_max_afiliado) {
+      avisoProd("Margem acima do maximo permitido.", true);
+      return;
+    }
+
     btn.disabled = true;
     var orig = btn.innerHTML;
     btn.innerHTML = "A gerar link...";
     avisoProd("", false);
+
     try {
       var r = await fetch(MZ.url + "/rest/v1/links_afiliado", {
-        method: "POST",
-        headers: cab({ "Content-Type": "application/json", Prefer: "return=representation" }),
-        body: JSON.stringify({ afiliado_id: usuario.id, produto_id: Number(id), ativo: true })
+        method: "POST", headers: cab({ "Content-Type": "application/json", Prefer: "return=representation" }),
+        body: JSON.stringify({ afiliado_id: usuario.id, produto_id: Number(id), margem_afiliado: margem, ativo: true })
       });
       if (!r.ok) {
         var e = await r.json().catch(function () { return null; });
@@ -416,12 +400,12 @@
       }
       var criado = await r.json();
       var cod = criado[0] && criado[0].codigo_link;
-      if (!cod) throw new Error("Link não devolvido.");
+      if (!cod) throw new Error("Link nao devolvido.");
       var url = "https://mzlink.co.mz/?ref=" + encodeURIComponent(cod) + "&produto=" + encodeURIComponent(id);
       try { if (navigator.clipboard) await navigator.clipboard.writeText(url); } catch (e) {}
-      var nome = item ? item.nome : "produto MZLINK";
-      var preco = item ? (" - " + mt(item.preco_publico_final)) : "";
-      var msg = "Olha este produto no MZLINK: " + nome + preco +
+
+      var precoFinal = criado[0] && criado[0].preco_final_snapshot ? criado[0].preco_final_snapshot : Number(item.preco_base) + margem;
+      var msg = "Olha este produto no MZLINK: " + item.nome + " - " + mt(precoFinal) +
         ". Compra segura com Pagamento Protegido aqui: " + url + " (link valido 7 dias).";
       btn.innerHTML = "Link gerado";
       avisoProd("Link de 7 dias copiado. A abrir o WhatsApp...", false);
