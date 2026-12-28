@@ -8,226 +8,106 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0d10;
-      --surface: #16191f;
-      --surface-card: #1e222a;
-      --border: #2a2f38;
-      --text: #f1f5f9;
-      --text-muted: #a1a9b8;
-      --gold: #d4af37;
-      --gold-light: #f3dc8a;
-      --green: #16a34a;
-      --blue: #1E40AF;
-      --red: #dc2626;
+      --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
+      --text: #f1f5f9; --text-muted: #a1a9b8; --gold: #d4af37; --gold-light: #f3dc8a;
+      --green: #16a34a; --red: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', system-ui, sans-serif;
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text);
       -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
     a { text-decoration: none; color: inherit; }
 
     .vss-header {
-      background: rgba(11, 13, 16, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      background: rgba(11,13,16,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
     }
     .vss-header .logo-img { height: 36px; display: block; }
     .vss-header .btn-painel {
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #0b0d10;
-      font-size: 0.82rem;
-      font-weight: 800;
-      padding: 10px 16px;
-      border-radius: 999px;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25);
+      color: #0b0d10; font-size: 0.82rem; font-weight: 800;
+      padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(212,175,55,0.25);
     }
 
-    .vss-wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 28px 16px 64px;
-    }
+    .vss-wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
 
-    .vss-hero {
-      text-align: center;
-      padding: 18px 8px 28px;
-    }
+    .vss-hero { text-align: center; padding: 18px 8px 28px; }
     .vss-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(212, 175, 55, 0.1);
-      color: var(--gold-light);
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid rgba(212,175,55,0.45); background: rgba(212,175,55,0.1);
+      color: var(--gold-light); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
     }
     .vss-badge svg { width: 14px; height: 14px; stroke: currentColor; }
 
     .vss-hero h1 {
-      font-size: clamp(1.85rem, 6vw, 2.7rem);
-      line-height: 1.15;
-      color: #fff;
-      margin: 0 0 14px;
+      font-size: clamp(1.85rem, 6vw, 2.7rem); line-height: 1.15;
+      color: #fff; margin: 0 0 14px;
     }
     .vss-hero h1 span {
       background: linear-gradient(135deg, #f3dc8a, #d4af37);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .vss-hero p {
-      color: var(--text-muted);
-      font-size: 0.96rem;
-      line-height: 1.6;
-      max-width: 520px;
-      margin: 0 auto 24px;
+      color: var(--text-muted); font-size: 0.96rem; line-height: 1.6;
+      max-width: 540px; margin: 0 auto 24px;
     }
-    .vss-hero-acoes {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-width: 340px;
-      margin: 0 auto;
-    }
+    .vss-hero-acoes { display: flex; flex-direction: column; gap: 10px; max-width: 340px; margin: 0 auto; }
     .vss-btn-principal {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 15px 20px;
-      border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 15px 20px; border-radius: 12px;
       background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #0b0d10;
-      font-weight: 900;
-      font-size: 0.95rem;
-      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.25);
+      color: #0b0d10; font-weight: 900; font-size: 0.95rem;
+      box-shadow: 0 10px 26px rgba(212,175,55,0.25);
     }
     .vss-btn-secundario {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.84rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 100%; padding: 12px 18px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); font-weight: 700; font-size: 0.84rem;
     }
 
-    .vss-seccao {
-      margin-top: 34px;
-    }
-    .vss-seccao h2 {
-      font-size: 1.45rem;
-      color: #fff;
-      margin-bottom: 8px;
-      text-align: center;
-    }
+    .vss-seccao { margin-top: 34px; }
+    .vss-seccao h2 { font-size: 1.45rem; color: #fff; margin-bottom: 8px; text-align: center; }
     .vss-seccao .sub {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      line-height: 1.55;
-      margin: 0 auto 20px;
-      max-width: 520px;
+      text-align: center; color: var(--text-muted); font-size: 0.88rem;
+      line-height: 1.55; margin: 0 auto 20px; max-width: 540px;
     }
 
-    .vss-passos {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
+    .vss-passos { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .vss-passo-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; display: flex; gap: 14px; align-items: flex-start;
     }
     .vss-passo-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(212, 175, 55, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: var(--gold-light);
-      font-weight: 900;
-      font-size: 0.9rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(212,175,55,0.14); border: 1px solid rgba(212,175,55,0.35);
+      color: var(--gold-light); font-weight: 900; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .vss-passo-card h3 {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.96rem;
-      margin: 0 0 4px;
-      color: #fff;
-    }
-    .vss-passo-card p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
+    .vss-passo-card h3 { font-family: 'Inter', sans-serif; font-size: 0.96rem; margin: 0 0 4px; color: #fff; }
+    .vss-passo-card p { margin: 0; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
 
     .vss-exemplo {
       background: linear-gradient(160deg, #1b2028 0%, #111419 100%);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      border-radius: 18px;
-      padding: 18px;
+      border: 1px solid rgba(212,175,55,0.45); border-radius: 18px; padding: 18px;
     }
-    .vss-exemplo h3 {
-      font-size: 1.05rem;
-      color: var(--gold-light);
-      margin: 0 0 12px;
-    }
+    .vss-exemplo h3 { font-size: 1.05rem; color: var(--gold-light); margin: 0 0 12px; }
     .vss-exemplo-linha {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px dashed rgba(255,255,255,0.08);
-      font-size: 0.86rem;
-      color: #cbd5e1;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,0.08);
+      font-size: 0.86rem; color: #cbd5e1;
     }
     .vss-exemplo-linha:last-of-type { border-bottom: none; }
     .vss-exemplo-linha strong { color: #fff; }
-    .vss-exemplo-linha .ganho {
-      color: var(--green);
-      font-weight: 900;
-      font-size: 0.96rem;
-    }
-    .vss-exemplo-nota {
-      margin-top: 10px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
+    .vss-exemplo-linha .ganho { color: var(--green); font-weight: 900; font-size: 0.96rem; }
+    .vss-exemplo-nota { margin-top: 10px; font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; }
   </style>
 </head>
 
@@ -245,8 +125,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         Revendedores MZLINK
       </span>
-      <h1>Vende sem stock e ganha <span>20% em cada venda</span> confirmada</h1>
-      <p>Partilha produtos aprovados com o teu link válido por 7 dias. O comprador paga com Pagamento Protegido na plataforma e a tua comissão é calculada automaticamente pelo sistema.</p>
+      <h1>Vende sem stock e escolhe a tua <span>margem</span> em cada venda confirmada</h1>
+      <p>Partilha produtos aprovados com o teu link válido por 7 dias. O preço final ao cliente é calculado no servidor: preço do fornecedor + comissão MZLINK + a tua margem. O dinheiro fica retido na plataforma até o cliente confirmar que recebeu.</p>
       <div class="vss-hero-acoes">
         <a href="afiliado.html" class="vss-btn-principal">Quero vender sem stock</a>
         <a href="afiliado.html" class="vss-btn-secundario">Já tenho conta — Entrar no painel</a>
@@ -268,15 +148,22 @@
         <div class="vss-passo-card">
           <div class="vss-passo-num">2</div>
           <div>
-            <h3>Partilha o teu link</h3>
-            <p>No teu painel escolhes um produto aprovado e geras um link válido por 7 dias para enviar no WhatsApp ou Status.</p>
+            <h3>Escolhe a tua margem</h3>
+            <p>No painel vês os produtos aprovados e o preço base. Para cada produto defines a tua margem em MT, entre 0 e o máximo permitido pelo MZLINK.</p>
           </div>
         </div>
         <div class="vss-passo-card">
           <div class="vss-passo-num">3</div>
           <div>
-            <h3>Recebe a tua comissão</h3>
-            <p>Quando o comprador confirma que recebeu o produto, a tua comissão de 20% fica disponível na tua conta.</p>
+            <h3>Gera o teu link de 7 dias</h3>
+            <p>O link fica com o preço final congelado (preço do fornecedor + comissão MZLINK + a tua margem) e é válido por 7 dias.</p>
+          </div>
+        </div>
+        <div class="vss-passo-card">
+          <div class="vss-passo-num">4</div>
+          <div>
+            <h3>Recebe a tua margem</h3>
+            <p>Quando o cliente confirma que recebeu o produto, a tua margem fica disponível na tua conta MZLINK.</p>
           </div>
         </div>
       </div>
@@ -284,37 +171,37 @@
 
     <section class="vss-seccao">
       <h2>Exemplo de ganho</h2>
-      <p class="sub">O preço público é calculado pelo sistema (preço do fornecedor × 1,5 + taxa de entrega). Tu não alteras preços.</p>
+      <p class="sub">O preço final é calculado pelo sistema: preço do fornecedor (com transporte incluído) + comissão MZLINK + a tua margem. Tu não alteras o preço base nem a comissão.</p>
 
       <div class="vss-exemplo">
-        <h3>Exemplo com um produto de 500 MT</h3>
+        <h3>Exemplo com um produto de 600 MT (transporte incluído)</h3>
         <div class="vss-exemplo-linha">
-          <span>Preço definido pelo fornecedor</span>
-          <strong>500 MT</strong>
+          <span>Preço do fornecedor (transporte incluído)</span>
+          <strong>600 MT</strong>
         </div>
         <div class="vss-exemplo-linha">
-          <span>Preço público (1,5×)</span>
-          <strong>750 MT</strong>
-        </div>
-        <div class="vss-exemplo-linha">
-          <span>Entrega (exemplo Maputo)</span>
+          <span>Comissão MZLINK</span>
           <strong>100 MT</strong>
         </div>
         <div class="vss-exemplo-linha">
-          <span>Total pago pelo cliente</span>
-          <strong>850 MT</strong>
+          <span>A tua margem (exemplo)</span>
+          <strong>100 MT</strong>
         </div>
         <div class="vss-exemplo-linha">
-          <span>A tua comissão (20% de 750 MT)</span>
-          <span class="ganho">150 MT</span>
+          <span>Preço final ao cliente</span>
+          <strong>800 MT</strong>
         </div>
-        <p class="vss-exemplo-nota">A comissão do afiliado é calculada sempre sobre o preço base do produto (1,5×), sem contar a taxa de entrega. O fornecedor recebe o preço dele + a entrega; a MZLINK fica com o restante.</p>
+        <div class="vss-exemplo-linha">
+          <span>A tua margem por venda confirmada</span>
+          <span class="ganho">100 MT</span>
+        </div>
+        <p class="vss-exemplo-nota">O fornecedor recebe sempre 600 MT (o preço dele). A MZLINK recebe 100 MT de comissão. A tua margem (100 MT) fica disponível quando o cliente confirma a recepção. Sem afiliado, o cliente paga apenas 700 MT (600 + 100 de comissão MZLINK).</p>
       </div>
     </section>
 
     <section class="vss-seccao">
       <h2>Resultados reais dos nossos revendedores</h2>
-      <p class="sub">Comissões confirmadas e notificações enviadas pelo próprio sistema MZLINK. Os comprovativos reais dos primeiros revendedores entram aqui assim que as vendas forem fechadas.</p>
+      <p class="sub">Notificações enviadas pelo sistema MZLINK quando uma venda é confirmada.</p>
 
       <div class="vss-exemplo" style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -322,7 +209,7 @@
           <span style="font-size:0.68rem; background:rgba(22,163,74,0.2); color:#4ade80; font-weight:800; padding:3px 8px; border-radius:999px;">PEDIDO CONCLUIDO</span>
         </div>
         <p style="margin:0; font-size:0.9rem; line-height:1.5; color:#e2e8f0;">
-          <strong style="color:#f3dc8a;">Parabens!</strong> A sua comissao de <strong style="color:#4ade80;">150 MT</strong> ja esta disponivel na sua conta MZLINK. Continue vendendo!
+          <strong style="color:#f3dc8a;">Parabens!</strong> A sua margem de <strong style="color:#4ade80;">100 MT</strong> ja esta disponivel na sua conta MZLINK. Continue vendendo!
         </p>
         <p class="vss-exemplo-nota">Formato real da notificação enviada ao afiliado quando um pedido é confirmado.</p>
       </div>
@@ -333,7 +220,7 @@
           <span style="font-size:0.68rem; background:rgba(212,175,55,0.2); color:#f3dc8a; font-weight:800; padding:3px 8px; border-radius:999px;">EM BREVE</span>
         </div>
         <p style="margin:0; font-size:0.84rem; line-height:1.5; color:var(--text-muted);">
-          Os prints de pagamentos M-Pesa e e-Mola partilhados pelos primeiros revendedores serão publicados aqui, com autorização deles.
+          Os comprovativos reais partilhados pelos primeiros revendedores serão publicados aqui, com autorização deles.
         </p>
       </div>
     </section>
@@ -348,11 +235,15 @@
         </div>
         <div class="vss-exemplo-linha">
           <span>Link de afiliado</span>
-          <strong>Válido 7 dias</strong>
+          <strong>Válido 7 dias, com preço final congelado</strong>
         </div>
         <div class="vss-exemplo-linha">
-          <span>Preço de venda</span>
-          <strong>Definido pelo sistema</strong>
+          <span>Preço final ao cliente</span>
+          <strong>Fornecedor + comissão MZLINK + tua margem</strong>
+        </div>
+        <div class="vss-exemplo-linha">
+          <span>Tua margem</span>
+          <strong>0 MT até ao máximo definido por produto</strong>
         </div>
         <div class="vss-exemplo-linha">
           <span>Quando recebes</span>
