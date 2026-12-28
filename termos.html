@@ -6,113 +6,80 @@
     <title>Termos e Condições - MZLINK</title>
     <meta name="theme-color" content="#0f1115">
     <link rel="icon" type="image/png" href="favicon.png">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-
     <style>
-        :root {
-            --bg: #faf9f6;
-            --surface: #ffffff;
-            --surface-card: #f5f5f5;
-            --border: #eaeaea;
-            --text: #1a1a1a;
-            --text-muted: #666666;
-            --gold: #d4af37;
-            --green: #16a34a;
-            --blue: #1E40AF;
-            --dark-green: #112318;
-            --red: #dc2626;
-        }
-        body.dark-mode {
-            --bg: #0b0d10;
-            --surface: #16191f;
-            --surface-card: #1e222a;
-            --border: #2a2f38;
-            --text: #f1f5f9;
-            --text-muted: #a1a9b8;
-            --dark-green: #0f1115;
-        }
-
+        :root { --bg:#faf9f6; --surface:#fff; --surface-card:#f5f5f5; --border:#eaeaea; --text:#1a1a1a; --text-muted:#666; --gold:#d4af37; --green:#16a34a; --blue:#1E40AF; --dark-green:#112318; --red:#dc2626; }
+        body.dark-mode { --bg:#0b0d10; --surface:#16191f; --surface-card:#1e222a; --border:#2a2f38; --text:#f1f5f9; --text-muted:#a1a9b8; --dark-green:#0f1115; }
         * { box-sizing: border-box; }
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.65;
-            transition: background 0.3s, color 0.3s;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-        h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
-        a { color: inherit; text-decoration: none; }
+        body { font-family:'Inter',system-ui,sans-serif; margin:0; background:var(--bg); color:var(--text); line-height:1.65; transition:background .3s,color .3s; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+        h1,h2,h3 { font-family:'Playfair Display',serif; margin-top:0; }
+        a { color:inherit; text-decoration:none; }
 
-        .header-premium { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 999; }
-        .header-container { max-width: 1300px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-        .logo-img { height: 40px; display: block; }
-        .btn-voltar { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-size: 0.85rem; font-weight: 600; transition: border-color 0.2s, color 0.2s; }
-        .btn-voltar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .btn-voltar:hover { border-color: var(--gold); color: var(--gold); }
+        .header-premium { background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:999; }
+        .header-container { max-width:1300px; margin:0 auto; padding:15px 20px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+        .logo-img { height:40px; display:block; }
+        .btn-voltar { display:inline-flex; align-items:center; gap:8px; padding:10px 18px; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text); font-size:.85rem; font-weight:600; }
+        .btn-voltar svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+        .btn-voltar:hover { border-color:var(--gold); color:var(--gold); }
 
-        .termos-hero { background: var(--dark-green); color: #faf9f6; padding: clamp(48px, 9vw, 96px) 20px; text-align: center; }
-        .termos-hero__inner { max-width: 800px; margin: 0 auto; }
-        .termos-hero__badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 8px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.07); font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
-        .termos-hero__badge svg { width: 16px; height: 16px; fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-        .termos-hero h1 { margin: 0; font-size: clamp(2rem, 5.5vw, 3.4rem); font-weight: 600; line-height: 1.12; letter-spacing: -.02em; }
-        .termos-hero__rule { display: block; width: 72px; height: 2px; margin: 24px auto; background: var(--gold); }
-        .termos-hero p { margin: 0; color: #cfd5df; font-size: 0.95rem; }
+        .termos-hero { background:var(--dark-green); color:#faf9f6; padding:clamp(48px,9vw,96px) 20px; text-align:center; }
+        .termos-hero__inner { max-width:800px; margin:0 auto; }
+        .termos-hero__badge { display:inline-flex; align-items:center; gap:8px; margin:0 0 20px; padding:8px 16px; border:1px solid rgba(255,255,255,.18); border-radius:999px; background:rgba(255,255,255,.07); font-size:.75rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; }
+        .termos-hero__badge svg { width:16px; height:16px; fill:none; stroke:var(--gold); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .termos-hero h1 { margin:0; font-size:clamp(2rem,5.5vw,3.4rem); font-weight:600; line-height:1.12; letter-spacing:-.02em; }
+        .termos-hero__rule { display:block; width:72px; height:2px; margin:24px auto; background:var(--gold); }
+        .termos-hero p { margin:0; color:#cfd5df; font-size:.95rem; }
 
-        .termos-main { max-width: 800px; margin: -32px auto 0; padding: 0 20px 60px; position: relative; z-index: 2; }
-        .termos-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: clamp(24px, 5vw, 44px); box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
-        .termos-intro { margin: 0 0 8px; color: var(--text-muted); font-size: 1rem; }
+        .termos-main { max-width:800px; margin:-32px auto 0; padding:0 20px 60px; position:relative; z-index:2; }
+        .termos-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:clamp(24px,5vw,44px); box-shadow:0 10px 40px rgba(0,0,0,.08); }
+        .termos-intro { margin:0 0 8px; color:var(--text-muted); font-size:1rem; }
 
-        .termos-secao { padding-top: 28px; margin-top: 28px; border-top: 1px solid var(--border); }
-        .termos-secao:first-of-type { border-top: none; margin-top: 12px; }
-        .termos-secao h2 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px; font-size: 1.35rem; font-weight: 600; color: var(--text); }
-        .termos-num { flex: none; color: var(--gold); font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: .08em; }
-        .termos-secao p, .termos-secao li { margin: 0 0 10px; color: var(--text-muted); font-size: 0.95rem; }
-        .termos-secao strong { color: var(--text); }
-        .termos-secao ul { margin: 0; padding-left: 20px; }
-        .termos-secao a { color: var(--gold); font-weight: 600; border-bottom: 1px solid transparent; }
-        .termos-secao a:hover { border-bottom-color: var(--gold); }
+        .termos-secao { padding-top:28px; margin-top:28px; border-top:1px solid var(--border); }
+        .termos-secao:first-of-type { border-top:none; margin-top:12px; }
+        .termos-secao h2 { display:flex; align-items:baseline; gap:12px; margin:0 0 12px; font-size:1.35rem; font-weight:600; color:var(--text); }
+        .termos-num { flex:none; color:var(--gold); font-family:'Inter',sans-serif; font-size:.8rem; font-weight:800; letter-spacing:.08em; }
+        .termos-secao p, .termos-secao li { margin:0 0 10px; color:var(--text-muted); font-size:.95rem; }
+        .termos-secao strong { color:var(--text); }
+        .termos-secao ul { margin:0; padding-left:20px; }
+        .termos-secao a { color:var(--gold); font-weight:600; border-bottom:1px solid transparent; }
+        .termos-secao a:hover { border-bottom-color:var(--gold); }
 
-        .termos-aviso { margin: 4px 0 16px; padding: 16px 18px; border-left: 4px solid var(--gold); border-radius: 0 12px 12px 0; background: var(--surface-card); color: var(--text); font-size: 0.92rem; }
-        .termos-aviso strong { color: var(--gold); }
+        .termos-aviso { margin:4px 0 16px; padding:16px 18px; border-left:4px solid var(--gold); border-radius:0 12px 12px 0; background:var(--surface-card); color:var(--text); font-size:.92rem; }
+        .termos-aviso strong { color:var(--gold); }
 
-        .termos-planos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 4px 0 14px; }
-        .termos-plano { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-card); }
-        .termos-plano--premium { border-color: var(--gold); }
-        .termos-plano h3 { margin: 0 0 4px; font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-        .termos-plano--premium h3 { color: var(--gold); }
-        .termos-plano__preco { margin: 0 0 10px; color: var(--text); font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 600; }
-        .termos-plano ul { margin: 0; padding-left: 18px; }
-        .termos-plano li { margin-bottom: 4px; font-size: 0.85rem; }
+        .termos-planos { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:4px 0 14px; }
+        .termos-plano { padding:18px; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); }
+        .termos-plano--premium { border-color:var(--gold); }
+        .termos-plano h3 { margin:0 0 4px; font-family:'Inter',sans-serif; font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted); }
+        .termos-plano--premium h3 { color:var(--gold); }
+        .termos-plano__preco { margin:0 0 10px; color:var(--text); font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:600; }
+        .termos-plano ul { margin:0; padding-left:18px; }
+        .termos-plano li { margin-bottom:4px; font-size:.85rem; }
 
-        .termos-tabela { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 12px 0 14px; }
-        .termos-tabela th, .termos-tabela td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; color: var(--text); }
-        .termos-tabela th { background: var(--surface-card); font-weight: 800; color: var(--text-muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; }
+        .termos-tabela { width:100%; border-collapse:collapse; font-size:.85rem; margin:12px 0 14px; }
+        .termos-tabela th, .termos-tabela td { border:1px solid var(--border); padding:9px 11px; text-align:left; color:var(--text); }
+        .termos-tabela th { background:var(--surface-card); font-weight:800; color:var(--text-muted); text-transform:uppercase; font-size:.72rem; letter-spacing:.04em; }
 
-        .termos-contactos { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
-        .btn-contacto { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 999px; font-size: 0.9rem; font-weight: 600; transition: transform 0.2s; }
-        .btn-contacto:hover { transform: translateY(-2px); }
-        .termos-secao a.btn-contacto { border-bottom: none; }
-        .btn-contacto--whatsapp { background: #25D366; color: #fff; }
-        .btn-contacto--email { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+        .termos-contactos { display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; }
+        .btn-contacto { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 24px; border-radius:999px; font-size:.9rem; font-weight:600; }
+        .termos-secao a.btn-contacto { border-bottom:none; }
+        .btn-contacto--whatsapp { background:#25D366; color:#fff; }
+        .btn-contacto--email { background:var(--surface); color:var(--text); border:1px solid var(--border); }
 
-        .termos-footer { background: var(--dark-green); color: #a1a9b8; padding: 32px 20px; text-align: center; font-size: 0.8rem; }
-        .termos-footer strong { display: block; margin-bottom: 8px; color: var(--gold); font-family: 'Playfair Display', serif; font-size: 1.2rem; }
+        .termos-footer { background:var(--dark-green); color:#a1a9b8; padding:32px 20px; text-align:center; font-size:.8rem; }
+        .termos-footer strong { display:block; margin-bottom:8px; color:var(--gold); font-family:'Playfair Display',serif; font-size:1.2rem; }
 
-        #btnToggleTema { position: fixed; bottom: 20px; left: 20px; z-index: 9999; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        #btnToggleTema { position:fixed; bottom:20px; left:20px; z-index:9999; background:var(--surface); border:1px solid var(--border); color:var(--text); width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.1); }
 
-        @media (max-width: 640px) {
-            .header-container { padding: 10px 15px; }
-            .logo-img { height: 34px; }
-            .termos-main { margin-top: -24px; padding: 0 12px 40px; }
-            .termos-card { border-radius: 16px; }
-            .termos-planos { grid-template-columns: 1fr; }
-            .btn-contacto { width: 100%; }
-            .termos-tabela { font-size: 0.78rem; }
+        @media (max-width:640px) {
+            .header-container { padding:10px 15px; }
+            .logo-img { height:34px; }
+            .termos-main { margin-top:-24px; padding:0 12px 40px; }
+            .termos-card { border-radius:16px; }
+            .termos-planos { grid-template-columns:1fr; }
+            .btn-contacto { width:100%; }
+            .termos-tabela { font-size:.78rem; }
         }
     </style>
 </head>
@@ -136,7 +103,7 @@
             </p>
             <h1>Termos e Condições de Uso</h1>
             <span class="termos-hero__rule" aria-hidden="true"></span>
-            <p>Última atualização: 25 de dezembro de 2026</p>
+            <p>Última atualização: dezembro de 2026</p>
         </div>
     </section>
 
@@ -147,7 +114,7 @@
             <section class="termos-secao">
                 <h2><span class="termos-num">01</span>Sobre o MZLINK</h2>
                 <p>O MZLINK é um marketplace 100% moçambicano que conecta compradores e vendedores de produtos e serviços. No marketplace clássico, o MZLINK <strong>não é o vendedor</strong> dos produtos anunciados, atuando como intermediário de confiança e facilitador de pagamentos.</p>
-                <p>No programa <strong>"Vender sem Stock"</strong>, o MZLINK atua também como intermediário comercial e financeiro: define a regra do preço público, a divisão de valores entre fornecedor, afiliado e MZLINK, e gere o pagamento protegido do início ao fim.</p>
+                <p>No programa <strong>"Vender sem Stock"</strong>, o MZLINK atua também como intermediário comercial e financeiro: define a comissão de serviço, aprova produtos, gere o pagamento protegido do início ao fim e medeia disputas.</p>
             </section>
 
             <section class="termos-secao">
@@ -159,21 +126,21 @@
             <section class="termos-secao">
                 <h2><span class="termos-num">03</span>Pagamento Protegido (Escrow)</h2>
                 <div class="termos-aviso">
-                    <strong>Taxa de Serviço:</strong> O MZLINK cobra uma taxa de 4% sobre o valor do produto (com um teto máximo de <strong>500 MT</strong>) para garantir a segurança da transação. <strong>Esta taxa é paga pelo comprador.</strong>
+                    <strong>Taxa de Serviço:</strong> O MZLINK cobra uma taxa de 4% sobre o valor do produto (com um teto máximo de <strong>500 MT</strong>) no marketplace clássico. <strong>Esta taxa é paga pelo comprador.</strong> No programa "Vender sem Stock" aplica-se a comissão de serviço descrita nas secções 07 a 09.
                 </div>
                 <ul>
-                    <li>Ao comprar com o "Pagamento Protegido", o comprador paga o valor total (Produto + Taxa MZLINK) para a conta da plataforma.</li>
-                    <li><strong>O vendedor recebe o valor exato que definiu no seu anúncio.</strong> A taxa de 4% é um acréscimo pago pelo comprador para garantir a proteção da compra.</li>
-                    <li>O MZLINK retém o dinheiro do vendedor até que o comprador confirme a receção do produto ou serviço, ou até que o prazo de segurança termine.</li>
+                    <li>Ao comprar com o "Pagamento Protegido", o comprador paga o valor total para a conta da plataforma.</li>
+                    <li>No marketplace clássico, <strong>o vendedor recebe o valor exato que definiu no seu anúncio</strong>; a taxa de 4% é um acréscimo pago pelo comprador.</li>
+                    <li>O MZLINK retém o dinheiro até que o comprador confirme a receção do produto ou serviço, ou até que o prazo de segurança termine.</li>
                     <li>Se o vendedor não enviar o produto, o comprador tem o direito de abrir uma disputa e o dinheiro será devolvido.</li>
-                    <li>Compras acima de <strong>10.000 MT (total)</strong> não passam pelo pagamento automático por segurança, devendo ser combinadas diretamente com o vendedor.</li>
+                    <li>Compras acima de <strong>10.000 MT (total)</strong> no marketplace clássico não passam pelo pagamento automático por segurança, devendo ser combinadas diretamente com o vendedor.</li>
                 </ul>
-                <p style="margin-top: 15px;"><strong>Nota sobre os Pagamentos:</strong> Enquanto a plataforma está em fase de lançamento, os pagamentos são recebidos em M-Pesa em nome do fundador, <strong>Amós Mavie</strong> (85 233 7913), e em e-Mola em nome de <strong>Celeste</strong> (87 960 8566), responsável operacional da equipa. Em breve, estes nomes serão alterados para a conta oficial da empresa MZLINK.</p>
+                <p style="margin-top:15px;"><strong>Nota sobre os Pagamentos:</strong> Enquanto a plataforma está em fase de lançamento, os pagamentos são recebidos em M-Pesa em nome do fundador, <strong>Amós Mavie</strong> (85 233 7913), e em e-Mola em nome de <strong>Celeste</strong> (87 960 8566), responsável operacional da equipa. Em breve, estes nomes serão alterados para a conta oficial da empresa MZLINK. As instruções de pagamento apresentadas no checkout são definidas pelo Admin MZLINK no painel de administração.</p>
             </section>
 
             <section class="termos-secao">
                 <h2><span class="termos-num">04</span>Primeira Venda Grátis</h2>
-                <p>Para novos vendedores, o MZLINK isenta a taxa de 4% na primeira venda protegida concluída com sucesso. A partir da segunda venda, aplicam-se as taxas normais.</p>
+                <p>Para novos vendedores, o MZLINK isenta a taxa de 4% na primeira venda protegida concluída com sucesso no marketplace clássico. A partir da segunda venda, aplicam-se as taxas normais.</p>
             </section>
 
             <section class="termos-secao">
@@ -182,22 +149,12 @@
                     <div class="termos-plano">
                         <h3>Básico</h3>
                         <p class="termos-plano__preco">Grátis</p>
-                        <ul>
-                            <li>Até 3 anúncios</li>
-                            <li>4 fotos por anúncio</li>
-                            <li>Contacto por WhatsApp</li>
-                        </ul>
+                        <ul><li>Até 3 anúncios</li><li>4 fotos por anúncio</li><li>Contacto por WhatsApp</li></ul>
                     </div>
                     <div class="termos-plano termos-plano--premium">
                         <h3>Premium</h3>
                         <p class="termos-plano__preco">49 MT / mês</p>
-                        <ul>
-                            <li>Anúncios ilimitados</li>
-                            <li>Até 20 fotos por anúncio</li>
-                            <li>Destaque nas pesquisas</li>
-                            <li>Selo PREMIUM</li>
-                            <li>Suporte prioritário</li>
-                        </ul>
+                        <ul><li>Anúncios ilimitados</li><li>Até 20 fotos por anúncio</li><li>Destaque nas pesquisas</li><li>Selo PREMIUM</li><li>Suporte prioritário</li></ul>
                     </div>
                 </div>
                 <p>O pagamento do Premium é feito por M-Pesa ou e-Mola. A ativação é manual, após a validação do comprovativo pela equipa MZLINK, e pode levar até 24 horas.</p>
@@ -208,51 +165,60 @@
                 <p>Cada vendedor tem a sua loja no MZLINK, com um link próprio que abre os anúncios dele. Esta função é <strong>gratuita e está disponível para todos os vendedores</strong>.</p>
                 <ul>
                     <li>O vendedor encontra e partilha o link da sua loja a partir do seu Perfil.</li>
-                    <li>O link pode ser partilhado no WhatsApp, TikTok, Facebook e outras redes, com a mensagem "Vê os meus produtos e compra com Proteção MZLINK!".</li>
+                    <li>O link pode ser partilhado no WhatsApp, TikTok, Facebook e outras redes.</li>
                     <li>Quem abre o link vê os produtos do vendedor e pode comprar com o Pagamento Protegido ou pedir um orçamento por WhatsApp.</li>
-                    <li>A proteção do MZLINK aplica-se apenas às compras concluídas dentro da plataforma, conforme as secções 03 e 12. Combinar a compra fora da plataforma, depois de abrir o link, não está protegido.</li>
+                    <li>A proteção do MZLINK aplica-se apenas às compras concluídas dentro da plataforma. Combinar a compra fora da plataforma, depois de abrir o link, não está protegido.</li>
                     <li>O vendedor é responsável pelo uso que faz do link e pelo conteúdo da sua loja. O MZLINK pode desativar o link de lojas que violem estes Termos.</li>
                 </ul>
             </section>
 
             <section class="termos-secao">
                 <h2><span class="termos-num">07</span>Programa "Vender sem Stock" — Fornecedores</h2>
-                <p>O fornecedor aprovado publica produtos na plataforma e faz a entrega ao cliente, sem precisar de loja física nem de site próprio. Ao publicar, aceita as regras abaixo:</p>
+                <p>O fornecedor aprovado publica produtos com o preço já a incluir o transporte e faz a entrega ao cliente, sem precisar de loja física nem de site próprio. Ao publicar, aceita as regras abaixo:</p>
                 <ul>
-                    <li>O fornecedor indica apenas o <strong>seu preço de fornecimento</strong>, a descrição, a categoria, a quantidade em stock e fotos do produto.</li>
+                    <li>O fornecedor indica <strong>um preço único, com o transporte incluído</strong>, para a zona do produto (Maputo ou Matola).</li>
                     <li>Todo produto novo entra como <strong>pendente</strong> e só fica visível depois de aprovado pelo Admin MZLINK.</li>
-                    <li>O <strong>preço público</strong> do produto é calculado pelo sistema como: <strong>(preço do fornecedor × 1,5) + taxa de entrega da zona</strong>. O fornecedor não pode alterar o preço público.</li>
-                    <li>O valor da <strong>taxa de entrega</strong> é definido pelo Admin MZLINK, por fornecedor e por zona (Maputo e Matola). Sem taxa definida, o produto não pode ser aprovado.</li>
+                    <li>O <strong>preço final ao cliente</strong> é calculado pelo servidor como: <strong>preço do fornecedor + comissão MZLINK + margem do afiliado</strong> (quando houver afiliado).</li>
+                    <li>A <strong>comissão MZLINK</strong> é definida pelo Admin, em MT, por produto ou como valor padrão global.</li>
+                    <li>A <strong>margem do afiliado</strong> é escolhida pelo afiliado, em MT, entre 0 e o máximo definido pelo Admin para esse produto (ou valor padrão global).</li>
+                    <li>O fornecedor <strong>não pode alterar</strong> o preço final ao cliente, a comissão MZLINK nem a margem do afiliado.</li>
+                    <li>O fornecedor <strong>recebe sempre exatamente o preço que definiu</strong> (com transporte incluído), após a confirmação da recepção pelo cliente ou o fecho automático das 48 horas.</li>
+                    <li>O fornecedor vê no painel apenas o preço que recebe. <strong>Não vê a comissão MZLINK nem a margem do afiliado.</strong></li>
                     <li>O fornecedor atualiza o stock no seu painel. Quando o stock chega a 0, o produto passa automaticamente a <strong>esgotado</strong>.</li>
-                    <li>Alterações de preço, nome, descrição ou categoria depois de aprovado fazem o produto voltar a <strong>pendente</strong> para nova aprovação.</li>
+                    <li>Alterações de preço, nome, descrição, zona ou categoria depois de aprovado fazem o produto voltar a <strong>pendente</strong> para nova aprovação.</li>
                     <li>Produtos de <strong>categorias sensíveis</strong> (saúde, emagrecimento, suplementos, medicamentos) são automaticamente marcados como <strong>"requer revisão"</strong> e nunca são publicados sem aprovação expressa do Admin.</li>
-                    <li>O fornecedor recebe, por cada venda confirmada, <strong>o seu preço de fornecimento + a taxa de entrega</strong> da zona do comprador.</li>
+                    <li>Nesta fase, as entregas são feitas apenas em <strong>Maputo e Matola</strong>.</li>
                 </ul>
             </section>
 
             <section class="termos-secao">
                 <h2><span class="termos-num">08</span>Programa "Vender sem Stock" — Afiliados</h2>
-                <p>O afiliado (revendedor) aprovado divulga produtos MZLINK com o seu link pessoal e recebe comissão por venda confirmada, sem precisar de ter stock nem loja própria.</p>
+                <p>O afiliado (revendedor) aprovado divulga produtos MZLINK com o seu link pessoal e recebe a margem que escolheu por venda confirmada, sem precisar de ter stock nem loja própria.</p>
                 <ul>
                     <li>O afiliado tem acesso ao <strong>catálogo de produtos aprovados</strong> com stock disponível.</li>
-                    <li>Cada afiliado gera <strong>links pessoais válidos por 7 dias</strong>. Se o cliente comprar por esse link dentro do prazo, a comissão é do afiliado.</li>
-                    <li>A comissão do afiliado é de <strong>20% sobre o preço base do produto (1,5×)</strong>, arredondada para baixo em Meticais inteiros, <strong>sem incluir a taxa de entrega</strong>.</li>
-                    <li>O afiliado <strong>não pode alterar preços</strong>, nem prometer resultados, garantias ou benefícios que não estejam descritos na plataforma.</li>
-                    <li>A comissão só fica disponível depois de a venda ser confirmada pelo comprador e o pedido entrar no estado <strong>confirmado</strong>.</li>
-                    <li>Links expirados (mais de 7 dias) ou de afiliados inativos não geram comissão.</li>
+                    <li>Para cada produto, o afiliado <strong>escolhe a sua margem em MT</strong>, entre 0 e o máximo definido pelo Admin MZLINK para esse produto (ou valor padrão global).</li>
+                    <li>O <strong>preço final ao cliente</strong> é calculado no servidor: preço do fornecedor (transporte incluído) + comissão MZLINK + margem do afiliado.</li>
+                    <li>Cada afiliado gera <strong>links pessoais válidos por 7 dias</strong>. O <strong>preço final fica congelado no link</strong>: se a MZLINK alterar a comissão ou o fornecedor alterar o preço depois, esse link mantém o preço que o cliente viu.</li>
+                    <li>O afiliado <strong>não pode alterar o preço depois</strong> de o link ser gerado. Se quiser outra margem, gera um novo link.</li>
+                    <li>O afiliado não pode alterar o preço base nem a comissão MZLINK, nem prometer resultados, garantias ou benefícios que não estejam descritos na plataforma.</li>
+                    <li>A margem do afiliado só fica disponível depois de a venda ser confirmada pelo comprador e o pedido entrar no estado <strong>confirmado</strong>.</li>
+                    <li>Links expirados (mais de 7 dias) ou de afiliados inativos não geram margem.</li>
+                    <li>O afiliado <strong>nunca recebe dinheiro diretamente do cliente</strong>. O pagamento é sempre feito à MZLINK.</li>
                 </ul>
             </section>
 
                         <section class="termos-secao">
                 <h2><span class="termos-num">09</span>Programa "Vender sem Stock" — Preços, Divisão e Confirmação</h2>
-                <p>Em cada venda confirmada no modelo "Vender sem Stock", a divisão é calculada e guardada no momento da compra, em Meticais inteiros:</p>
+                <p>Em cada venda confirmada no modelo "Vender sem Stock", a divisão é calculada no servidor e guardada no pedido no momento da compra, em Meticais inteiros:</p>
                 <table class="termos-tabela">
                     <tr><th>Parte</th><th>Valor</th></tr>
-                    <tr><td>Fornecedor (produto + entrega)</td><td>Preço de fornecimento + taxa de entrega da zona</td></tr>
-                    <tr><td>Afiliado</td><td>20% do preço base (1,5×), arredondado para baixo</td></tr>
-                    <tr><td>MZLINK</td><td>Restante valor do preço base (1,5×), garantindo que a soma fecha certo</td></tr>
+                    <tr><td>Fornecedor</td><td>Preço definido pelo fornecedor, com transporte incluído</td></tr>
+                    <tr><td>Afiliado</td><td>Margem escolhida pelo afiliado (0 até ao máximo definido para o produto)</td></tr>
+                    <tr><td>MZLINK</td><td>Comissão definida pelo Admin MZLINK para o produto (ou padrão global)</td></tr>
                 </table>
-                <p>Se não existir afiliado associado ao pedido, a parte do afiliado reverte para a MZLINK. Os pagamentos a fornecedores e afiliados são feitos manualmente pela equipa MZLINK via M-Pesa ou e-Mola, após confirmação.</p>
+                <p>O <strong>preço final pago pelo cliente</strong> é a soma destes três valores. Quando não há afiliado associado ao pedido, não há margem de afiliado; o preço final é <strong>preço do fornecedor + comissão MZLINK</strong>.</p>
+                <p>Os valores ficam guardados no pedido no momento da compra (preço do fornecedor, comissão MZLINK, margem do afiliado e preço final), para não mudarem se alguém editar preços, comissões ou margens depois.</p>
+                <p>Os pagamentos a fornecedores e afiliados são feitos manualmente pela equipa MZLINK via M-Pesa ou e-Mola, após confirmação da recepção pelo cliente.</p>
 
                 <p><strong>Estados possíveis do pedido:</strong> aguarda confirmação, pago e retido, em preparação, em entrega, entregue, confirmado, pago. Estados de desvio: cancelado, devolvido, em disputa.</p>
                 <ul>
