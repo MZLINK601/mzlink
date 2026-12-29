@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Painel do Fornecedor (preco unico com transporte)
+   MZLINK · Painel do Fornecedor (1 foto por produto)
    ============================================================ */
 
 (async function () {
@@ -32,7 +32,7 @@
   var usuario = null;
   var fornecedor = null;
   var ficheiros = [];
-  var LIMITE_FOTOS = 4;
+  var LIMITE_FOTOS = 1;
 
   function mostrarTela(qual) {
     [telaCarregando, telaRegisto, telaPendente, telaPainel].forEach(function (el) {
@@ -186,11 +186,11 @@
   }
 
   function atualizarContadorFotos() {
-    contadorFotos.textContent = ficheiros.length + "/" + LIMITE_FOTOS + " fotos";
+    contadorFotos.textContent = ficheiros.length + "/" + LIMITE_FOTOS + (LIMITE_FOTOS === 1 ? " foto" : " fotos");
     btnAddFotos.disabled = ficheiros.length >= LIMITE_FOTOS;
     btnAddFotos.textContent = ficheiros.length >= LIMITE_FOTOS
-      ? "Limite de fotos atingido"
-      : "Adicionar fotos";
+      ? "Foto já adicionada"
+      : "Adicionar foto";
   }
 
   function renderPreviewFotos() {
@@ -224,12 +224,18 @@
     inputFotos.addEventListener("change", function (e) {
       var novos = Array.prototype.slice.call(e.target.files || []);
       if (!novos.length) return;
-      var espaco = LIMITE_FOTOS - ficheiros.length;
-      if (espaco <= 0) { alert("Limite de 4 fotos atingido."); return; }
-      novos.slice(0, espaco).forEach(function (f) {
-        if (!f.type || f.type.indexOf("image/") !== 0) return;
-        ficheiros.push({ file: f, url: URL.createObjectURL(f) });
-      });
+      if (ficheiros.length >= LIMITE_FOTOS) {
+        alert("Só podes adicionar uma foto por produto.");
+        inputFotos.value = "";
+        return;
+      }
+      var f = novos[0];
+      if (!f.type || f.type.indexOf("image/") !== 0) {
+        alert("O ficheiro escolhido não é uma imagem.");
+        inputFotos.value = "";
+        return;
+      }
+      ficheiros.push({ file: f, url: URL.createObjectURL(f) });
       inputFotos.value = "";
       renderPreviewFotos();
       atualizarContadorFotos();
@@ -307,7 +313,7 @@
         var urlsFinais = [];
         for (var i = 0; i < ficheiros.length; i++) {
           if (!ficheiros[i].file) continue;
-          avisoProduto("A enviar fotos (" + (i + 1) + "/" + ficheiros.length + ")...", false);
+          avisoProduto("A enviar a foto...", false);
           var fComprimido = await comprimirImagem(ficheiros[i].file);
           var caminho = usuario.id + "/" + produtoId + "/" + Date.now() + "_" + i + ".jpg";
           var rUp = await fetch(MZ.url + "/storage/v1/object/fornecedor-fotos/" + caminho, {
