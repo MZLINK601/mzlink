@@ -125,7 +125,6 @@
 
     .bloco-oculto { display: none !important; }
 
-    /* Fornecedores e Afiliados */
     .forn-item {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -169,7 +168,6 @@
       flex-wrap: wrap;
     }
 
-    /* Filtros de produtos */
     .filtros {
       display: flex;
       gap: 6px;
@@ -195,7 +193,6 @@
       border-color: transparent;
     }
 
-    /* Produtos */
     .prod-item {
       display: flex;
       gap: 12px;
@@ -217,6 +214,10 @@
     .prod-sem-foto {
       display: flex; align-items: center; justify-content: center;
       font-size: 0.68rem; color: var(--text-muted);
+    }
+    .prod-item.aprovado-item img, .prod-item.aprovado-item .prod-sem-foto {
+      width: 110px;
+      height: 110px;
     }
     .prod-info { flex: 1; min-width: 0; }
     .prod-info h4 { margin: 0 0 4px; font-size: 0.92rem; font-family: 'Inter', sans-serif; }
@@ -249,10 +250,27 @@
     .prod-botoes { display: flex; gap: 6px; }
     .prod-botoes .mz-btn { flex: 1; }
 
+    /* Modal de foto */
+    .foto-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10030;
+      background: rgba(8,9,12,0.94);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .foto-modal-overlay.visivel { display: flex; }
+    .foto-modal-box { position: relative; width: 100%; max-width: 680px; text-align: center; }
+    .foto-modal-box img { max-width: 100%; max-height: 78vh; border-radius: 14px; object-fit: contain; background: #111; display: block; margin: 0 auto; }
+    .foto-modal-fechar { position: absolute; top: -44px; right: 0; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+
     @media (max-width: 440px) {
       .taxas-grid { grid-template-columns: 1fr 1fr; }
       .taxas-grid .taxa-guardar-wrap { grid-column: 1 / -1; }
       .prod-item img, .prod-sem-foto { width: 68px; height: 68px; }
+      .prod-item.aprovado-item img, .prod-item.aprovado-item .prod-sem-foto { width: 92px; height: 92px; }
     }
   </style>
 </head>
@@ -283,13 +301,11 @@
 
     <div id="painelAdmin" class="bloco-oculto">
 
-      <!-- Configuracoes Vender sem Stock -->
       <div id="cardConfigRevenda"></div>
 
-      <!-- Produtos -->
       <section class="mz-card">
         <h2>Produtos de Fornecedores</h2>
-        <p class="sub">Aprova ou rejeita os produtos enviados. Produtos sensíveis aparecem marcados com "Requer revisão".</p>
+        <p class="sub">Aprova ou rejeita os produtos enviados. Toca numa foto para ver em ecrã inteiro. Produtos sensíveis aparecem marcados com "Requer revisão".</p>
 
         <div class="filtros" id="filtrosProdutos">
           <button type="button" class="filtro-btn ativo" data-filtro="pendente">Pendentes</button>
@@ -306,7 +322,6 @@
         </div>
       </section>
 
-      <!-- Fornecedores e Taxas -->
       <section class="mz-card">
         <h2>Fornecedores e Taxas de Entrega</h2>
         <p class="sub">Ativa ou desativa fornecedores e define a taxa de entrega por zona (Maputo e Matola). Sem taxa definida, o produto não pode ser aprovado.</p>
@@ -317,7 +332,6 @@
         </div>
       </section>
 
-      <!-- Afiliados -->
       <section class="mz-card">
         <h2>Afiliados (Vender sem Stock)</h2>
         <p class="sub">Ativa ou desativa afiliados. Só afiliados ativos podem gerar links de 7 dias e ver comissões.</p>
@@ -332,6 +346,13 @@
     </div>
 
   </main>
+
+  <div id="modalFotoAdmin" class="foto-modal-overlay" onclick="fecharFotoAdmin(event)">
+    <div class="foto-modal-box" onclick="event.stopPropagation()">
+      <button type="button" class="foto-modal-fechar" onclick="fecharFotoAdmin()" aria-label="Fechar">&times;</button>
+      <img id="imgFotoAdmin" src="" alt="Foto do produto">
+    </div>
+  </div>
 
   <script src="sessao.js"></script>
   <script src="admin-fornecedores.js?v=2"></script>
