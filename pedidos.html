@@ -25,6 +25,20 @@
     .prod-topo .sem-foto { display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--text-muted); }
     .prod-topo-info h3 { margin: 0 0 4px; font-family: 'Inter', sans-serif; font-size: 1.05rem; }
     .prod-topo-info p { margin: 0 0 3px; font-size: 0.8rem; color: var(--text-muted); }
+    .prod-foto-click { position: relative; width: 92px; height: 92px; cursor: pointer; flex-shrink: 0; }
+    .prod-foto-click img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); display: block; }
+    .prod-foto-ampliar { position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.58rem; font-weight: 700; padding: 3px 6px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+    .prod-foto-ampliar svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .prod-foto-dica { font-size: 0.72rem; color: var(--text-muted); margin: -6px 0 12px; }
+    .foto-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10030; background: rgba(8,9,12,0.94); align-items: center; justify-content: center; padding: 16px; }
+    .foto-modal-overlay.visivel { display: flex; }
+    .foto-modal-box { position: relative; width: 100%; max-width: 680px; text-align: center; }
+    .foto-modal-box img { max-width: 100%; max-height: 78vh; border-radius: 14px; object-fit: contain; background: #111; display: block; margin: 0 auto; }
+    .foto-modal-fechar { position: absolute; top: -44px; right: 0; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+    .foto-modal-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16); color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .foto-modal-prev { left: -6px; }
+    .foto-modal-next { right: -6px; }
+    .foto-modal-contador { margin-top: 10px; color: #cbd5e1; font-size: 0.82rem; font-weight: 700; }
     .resumo-valores { background: var(--surface-card); border: 1px dashed var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
     .resumo-linha { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 6px; color: var(--text-muted); }
     .resumo-linha.total { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; margin-bottom: 0; font-weight: 900; color: var(--text); font-size: 1rem; }
@@ -74,6 +88,7 @@
             <p id="prodFornecedor">—</p>
           </div>
         </div>
+        <p class="prod-foto-dica" id="dicaFotoProduto" style="display:none;">Toca na foto para veres o produto ampliado antes de pagar.</p>
         <div class="resumo-valores">
           <div class="resumo-linha"><span>Transporte</span><span>Incluído no preço</span></div>
           <div class="resumo-linha total"><span>Total a pagar</span><strong id="linhaTotal">0 MT</strong></div>
@@ -115,7 +130,17 @@
     </section>
   </main>
 
+  <div id="modalFotoProduto" class="foto-modal-overlay" onclick="fecharFotoProduto(event)">
+    <div class="foto-modal-box" onclick="event.stopPropagation()">
+      <button type="button" class="foto-modal-fechar" onclick="fecharFotoProduto()" aria-label="Fechar">&times;</button>
+      <button type="button" id="btnFotoAnterior" class="foto-modal-nav foto-modal-prev" onclick="antFotoProduto()">&#10094;</button>
+      <img id="imgFotoProduto" src="" alt="Foto do produto">
+      <button type="button" id="btnFotoProxima" class="foto-modal-nav foto-modal-next" onclick="proxFotoProduto()">&#10095;</button>
+      <div id="contadorFotoProduto" class="foto-modal-contador">1 / 1</div>
+    </div>
+  </div>
+
   <script src="sessao.js"></script>
-  <script src="pedidos.js?v=4"></script>
+  <script src="pedidos.js?v=5"></script>
 </body>
 </html>
