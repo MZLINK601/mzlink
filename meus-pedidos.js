@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Meus Pedidos (Comprador) — Fase 3.3B
+   MZLINK · Meus Pedidos (Comprador) — com foto do produto
    ============================================================ */
 
 (async function () {
@@ -10,6 +10,9 @@
 
   var token = null;
   var usuarioId = null;
+  var produtosInfo = {};
+  var fotosGaleria = [];
+  var fotoGaleriaIndex = 0;
 
   function esc(t) {
     return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
@@ -49,6 +52,37 @@
     await carregarPedidos();
   }
 
+  async function carregarProdutosDosPedidos(pedidos) {
+    produtosInfo = {};
+    if (!pedidos || !pedidos.length) return;
+
+    var ids = [];
+    pedidos.forEach(function (p) {
+      if (p.produto_id && ids.indexOf(String(p.produto_id)) === -1) {
+        ids.push(String(p.produto_id));
+      }
+    });
+    if (!ids.length) return;
+
+    try {
+      var r = await fetch(
+        MZ.url + "/rest/v1/produtos_revenda?id=in.(" + ids.join(",") + ")&select=id,nome,fotos,categoria,zona",
+        { headers: cabecalhos() }
+      );
+      if (r.ok) {
+        var lista = await r.json();
+        lista.forEach(function (p) {
+          produtosInfo[String(p.id)] = {
+            nome: p.nome || "",
+            fotos: p.fotos || [],
+            categoria: p.categoria || "",
+            zona: p.zona || ""
+          };
+        });
+      }
+    } catch (e) {}
+  }
+
   async function carregarPedidos() {
     listaEl.innerHTML = '<p class="sub">A carregar pedidos...</p>';
     aviso("", false);
@@ -60,6 +94,7 @@
       );
       if (!r.ok) throw new Error();
       var pedidos = await r.json();
+      await carregarProdutosDosPedidos(pedidos);
       renderizar(pedidos);
     } catch (e) {
       listaEl.innerHTML = '<p class="sub">Erro ao carregar os pedidos.</p>';
@@ -75,6 +110,9 @@
     listaEl.innerHTML = "";
 
     pedidos.forEach(function (p) {
+      var info = produtosInfo[String(p.produto_id)] || null;
+      var fotos = info && info.fotos ? info.fotos : [];
+
       var div = document.createElement("div");
       div.className = "mp-item";
 
@@ -87,7 +125,21 @@
         acoes = '<button type="button" class="mp-btn mp-btn-red" data-disputa="' + p.id + '">Tenho um problema</button>';
       }
 
-      var fotoHtml = p.foto_entrega
+      var fotoHtml = "";
+      if (fotos.length > 0) {
+        fotoHtml =
+          '<div class="mp-prod-foto" onclick="abrirFotoPedido(' + p.produto_id + ')">' +
+            '<img src="' + esc(fotos[0]) + '" alt="Foto do produto">' +
+            (fotos.length > 1 ? '<span class="mp-foto-ampliar">' + fotos.length + ' fotos</span>' : '') +
+          '</div>';
+      } else {
+        fotoHtml = '<div class="mp-prod-sem-foto">Sem foto</div>';
+      }
+
+      var nomeProd = info && info.nome ? info.nome : ("Produto #" + p.produto_id);
+      var catProd = info && info.categoria ? info.categoria : "";
+
+      var fotoEntregaHtml = p.foto_entrega
         ? '<p class="mp-meta"><a href="' + esc(p.foto_entrega) + '" target="_blank" rel="noopener" style="color:var(--blue); text-decoration:underline;">Ver foto de entrega</a></p>'
         : "";
 
@@ -99,13 +151,19 @@
         '<div class="mp-top">' +
           '<div>' +
             '<div class="mp-codigo">' + esc(p.codigo_pedido || ("#" + p.id)) + '</div>' +
-            '<p class="mp-meta">Produto #' + esc(p.produto_id) + '</p>' +
           '</div>' +
           '<span class="mp-badge mp-b-' + esc(p.status) + '">' + esc(p.status) + '</span>' +
         '</div>' +
+        '<div class="mp-prod">' +
+          fotoHtml +
+          '<div class="mp-prod-info">' +
+            '<p class="mp-prod-nome">' + esc(nomeProd) + '</p>' +
+            (catProd ? '<p class="mp-prod-cat">' + esc(catProd) + '</p>' : '') +
+          '</div>' +
+        '</div>' +
         '<p class="mp-meta"><strong>Entrega:</strong> ' + esc(p.comprador_bairro) + '</p>' +
         '<p class="mp-total">' + formatarMT(p.preco_publico_total) + '</p>' +
-        fotoHtml +
+        fotoEntregaHtml +
         motivoHtml +
         (acoes ? '<div class="mp-acoes">' + acoes + '</div>' : '');
 
@@ -188,6 +246,49 @@
       btn.textContent = txt;
     }
   }
+
+  window.abrirFotoPedido = function (produtoId) {
+    var info = produtosInfo[String(produtoId)];
+    if (!info || !info.fotos || !info.fotos.length) return;
+    fotosGaleria = info.fotos.slice();
+    fotoGaleriaIndex = 0;
+    mostrarFotoPedido();
+  };
+
+  function mostrarFotoPedido() {
+    if (!fotosGaleria.length) return;
+    document.getElementById("imgFotoPedido").src = fotosGaleria[fotoGaleriaIndex];
+    document.getElementById("contadorFotoPedido").textContent = (fotoGaleriaIndex + 1) + " / " + fotosGaleria.length;
+    var varias = fotosGaleria.length > 1;
+    document.getElementById("btnFotoPedidoAnterior").style.display = varias ? "flex" : "none";
+    document.getElementById("btnFotoPedidoProxima").style.display = varias ? "flex" : "none";
+    document.getElementById("modalFotoPedido").classList.add("visivel");
+  }
+
+  window.fecharFotoPedido = function (ev) {
+    if (ev) ev.stopPropagation();
+    document.getElementById("modalFotoPedido").classList.remove("visivel");
+  };
+
+  window.proxFotoPedido = function () {
+    if (!fotosGaleria.length) return;
+    fotoGaleriaIndex = (fotoGaleriaIndex + 1) % fotosGaleria.length;
+    mostrarFotoPedido();
+  };
+
+  window.antFotoPedido = function () {
+    if (!fotosGaleria.length) return;
+    fotoGaleriaIndex = (fotoGaleriaIndex - 1 + fotosGaleria.length) % fotosGaleria.length;
+    mostrarFotoPedido();
+  };
+
+  document.addEventListener("keydown", function (e) {
+    var modal = document.getElementById("modalFotoPedido");
+    if (!modal || !modal.classList.contains("visivel")) return;
+    if (e.key === "Escape") fecharFotoPedido();
+    else if (e.key === "ArrowRight") proxFotoPedido();
+    else if (e.key === "ArrowLeft") antFotoPedido();
+  });
 
   await iniciar();
 
