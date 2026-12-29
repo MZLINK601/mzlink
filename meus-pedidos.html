@@ -7,57 +7,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #faf9f6; --surface: #ffffff; --surface-card: #f5f5f5; --border: #eaeaea;
-      --text: #1a1a1a; --text-muted: #666666; --gold: #d4af37; --gold-light: #f3dc8a;
-      --green: #16a34a; --blue: #1E40AF; --dark-green: #112318; --red: #dc2626;
-    }
-    body.dark-mode {
-      --bg: #0b0d10; --surface: #16191f; --surface-card: #1e222a; --border: #2a2f38;
-      --text: #f1f5f9; --text-muted: #a1a9b8; --dark-green: #0f1115;
-    }
+    :root { --bg:#faf9f6; --surface:#ffffff; --surface-card:#f5f5f5; --border:#eaeaea; --text:#1a1a1a; --text-muted:#666666; --gold:#d4af37; --gold-light:#f3dc8a; --green:#16a34a; --blue:#1E40AF; --dark-green:#112318; --red:#dc2626; }
+    body.dark-mode { --bg:#0b0d10; --surface:#16191f; --surface-card:#1e222a; --border:#2a2f38; --text:#f1f5f9; --text-muted:#a1a9b8; --dark-green:#0f1115; }
     * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif; margin: 0;
-      background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
-    }
+    body { font-family: 'Inter', system-ui, sans-serif; margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
     h1, h2, h3 { font-family: 'Playfair Display', serif; margin-top: 0; }
     a { text-decoration: none; color: inherit; }
 
-    .mp-header {
-      background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 14px 16px; display: flex; align-items: center;
-      justify-content: space-between; position: sticky; top: 0; z-index: 100;
-    }
+    .mp-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
     .mp-header .logo-img { height: 36px; display: block; }
-    .mp-header .btn-voltar {
-      font-size: 0.8rem; font-weight: 700; color: var(--text-muted);
-      padding: 8px 12px; border: 1px solid var(--border);
-      border-radius: 999px; background: var(--surface-card);
-    }
+    .mp-header .btn-voltar { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-card); }
     .mp-main { max-width: 560px; margin: 0 auto; padding: 20px 16px 56px; }
 
-    .mz-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 20px 18px; margin-bottom: 18px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
-    }
+    .mz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px 18px; margin-bottom: 18px; box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
     .mz-card h2 { font-size: 1.35rem; margin: 0 0 8px; }
     .mz-card p.sub { color: var(--text-muted); font-size: 0.88rem; line-height: 1.55; margin: 0 0 16px; }
 
-    .mp-item {
-      background: var(--surface-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
+    .mp-item { background: var(--surface-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .mp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
     .mp-codigo { font-weight: 800; font-size: 0.95rem; }
     .mp-meta { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; margin: 0 0 4px; }
     .mp-total { font-size: 1rem; font-weight: 900; color: var(--green); margin: 6px 0; }
 
-    .mp-badge {
-      font-size: 0.64rem; font-weight: 900; padding: 3px 9px;
-      border-radius: 999px; text-transform: uppercase; white-space: nowrap;
-    }
+    .mp-prod { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+    .mp-prod-foto { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); flex-shrink: 0; cursor: pointer; }
+    .mp-prod-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mp-prod-foto .mp-foto-ampliar { position: absolute; bottom: 3px; right: 3px; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.56rem; font-weight: 700; padding: 2px 6px; border-radius: 999px; }
+    .mp-prod-sem-foto { width: 72px; height: 72px; border-radius: 10px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: var(--text-muted); text-align: center; padding: 4px; }
+    .mp-prod-info { flex: 1; min-width: 0; }
+    .mp-prod-nome { font-weight: 800; font-size: 0.95rem; margin: 0 0 2px; color: var(--text); }
+    .mp-prod-cat { font-size: 0.72rem; color: var(--text-muted); margin: 0; }
+
+    .mp-badge { font-size: 0.64rem; font-weight: 900; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
     .mp-b-aguarda_confirmacao { background: rgba(217,119,6,0.15); color: #b45309; }
     .mp-b-pago_retido { background: rgba(217,119,6,0.18); color: #b45309; }
     .mp-b-em_preparacao { background: rgba(59,130,246,0.18); color: #1d4ed8; }
@@ -67,10 +48,7 @@
     .mp-b-em_disputa, .mp-b-cancelado, .mp-b-devolvido { background: rgba(220,38,38,0.16); color: #b91c1c; }
 
     .mp-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .mp-btn {
-      padding: 10px 14px; border-radius: 10px; border: none;
-      font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
+    .mp-btn { padding: 10px 14px; border-radius: 10px; border: none; font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
     .mp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mp-btn-green { background: var(--green); color: #fff; }
     .mp-btn-red { background: rgba(220,38,38,0.14); color: var(--red); border: 1px solid rgba(220,38,38,0.35); }
@@ -78,6 +56,16 @@
     .mp-msg { font-size: 0.86rem; font-weight: 700; text-align: center; min-height: 20px; margin: 10px 0; }
     .mp-msg.erro { color: var(--red); }
     .mp-msg.ok { color: var(--green); }
+
+    .foto-modal-overlay { display: none; position: fixed; inset: 0; z-index: 10030; background: rgba(8,9,12,0.94); align-items: center; justify-content: center; padding: 16px; }
+    .foto-modal-overlay.visivel { display: flex; }
+    .foto-modal-box { position: relative; width: 100%; max-width: 680px; text-align: center; }
+    .foto-modal-box img { max-width: 100%; max-height: 78vh; border-radius: 14px; object-fit: contain; background: #111; display: block; margin: 0 auto; }
+    .foto-modal-fechar { position: absolute; top: -44px; right: 0; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.1); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+    .foto-modal-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: none; background: rgba(255,255,255,0.16); color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .foto-modal-prev { left: -6px; }
+    .foto-modal-next { right: -6px; }
+    .foto-modal-contador { margin-top: 10px; color: #cbd5e1; font-size: 0.82rem; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -98,8 +86,17 @@
     </div>
   </main>
 
+  <div id="modalFotoPedido" class="foto-modal-overlay" onclick="fecharFotoPedido(event)">
+    <div class="foto-modal-box" onclick="event.stopPropagation()">
+      <button type="button" class="foto-modal-fechar" onclick="fecharFotoPedido()" aria-label="Fechar">&times;</button>
+      <button type="button" id="btnFotoPedidoAnterior" class="foto-modal-nav foto-modal-prev" onclick="antFotoPedido()">&#10094;</button>
+      <img id="imgFotoPedido" src="" alt="Foto do produto">
+      <button type="button" id="btnFotoPedidoProxima" class="foto-modal-nav foto-modal-next" onclick="proxFotoPedido()">&#10095;</button>
+      <div id="contadorFotoPedido" class="foto-modal-contador">1 / 1</div>
+    </div>
+  </div>
+
   <script src="sessao.js"></script>
-  <script src="meus-pedidos.js?v=1"></script>
+  <script src="meus-pedidos.js?v=2"></script>
 </body>
 </html>
-
