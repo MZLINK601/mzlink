@@ -1,3 +1,7 @@
+/* ============================================================
+   MZLINK · Checkout de Produto de Fornecedor (com foto clicavel)
+   ============================================================ */
+
 (async function () {
   'use strict';
 
@@ -11,6 +15,8 @@
   var msgPedido = document.getElementById("msgPedido");
 
   var produtoId = null, refCodigo = null, produto = null, usuario = null;
+  var produtoFotos = [];
+  var fotoAtual = 0;
 
   function mostrarTela(qual) {
     [telaCarregando, telaErro, telaCheckout, telaSucesso].forEach(function (el) { if (el) el.classList.add("bloco-oculto"); });
@@ -75,16 +81,71 @@
 
   function renderizarProduto() {
     var fotoWrap = document.getElementById("prodFotoWrap");
-    if (produto.fotos && produto.fotos.length > 0) {
-      fotoWrap.innerHTML = '<img src="' + esc(produto.fotos[0]) + '" alt="">';
+    produtoFotos = Array.isArray(produto.fotos) ? produto.fotos : [];
+    fotoAtual = 0;
+
+    if (produtoFotos.length > 0) {
+      fotoWrap.innerHTML =
+        '<div class="prod-foto-click" onclick="abrirFotoProduto(0)">' +
+          '<img src="' + esc(produtoFotos[0]) + '" alt="Foto do produto">' +
+          '<span class="prod-foto-ampliar">' +
+            '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>' +
+            (produtoFotos.length > 1 ? 'Ver ' + produtoFotos.length + ' fotos' : 'Ver foto') +
+          '</span>' +
+        '</div>';
     } else {
       fotoWrap.innerHTML = '<div class="sem-foto">Sem foto</div>';
     }
+
     document.getElementById("prodNome").textContent = produto.nome || "Produto";
     document.getElementById("prodCategoria").textContent = produto.categoria || "";
     document.getElementById("prodFornecedor").textContent = (produto.fornecedor_nome || "Fornecedor") + " · " + (produto.zona || "");
     document.getElementById("linhaTotal").textContent = formatarMT(produto.preco_publico_final);
+
+    var dica = document.getElementById("dicaFotoProduto");
+    if (dica) dica.style.display = produtoFotos.length > 0 ? "block" : "none";
   }
+
+  window.abrirFotoProduto = function (idx) {
+    if (!produtoFotos.length) return;
+    fotoAtual = typeof idx === "number" ? idx : 0;
+    if (fotoAtual < 0) fotoAtual = 0;
+    if (fotoAtual >= produtoFotos.length) fotoAtual = produtoFotos.length - 1;
+
+    document.getElementById("imgFotoProduto").src = produtoFotos[fotoAtual];
+    document.getElementById("contadorFotoProduto").textContent = (fotoAtual + 1) + " / " + produtoFotos.length;
+
+    var varias = produtoFotos.length > 1;
+    document.getElementById("btnFotoAnterior").style.display = varias ? "flex" : "none";
+    document.getElementById("btnFotoProxima").style.display = varias ? "flex" : "none";
+
+    document.getElementById("modalFotoProduto").classList.add("visivel");
+  };
+
+  window.fecharFotoProduto = function (ev) {
+    if (ev) ev.stopPropagation();
+    document.getElementById("modalFotoProduto").classList.remove("visivel");
+  };
+
+  window.proxFotoProduto = function () {
+    if (!produtoFotos.length) return;
+    fotoAtual = (fotoAtual + 1) % produtoFotos.length;
+    abrirFotoProduto(fotoAtual);
+  };
+
+  window.antFotoProduto = function () {
+    if (!produtoFotos.length) return;
+    fotoAtual = (fotoAtual - 1 + produtoFotos.length) % produtoFotos.length;
+    abrirFotoProduto(fotoAtual);
+  };
+
+  document.addEventListener("keydown", function (e) {
+    var modal = document.getElementById("modalFotoProduto");
+    if (!modal || !modal.classList.contains("visivel")) return;
+    if (e.key === "Escape") fecharFotoProduto();
+    else if (e.key === "ArrowRight") proxFotoProduto();
+    else if (e.key === "ArrowLeft") antFotoProduto();
+  });
 
   mostrarTela(telaCarregando);
   lerParametros();
@@ -95,7 +156,7 @@
     if (okProd) mostrarTela(telaCheckout);
   }
 
-     formPedido.addEventListener("submit", async function (e) {
+    formPedido.addEventListener("submit", async function (e) {
     e.preventDefault();
     var nome = document.getElementById("clienteNome").value.trim();
     var whatsapp = document.getElementById("clienteWhatsapp").value.trim();
