@@ -1,5 +1,5 @@
 /* ============================================================
-   MZLINK · Admin de Fornecedores (Produtos + Taxas) — preço único com transporte + comissão MZLINK
+   MZLINK · Admin de Fornecedores (Produtos + Taxas + Foto modal)
    ============================================================ */
 
 (async function () {
@@ -19,8 +19,6 @@
   var token = null;
   var fornecedoresCache = [];
   var taxasCache = [];
-  var configGlobal = null;
-  var configsProd = {};
   var produtosCache = [];
   var filtroAtual = "pendente";
 
@@ -111,13 +109,6 @@
       var rTaxas = await fetch(MZ.url + "/rest/v1/taxas_entrega?select=*", { headers: cabecalhos() });
       var rProd = await fetch(MZ.url + "/rest/v1/produtos_revenda?order=criado_em.desc", { headers: cabecalhos() });
 
-      var rCfgG = await fetch(MZ.url + "/rest/v1/configuracoes_revenda?id=eq.1&limit=1", { headers: cabecalhos() });
-      var rCfgP = await fetch(MZ.url + "/rest/v1/produtos_config_revenda?select=*", { headers: cabecalhos() });
-      configGlobal = null;
-      if (rCfgG.ok) { var lg = await rCfgG.json(); configGlobal = lg[0] || null; }
-      configsProd = {};
-      if (rCfgP.ok) { (await rCfgP.json()).forEach(function (c) { configsProd[String(c.produto_id)] = c; }); }
-
       fornecedoresCache = rForn.ok ? await rForn.json() : [];
       taxasCache = rTaxas.ok ? await rTaxas.json() : [];
       produtosCache = rProd.ok ? await rProd.json() : [];
@@ -166,7 +157,7 @@
 
   ouvirFiltros();
 
-     function renderizarProdutos() {
+  function renderizarProdutos() {
     var lista = produtosCache.slice();
 
     if (filtroAtual === "revisao") {
@@ -186,21 +177,9 @@
       var forn = obterFornecedor(item.fornecedor_id);
       var fornNome = forn ? forn.nome_loja : "Fornecedor desconhecido";
       var fornZona = forn ? forn.zona : "—";
-      var zonaProd = item.zona || fornZona;
-
-      // Modelo novo: preço do fornecedor (transporte já incluído) + comissão MZLINK (+ margem do afiliado até ao teto)
-      var cfgP = configsProd[String(item.id)] || {};
-      var comissao = (cfgP.comissao_mzlink != null) ? Number(cfgP.comissao_mzlink)
-        : (configGlobal ? Number(configGlobal.comissao_padrao) : null);
-      var margemMax = (cfgP.margem_max_afiliado != null) ? Number(cfgP.margem_max_afiliado)
-        : (configGlobal ? Number(configGlobal.margem_max_padrao) : null);
-      var precoSemAfiliado = Number(item.preco_fornecedor || 0) + (comissao || 0);
-      var precoPublicoTxt = (comissao === null)
-        ? "Comissão por definir"
-        : (formatarMT(precoSemAfiliado) + " (sem afiliado) a " + formatarMT(precoSemAfiliado + (margemMax || 0)) + " (margem máxima)");
 
       var fotoHtml = (item.fotos && item.fotos.length > 0)
-        ? '<a href="' + esc(item.fotos[0]) + '" target="_blank" rel="noopener"><img src="' + esc(item.fotos[0]) + '" alt=""></a>'
+        ? '<a href="' + esc(item.fotos[0]) + '" onclick="return abrirFotoAdmin(this.href, event)"><img src="' + esc(item.fotos[0]) + '" alt=""></a>'
         : '<div class="prod-sem-foto">Sem foto</div>';
 
       var revisaoBadge = item.requer_revisao
@@ -220,16 +199,16 @@
       }
 
       var div = document.createElement("div");
-      div.className = "prod-item";
+      div.className = "prod-item" + (item.status === "aprovado" ? " aprovado-item" : "");
       div.innerHTML =
         fotoHtml +
         '<div class="prod-info">' +
           '<h4>' + esc(item.nome) + '</h4>' +
           '<p class="prod-meta">' +
-            esc(item.categoria) + ' · Stock: ' + Number(item.quantidade || 0) + '<br>' +
-            'Fornecedor: <strong>' + esc(fornNome) + '</strong> · Zona do produto: ' + esc(zonaProd) + '<br>' +
-            'Preço do fornecedor (transporte incluído): ' + formatarMT(item.preco_fornecedor) + ' · Comissão MZLINK: ' + (comissao === null ? '—' : formatarMT(comissao)) + '<br>' +
-            'Cliente paga: <strong>' + precoPublicoTxt + '</strong>' +
+            esc(item.categoria) + ' · Stock: ' + Number(item.quantidade || 0) +
+            ' · Zona: ' + esc(item.zona || fornZona) + '<br>' +
+            'Fornecedor: <strong>' + esc(fornNome) + '</strong><br>' +
+            'Preço do fornecedor: <strong>' + formatarMT(item.preco_fornecedor) + '</strong> (transporte incluído)' +
           '</p>' +
           '<div>' +
             '<span class="badge b-' + esc(item.status) + '">' + esc(item.status) + '</span>' +
@@ -253,15 +232,13 @@
     });
   }
 
-  async function aprovarProduto(id, btn) {
+     async function aprovarProduto(id, btn) {
     var prod = produtosCache.find(function (p) { return String(p.id) === String(id); });
     if (!prod) return;
 
     var forn = obterFornecedor(prod.fornecedor_id);
     if (!forn) { avisoProduto("Fornecedor não encontrado.", true); return; }
     if (!forn.ativo) { avisoProduto("Ativa primeiro o fornecedor antes de aprovar o produto.", true); return; }
-
-    // Modelo novo: já não há taxa de entrega separada. O transporte está incluído no preço do fornecedor.
 
     btn.disabled = true;
     btn.textContent = "A aprovar...";
@@ -447,6 +424,29 @@
       });
     });
   }
+
+  window.abrirFotoAdmin = function (url, ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    if (!url) return false;
+    var modal = document.getElementById("modalFotoAdmin");
+    var img = document.getElementById("imgFotoAdmin");
+    if (!modal || !img) return false;
+    img.src = url;
+    modal.classList.add("visivel");
+    return false;
+  };
+
+  window.fecharFotoAdmin = function (ev) {
+    if (ev) ev.stopPropagation();
+    var modal = document.getElementById("modalFotoAdmin");
+    if (modal) modal.classList.remove("visivel");
+  };
+
+  document.addEventListener("keydown", function (e) {
+    var modal = document.getElementById("modalFotoAdmin");
+    if (!modal || !modal.classList.contains("visivel")) return;
+    if (e.key === "Escape") fecharFotoAdmin();
+  });
 
   await iniciar();
 
