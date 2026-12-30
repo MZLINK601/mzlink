@@ -374,15 +374,20 @@
     });
   }
 
+  // ===== PARTILHAR (corrigido para Safari iOS) =====
   async function partilhar(id, btn) {
     var item = produtosCache.find(function (x) { return String(x.id) === String(id); });
     if (!item) return;
+
     var inMargem = document.getElementById("margem_" + id);
     var margem = Math.max(0, Math.round(Number(inMargem.value) || 0));
     if (margem > item.margem_max_afiliado) {
       avisoProd("Margem acima do maximo permitido.", true);
       return;
     }
+
+    // 1) Abrir janela em branco SINCRONAMENTE (o Safari iOS so permite aqui)
+    var janela = window.open("about:blank", "_blank");
 
     btn.disabled = true;
     var orig = btn.innerHTML;
@@ -394,27 +399,61 @@
         method: "POST", headers: cab({ "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({ afiliado_id: usuario.id, produto_id: Number(id), margem_afiliado: margem, ativo: true })
       });
+
       if (!r.ok) {
         var e = await r.json().catch(function () { return null; });
         throw new Error(e && e.message ? e.message : "Erro ao gerar link.");
       }
+
       var criado = await r.json();
       var cod = criado[0] && criado[0].codigo_link;
       if (!cod) throw new Error("Link nao devolvido.");
-      var url = "https://mzlink.co.mz/?ref=" + encodeURIComponent(cod) + "&produto=" + encodeURIComponent(id);
-      try { if (navigator.clipboard) await navigator.clipboard.writeText(url); } catch (e) {}
 
+      var url = "https://mzlink.co.mz/?ref=" + encodeURIComponent(cod) + "&produto=" + encodeURIComponent(id);
       var precoFinal = criado[0] && criado[0].preco_final_snapshot ? criado[0].preco_final_snapshot : Number(item.preco_base) + margem;
       var msg = "Olha este produto no MZLINK: " + item.nome + " - " + mt(precoFinal) +
         ". Compra segura com Pagamento Protegido aqui: " + url + " (link valido 7 dias).";
+
+      // 2) Tentar copiar (com fallback para Safari antigo)
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          throw new Error("sem clipboard");
+        }
+      } catch (errClip) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (errExec) {}
+      }
+
+      // 3) Navegar a janela ja aberta para o WhatsApp
+      var zap = "https://wa.me/?text=" + encodeURIComponent(msg);
+      if (janela && !janela.closed) {
+        janela.location.href = zap;
+      } else {
+        window.location.href = zap;
+      }
+
       btn.innerHTML = "Link gerado";
       avisoProd("Link de 7 dias copiado. A abrir o WhatsApp...", false);
+
       setTimeout(function () {
-        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
         btn.disabled = false;
         btn.innerHTML = orig;
-      }, 700);
+      }, 900);
+
     } catch (err) {
+      if (janela && !janela.closed) {
+        try { janela.close(); } catch (e) {}
+      }
       avisoProd(err.message || "Erro ao gerar link.", true);
       btn.disabled = false;
       btn.innerHTML = orig;
