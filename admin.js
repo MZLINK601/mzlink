@@ -149,7 +149,7 @@
       alert(r.ok ? "Mensagem enviada!" : "Erro ao enviar.");
   };
 
-   // ===== PAGAMENTOS POR CONFIRMAR =====
+  // ===== PAGAMENTOS POR CONFIRMAR =====
 async function carregarPagamentosPendentes() {
   var div = document.getElementById("listaPagamentosPendentes"); 
   var dot = document.getElementById("dotPagamentos");
@@ -318,7 +318,7 @@ window.reembolsarComprador = async function(vendaId) {
   } catch (e) { alert("Erro de ligação."); }
 };
 
-   // ===== VENDAS PROTEGIDAS (A LIBERTAR) =====
+  // ===== VENDAS PROTEGIDAS (A LIBERTAR) =====
 async function carregarVendasProtegidas() {
   var divVendas = document.getElementById("listaVendasProtegidas");
   var divSaldo = document.getElementById("saldoMZLink");
@@ -419,7 +419,7 @@ window.abrirModalSaque = async function() {
     } catch (e) { alert("❌ Erro de ligação."); }
 };
 
-       // ===== ANÚNCIOS =====
+      // ===== ANÚNCIOS =====
   async function carregarAnuncios() {
     var div = document.getElementById("listaAnuncios");
     try {
