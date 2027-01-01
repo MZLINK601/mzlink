@@ -1,6 +1,16 @@
 /* ============================================================
-   MZLINK · Admin de Fornecedores (Produtos + Taxas + Foto modal)
+   MZLINK · Admin de Fornecedores (com Selo Verificado)
    ============================================================ */
+
+(function injetarEstiloVerif() {
+  if (document.getElementById("mz-verif-style")) return;
+  var st = document.createElement("style");
+  st.id = "mz-verif-style";
+  st.innerHTML =
+    ".pill-verificado{background:rgba(212,175,55,0.18)!important;color:#f3dc8a!important;border:1px solid rgba(212,175,55,0.45)!important;}" +
+    ".forn-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}";
+  document.head.appendChild(st);
+})();
 
 (async function () {
   'use strict';
@@ -306,9 +316,15 @@
 
     fornecedoresCache.forEach(function (f) {
       var ativo = f.ativo === true;
-      var pill = ativo
+      var verificado = f.verificado === true;
+
+      var pillAtivo = ativo
         ? '<span class="pill pill-ativo">Ativo</span>'
         : '<span class="pill pill-inativo">Inativo</span>';
+
+      var pillVerif = verificado
+        ? '<span class="pill pill-verificado">Verificado</span>'
+        : "";
 
       var taxaMaputo = obterTaxaZona(f.id, "Maputo");
       var taxaMatola = obterTaxaZona(f.id, "Matola");
@@ -321,11 +337,14 @@
             '<div class="forn-nome">' + esc(f.nome_loja) + '</div>' +
             '<div class="forn-meta">' + esc(f.zona) + ' · ' + esc(f.email || "sem email") + '</div>' +
           '</div>' +
-          pill +
+          '<div class="forn-pills">' + pillAtivo + pillVerif + '</div>' +
         '</div>' +
         '<div class="taxas-acoes">' +
           '<button type="button" class="mz-btn ' + (ativo ? 'mz-btn-red' : 'mz-btn-green') + '" data-toggle-forn="' + f.id + '">' +
             (ativo ? 'Desativar fornecedor' : 'Ativar fornecedor') +
+          '</button>' +
+          '<button type="button" class="mz-btn ' + (verificado ? 'mz-btn-outline' : 'mz-btn-gold') + '" data-toggle-verif="' + f.id + '">' +
+            (verificado ? 'Remover verificado' : 'Marcar como verificado') +
           '</button>' +
         '</div>' +
         '<div class="taxas-grid">' +
@@ -368,6 +387,34 @@
           await carregarTudo();
         } catch (e) {
           avisoFornecedor("Erro ao atualizar fornecedor.", true);
+          btn.disabled = false;
+        }
+      });
+    });
+
+    listaFornecedoresEl.querySelectorAll("[data-toggle-verif]").forEach(function (btn) {
+      btn.addEventListener("click", async function () {
+        var id = btn.getAttribute("data-toggle-verif");
+        var f = obterFornecedor(id);
+        if (!f) return;
+
+        btn.disabled = true;
+        btn.textContent = "A atualizar...";
+
+        try {
+          var r = await fetch(MZ.url + "/rest/v1/fornecedores?id=eq." + encodeURIComponent(id), {
+            method: "PATCH",
+            headers: cabecalhos({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ verificado: !f.verificado })
+          });
+
+          if (!r.ok) throw new Error();
+          avisoFornecedor(f.verificado
+            ? "Selo Verificado removido."
+            : "Fornecedor marcado como Verificado.", false);
+          await carregarTudo();
+        } catch (e) {
+          avisoFornecedor("Erro ao atualizar selo.", true);
           btn.disabled = false;
         }
       });
