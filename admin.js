@@ -1,500 +1,503 @@
-/* ============================================================
-   MZLINK · Admin de Fornecedores (com Selo Verificado)
-   ============================================================ */
-
-(function injetarEstiloVerif() {
-  if (document.getElementById("mz-verif-style")) return;
-  var st = document.createElement("style");
-  st.id = "mz-verif-style";
-  st.innerHTML =
-    ".pill-verificado{background:rgba(212,175,55,0.18)!important;color:#f3dc8a!important;border:1px solid rgba(212,175,55,0.45)!important;}" +
-    ".forn-pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}";
-  document.head.appendChild(st);
-})();
-
-(async function () {
+(function () {
   'use strict';
 
-  var telaCarregando = document.getElementById("telaCarregando");
-  var telaSemPermissao = document.getElementById("telaSemPermissao");
-  var painelAdmin = document.getElementById("painelAdmin");
-  var btnRecarregar = document.getElementById("btnRecarregarAdmin");
+  var ADMINS = ["amoselidiomavie258@gmail.com"];
+  var $ = function (s) { return document.querySelector(s); };
+  var todosUsers = [];
 
-  var listaProdutosEl = document.getElementById("listaProdutosAdmin");
-  var listaFornecedoresEl = document.getElementById("listaFornecedores");
-  var msgProdutos = document.getElementById("msgProdutosAdmin");
-  var msgFornecedores = document.getElementById("msgFornecedoresAdmin");
-  var botoesFiltro = document.querySelectorAll("#filtrosProdutos .filtro-btn");
-
-  var token = null;
-  var fornecedoresCache = [];
-  var taxasCache = [];
-  var produtosCache = [];
-  var filtroAtual = "pendente";
-
-  function mostrarTela(qual) {
-    [telaCarregando, telaSemPermissao, painelAdmin].forEach(function (el) {
-      if (el) el.classList.add("bloco-oculto");
-    });
-    if (qual) qual.classList.remove("bloco-oculto");
-  }
-
-  function esc(t) {
-    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
-
-  function formatarMT(v) {
-    return Math.round(Number(v) || 0).toLocaleString("pt-MZ") + " MT";
-  }
-
-  function cabecalhos(extra) {
-    var h = { apikey: MZ.key, Authorization: "Bearer " + token };
-    if (extra) { for (var k in extra) h[k] = extra[k]; }
-    return h;
-  }
-
-  function avisoProduto(texto, erro) {
-    msgProdutos.textContent = texto || "";
-    msgProdutos.className = "mz-msg " + (erro ? "erro" : "ok");
-  }
-
-  function avisoFornecedor(texto, erro) {
-    msgFornecedores.textContent = texto || "";
-    msgFornecedores.className = "mz-msg " + (erro ? "erro" : "ok");
-  }
+  iniciar();
 
   async function iniciar() {
     var sessao = await MZ.sessaoValida();
-    if (!sessao || !sessao.access_token) {
-      window.location.href = "login.html";
+    if (!sessao) { window.location.href = "login.html"; return; }
+
+    var r = await fetch(MZ.url + "/auth/v1/user", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+    if (!r.ok) { window.location.href = "login.html"; return; }
+    var user = await r.json();
+
+    if (ADMINS.indexOf(user.email) === -1) {
+      var aviso = $("#avisoAcesso");
+      aviso.style.display = "block";
+      aviso.innerHTML = "⛔ Acesso restrito.<br><br>Esta conta (<strong>" + esc(user.email) + "</strong>) não é admin.";
       return;
     }
 
-    token = sessao.access_token;
+    $("#painelAdmin").style.display = "block";
+    
+    await Promise.all([
+        carregarTudo(),
+        carregarPagamentosPendentes(), 
+        carregarDisputas(),
+        carregarPendentes(),
+        carregarAnuncios(),
+        carregarSuporte(),
+        carregarVendasProtegidas()
+    ]);
 
-    var ehAdmin = false;
-    try {
-      var rAdm = await fetch(MZ.url + "/rest/v1/rpc/is_admin", {
-        method: "POST",
-        headers: cabecalhos({ "Content-Type": "application/json" }),
-        body: "{}"
-      });
-      if (rAdm.ok) {
-        var val = await rAdm.json();
-        ehAdmin = (val === true);
-      }
-    } catch (e) {}
-
-    if (!ehAdmin) {
-      try {
-        var rUser = await fetch(MZ.url + "/auth/v1/user", { headers: cabecalhos() });
-        if (rUser.ok) {
-          var user = await rUser.json();
-          var rCheck = await fetch(
-            MZ.url + "/rest/v1/admins?select=user_id&user_id=eq." + encodeURIComponent(user.id),
-            { headers: cabecalhos() }
-          );
-          if (rCheck.ok) {
-            var rows = await rCheck.json();
-            ehAdmin = rows && rows.length > 0;
-          }
-        }
-      } catch (e) {}
-    }
-
-    if (!ehAdmin) {
-      mostrarTela(telaSemPermissao);
-      return;
-    }
-
-    mostrarTela(painelAdmin);
-    await carregarTudo();
+    // LIGAR A PESQUISA E O FILTRO DE PLANO
+    document.getElementById('busca')?.addEventListener('input', filtrarEExibirUsuarios);
+    document.getElementById('filtroPlano')?.addEventListener('change', filtrarEExibirUsuarios);
   }
 
+  function formatarData(dataStr) {
+      if (!dataStr) return "";
+      var d = new Date(dataStr);
+      return String(d.getDate()).padStart(2, '0') + "/" + String(d.getMonth() + 1).padStart(2, '0') + "/" + d.getFullYear();
+  }
+
+  // ===== UTILIZADORES =====
   async function carregarTudo() {
+    var sessao = await MZ.sessaoValida();
+    var r = await fetch(MZ.url + "/rest/v1/profissionais?select=id, user_id, nome, whatsapp, criado_em, plano, premium_ate&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+    if (!r.ok) return;
+    
+    todosUsers = await r.json() || [];
+    $("#statUsers").textContent = todosUsers.length;
+    $("#statPremium").textContent = todosUsers.filter(u => u.plano === "premium").length;
+    
+    await atualizarEstatisticasExtras(sessao);
+    renderTabela(todosUsers);
+  }
+
+  async function atualizarEstatisticasExtras(sessao) {
     try {
-      var rForn = await fetch(MZ.url + "/rest/v1/fornecedores?order=criado_em.desc", { headers: cabecalhos() });
-      var rTaxas = await fetch(MZ.url + "/rest/v1/taxas_entrega?select=*", { headers: cabecalhos() });
-      var rProd = await fetch(MZ.url + "/rest/v1/produtos_revenda?order=criado_em.desc", { headers: cabecalhos() });
-
-      fornecedoresCache = rForn.ok ? await rForn.json() : [];
-      taxasCache = rTaxas.ok ? await rTaxas.json() : [];
-      produtosCache = rProd.ok ? await rProd.json() : [];
-
-      renderizarFornecedores();
-      renderizarProdutos();
-    } catch (e) {
-      console.error(e);
-      avisoProduto("Erro ao carregar dados.", true);
-      avisoFornecedor("Erro ao carregar dados.", true);
-    }
+        var rAnuncios = await fetch(MZ.url + "/rest/v1/profissionais?select=id", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        if (rAnuncios.ok) { var anuncios = await rAnuncios.json(); $("#statAnuncios").textContent = anuncios.length; }
+        
+        var rVisitas = await fetch(MZ.url + "/rest/v1/visitas?select=id", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        if (rVisitas.ok) { var visitas = await rVisitas.json(); $("#statVisitas").textContent = visitas.length; }
+    } catch (e) { }
   }
 
-  function obterFornecedor(id) {
-    return fornecedoresCache.find(function (f) { return String(f.id) === String(id); }) || null;
-  }
+  function renderTabela(lista) {
+    var tbody = $("#tbodyUsers");
+    if (!lista.length) { tbody.innerHTML = '<tr><td colspan="4">Nenhum utilizador encontrado.</td></tr>'; return; }
+    
+    var html = "";
+    var agora = new Date();
+    
+    lista.forEach(function(u) {
+      var temPlanoPremium = u.plano === "premium";
+      var dataExpiracao = u.premium_ate ? new Date(u.premium_ate) : null;
+      var isPremiumValido = temPlanoPremium && (!dataExpiracao || dataExpiracao > agora);
+      
+      var textoPlano = "Básico";
+      var corPlano = "var(--text-muted)";
+      
+      if (isPremiumValido) {
+          textoPlano = "Premium";
+          corPlano = "var(--gold)";
+          if (dataExpiracao) textoPlano += "<br><small style='color:var(--text-muted); font-weight:normal;'>Até " + formatarData(u.premium_ate) + "</small>";
+      } else if (temPlanoPremium && dataExpiracao && dataExpiracao <= agora) {
+          textoPlano = "Expirado";
+          corPlano = "var(--red)";
+          textoPlano += "<br><small style='color:var(--text-muted); font-weight:normal;'>Expirou " + formatarData(u.premium_ate) + "</small>";
+      }
+      
+      var botaoAcao = isPremiumValido 
+          ? '<button class="btn-acao btn-vermelho" onclick="alterarPlano(\'' + esc(u.id) + '\', \'rebaixar\')" style="margin-right:5px;">Rebaixar</button>' 
+          : '<button class="btn-acao btn-azul" onclick="alterarPlano(\'' + esc(u.id) + '\', \'promover\')" style="margin-right:5px;">Promover</button>';
 
-  function obterTaxaZona(fornecedorId, zona) {
-    var t = taxasCache.find(function (x) {
-      return String(x.fornecedor_id) === String(fornecedorId) && x.zona === zona;
+      html += "<tr><td><strong>" + (esc(u.nome) || "—") + "</strong></td><td>" + (esc(u.whatsapp) || "—") + "</td><td><span style='color:" + corPlano + "; font-weight:bold;'>" + textoPlano + "</span></td><td>" + botaoAcao + '<button class="btn-acao btn-verde" onclick="window.enviarMensagem(\'' + esc(u.user_id) + '\')">Mensagem</button>' + "</td></tr>";
     });
-    if (!t || t.valor_entrega === null || t.valor_entrega === undefined) return null;
-    return Number(t.valor_entrega);
+    tbody.innerHTML = html;
   }
 
-  function ouvirFiltros() {
-    botoesFiltro.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        botoesFiltro.forEach(function (b) { b.classList.remove("ativo"); });
-        btn.classList.add("ativo");
-        filtroAtual = btn.getAttribute("data-filtro") || "pendente";
-        renderizarProdutos();
+  // ===== FILTRAR UTILIZADORES =====
+  function filtrarEExibirUsuarios() {
+    var termo = (document.getElementById('busca')?.value || "").toLowerCase().trim();
+    var plano = document.getElementById('filtroPlano')?.value || "";
+
+    var listaFiltrada = todosUsers.filter(function(u) {
+        var nome = String(u.nome || "").toLowerCase();
+        var whatsapp = String(u.whatsapp || "").toLowerCase();
+        var bateTermo = !termo || nome.includes(termo) || whatsapp.includes(termo);
+        
+        var isPremium = u.plano === "premium";
+        var batePlano = !plano || (plano === "premium" && isPremium) || (plano === "basico" && !isPremium);
+
+        return bateTermo && batePlano;
+    });
+
+    renderTabela(listaFiltrada);
+  }
+
+  window.alterarPlano = async function(id, acao) {
+    var novoPlano = acao === "promover" ? "premium" : "basico";
+    if (!confirm(acao === "promover" ? "Promover a Premium por 30 dias?" : "Rebaixar para Básico?")) return;
+    try {
+      var sessao = await MZ.sessaoValida();
+      var dataExpiracao = null;
+      if (novoPlano === "premium") { var d = new Date(); d.setDate(d.getDate() + 30); dataExpiracao = d.toISOString(); }
+      var r = await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + encodeURIComponent(id), {
+          method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ plano: novoPlano, premium_ate: dataExpiracao })
       });
-    });
-  }
+      if (!r.ok) { alert("Erro."); return; }
+      alert("Atualizado!"); await carregarTudo();
+    } catch (e) { alert("Erro de ligação."); }
+  };
 
-  if (btnRecarregar) {
-    btnRecarregar.addEventListener("click", async function () {
-      btnRecarregar.disabled = true;
-      btnRecarregar.textContent = "A atualizar...";
-      await carregarTudo();
-      btnRecarregar.disabled = false;
-      btnRecarregar.textContent = "Atualizar dados";
-    });
-  }
+  window.enviarMensagem = async function(userId) {
+      var msg = prompt("Escreve a mensagem para este utilizador:");
+      if (!msg || msg.trim() === "") return;
+      var sessao = await MZ.sessaoValida();
+      var r = await fetch(MZ.url + "/rest/v1/mensagens_admin", {
+          method: "POST", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId, mensagem: msg.trim(), lida: false })
+      });
+      alert(r.ok ? "Mensagem enviada!" : "Erro ao enviar.");
+  };
 
-  ouvirFiltros();
+   // ===== PAGAMENTOS POR CONFIRMAR =====
+async function carregarPagamentosPendentes() {
+  var div = document.getElementById("listaPagamentosPendentes"); 
+  var dot = document.getElementById("dotPagamentos");
+  if (!div) return;
 
-  function renderizarProdutos() {
-    var lista = produtosCache.slice();
+  try {
+      var sessao = await MZ.sessaoValida();
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.pendente&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+      
+      if (!r.ok) throw new Error("Erro na rede");
+      
+      var vendas = await r.json();
+      if (!Array.isArray(vendas)) vendas = [];
 
-    if (filtroAtual === "revisao") {
-      lista = lista.filter(function (p) { return p.requer_revisao === true; });
-    } else if (filtroAtual !== "todos") {
-      lista = lista.filter(function (p) { return p.status === filtroAtual; });
-    }
-
-    if (!lista.length) {
-      listaProdutosEl.innerHTML = '<p class="sub">Nenhum produto neste filtro.</p>';
-      return;
-    }
-
-    listaProdutosEl.innerHTML = "";
-
-    lista.forEach(function (item) {
-      var forn = obterFornecedor(item.fornecedor_id);
-      var fornNome = forn ? forn.nome_loja : "Fornecedor desconhecido";
-      var fornZona = forn ? forn.zona : "—";
-
-      var fotoHtml = (item.fotos && item.fotos.length > 0)
-        ? '<a href="' + esc(item.fotos[0]) + '" onclick="return abrirFotoAdmin(this.href, event)"><img src="' + esc(item.fotos[0]) + '" alt=""></a>'
-        : '<div class="prod-sem-foto">Sem foto</div>';
-
-      var revisaoBadge = item.requer_revisao
-        ? '<span class="badge b-revisao">Requer revisão</span>'
-        : "";
-
-      var motivoHtml = (item.status === "rejeitado" && item.motivo_rejeicao)
-        ? '<p class="prod-meta" style="color:#f87171;">Motivo: ' + esc(item.motivo_rejeicao) + '</p>'
-        : "";
-
-      var botoes = "";
-      if (item.status !== "aprovado") {
-        botoes += '<button type="button" class="mz-btn mz-btn-green" data-aprovar="' + item.id + '">Aprovar</button>';
-        botoes += '<button type="button" class="mz-btn mz-btn-red" data-rejeitar="' + item.id + '">Rejeitar</button>';
-      } else {
-        botoes += '<button type="button" class="mz-btn mz-btn-red" data-rejeitar="' + item.id + '">Suspender / Rejeitar</button>';
+      if (vendas.length === 0) { 
+          if (dot) dot.style.display = "none";
+          div.innerHTML = "<p style='color:var(--green); font-weight:bold;'>Nenhum pagamento por confirmar.</p>"; 
+          return; 
       }
 
-      var div = document.createElement("div");
-      div.className = "prod-item" + (item.status === "aprovado" ? " aprovado-item" : "");
-      div.innerHTML =
-        fotoHtml +
-        '<div class="prod-info">' +
-          '<h4>' + esc(item.nome) + '</h4>' +
-          '<p class="prod-meta">' +
-            esc(item.categoria) + ' · Stock: ' + Number(item.quantidade || 0) +
-            ' · Zona: ' + esc(item.zona || fornZona) + '<br>' +
-            'Fornecedor: <strong>' + esc(fornNome) + '</strong><br>' +
-            'Preço do fornecedor: <strong>' + formatarMT(item.preco_fornecedor) + '</strong> (transporte incluído)' +
-          '</p>' +
-          '<div>' +
-            '<span class="badge b-' + esc(item.status) + '">' + esc(item.status) + '</span>' +
-            revisaoBadge +
-          '</div>' +
-          motivoHtml +
-          '<div class="prod-acoes">' +
-            '<div class="prod-botoes">' + botoes + '</div>' +
-          '</div>' +
-        '</div>';
+      if (dot) dot.style.display = "block";
 
-      listaProdutosEl.appendChild(div);
-    });
-
-    listaProdutosEl.querySelectorAll("[data-aprovar]").forEach(function (btn) {
-      btn.addEventListener("click", function () { aprovarProduto(btn.getAttribute("data-aprovar"), btn); });
-    });
-
-    listaProdutosEl.querySelectorAll("[data-rejeitar]").forEach(function (btn) {
-      btn.addEventListener("click", function () { rejeitarProduto(btn.getAttribute("data-rejeitar"), btn); });
-    });
-  }
-
-    async function aprovarProduto(id, btn) {
-    var prod = produtosCache.find(function (p) { return String(p.id) === String(id); });
-    if (!prod) return;
-
-    var forn = obterFornecedor(prod.fornecedor_id);
-    if (!forn) { avisoProduto("Fornecedor não encontrado.", true); return; }
-    if (!forn.ativo) { avisoProduto("Ativa primeiro o fornecedor antes de aprovar o produto.", true); return; }
-
-    btn.disabled = true;
-    btn.textContent = "A aprovar...";
-    avisoProduto("", false);
-
-    try {
-      var r = await fetch(MZ.url + "/rest/v1/produtos_revenda?id=eq." + encodeURIComponent(id), {
-        method: "PATCH",
-        headers: cabecalhos({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ status: "aprovado", motivo_rejeicao: null })
-      });
-
-      if (!r.ok) {
-        var erro = await r.json().catch(function () { return null; });
-        throw new Error(erro && erro.message ? erro.message : "Não foi possível aprovar.");
-      }
-
-      avisoProduto("Produto aprovado.", false);
-      await carregarTudo();
-    } catch (err) {
-      avisoProduto(err.message || "Erro ao aprovar.", true);
-      btn.disabled = false;
-      btn.textContent = "Aprovar";
-    }
-  }
-
-  async function rejeitarProduto(id, btn) {
-    var motivo = window.prompt("Motivo da rejeição (obrigatório):", "");
-    if (motivo === null) return;
-    motivo = motivo.trim();
-    if (!motivo) {
-      avisoProduto("Escreve o motivo da rejeição.", true);
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "A rejeitar...";
-    avisoProduto("", false);
-
-    try {
-      var r = await fetch(MZ.url + "/rest/v1/produtos_revenda?id=eq." + encodeURIComponent(id), {
-        method: "PATCH",
-        headers: cabecalhos({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ status: "rejeitado", motivo_rejeicao: motivo })
-      });
-
-      if (!r.ok) throw new Error("Não foi possível rejeitar.");
-
-      avisoProduto("Produto rejeitado.", false);
-      await carregarTudo();
-    } catch (err) {
-      avisoProduto(err.message || "Erro ao rejeitar.", true);
-      btn.disabled = false;
-      btn.textContent = "Rejeitar";
-    }
-  }
-
-  function renderizarFornecedores() {
-    if (!fornecedoresCache.length) {
-      listaFornecedoresEl.innerHTML = '<p class="sub">Ainda não há fornecedores registados.</p>';
-      return;
-    }
-
-    listaFornecedoresEl.innerHTML = "";
-
-    fornecedoresCache.forEach(function (f) {
-      var ativo = f.ativo === true;
-      var verificado = f.verificado === true;
-
-      var pillAtivo = ativo
-        ? '<span class="pill pill-ativo">Ativo</span>'
-        : '<span class="pill pill-inativo">Inativo</span>';
-
-      var pillVerif = verificado
-        ? '<span class="pill pill-verificado">Verificado</span>'
-        : "";
-
-      var taxaMaputo = obterTaxaZona(f.id, "Maputo");
-      var taxaMatola = obterTaxaZona(f.id, "Matola");
-
-      var div = document.createElement("div");
-      div.className = "forn-item";
-      div.innerHTML =
-        '<div class="forn-cabeca">' +
-          '<div>' +
-            '<div class="forn-nome">' + esc(f.nome_loja) + '</div>' +
-            '<div class="forn-meta">' + esc(f.zona) + ' · ' + esc(f.email || "sem email") + '</div>' +
-          '</div>' +
-          '<div class="forn-pills">' + pillAtivo + pillVerif + '</div>' +
-        '</div>' +
-        '<div class="taxas-acoes">' +
-          '<button type="button" class="mz-btn ' + (ativo ? 'mz-btn-red' : 'mz-btn-green') + '" data-toggle-forn="' + f.id + '">' +
-            (ativo ? 'Desativar fornecedor' : 'Ativar fornecedor') +
-          '</button>' +
-          '<button type="button" class="mz-btn ' + (verificado ? 'mz-btn-outline' : 'mz-btn-gold') + '" data-toggle-verif="' + f.id + '">' +
-            (verificado ? 'Remover verificado' : 'Marcar como verificado') +
-          '</button>' +
-        '</div>' +
-        '<div class="taxas-grid">' +
-          '<div>' +
-            '<label class="mz-label" for="taxa_maputo_' + f.id + '">Entrega Maputo (MT)</label>' +
-            '<input type="number" min="0" step="1" class="mz-input" id="taxa_maputo_' + f.id + '" ' +
-              'placeholder="Por definir" value="' + (taxaMaputo === null ? '' : taxaMaputo) + '">' +
-          '</div>' +
-          '<div>' +
-            '<label class="mz-label" for="taxa_matola_' + f.id + '">Entrega Matola (MT)</label>' +
-            '<input type="number" min="0" step="1" class="mz-input" id="taxa_matola_' + f.id + '" ' +
-              'placeholder="Por definir" value="' + (taxaMatola === null ? '' : taxaMatola) + '">' +
-          '</div>' +
-          '<div class="taxa-guardar-wrap">' +
-            '<button type="button" class="mz-btn mz-btn-gold mz-btn-full" data-guardar-taxas="' + f.id + '">Guardar taxas</button>' +
-          '</div>' +
-        '</div>';
-
-      listaFornecedoresEl.appendChild(div);
-    });
-
-    listaFornecedoresEl.querySelectorAll("[data-toggle-forn]").forEach(function (btn) {
-      btn.addEventListener("click", async function () {
-        var id = btn.getAttribute("data-toggle-forn");
-        var f = obterFornecedor(id);
-        if (!f) return;
-
-        btn.disabled = true;
-        btn.textContent = "A atualizar...";
-
-        try {
-          var r = await fetch(MZ.url + "/rest/v1/fornecedores?id=eq." + encodeURIComponent(id), {
-            method: "PATCH",
-            headers: cabecalhos({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ ativo: !f.ativo })
-          });
-
-          if (!r.ok) throw new Error();
-          avisoFornecedor("Estado do fornecedor atualizado.", false);
-          await carregarTudo();
-        } catch (e) {
-          avisoFornecedor("Erro ao atualizar fornecedor.", true);
-          btn.disabled = false;
-        }
-      });
-    });
-
-    listaFornecedoresEl.querySelectorAll("[data-toggle-verif]").forEach(function (btn) {
-      btn.addEventListener("click", async function () {
-        var id = btn.getAttribute("data-toggle-verif");
-        var f = obterFornecedor(id);
-        if (!f) return;
-
-        btn.disabled = true;
-        btn.textContent = "A atualizar...";
-
-        try {
-          var r = await fetch(MZ.url + "/rest/v1/fornecedores?id=eq." + encodeURIComponent(id), {
-            method: "PATCH",
-            headers: cabecalhos({ "Content-Type": "application/json" }),
-            body: JSON.stringify({ verificado: !f.verificado })
-          });
-
-          if (!r.ok) throw new Error();
-          avisoFornecedor(f.verificado
-            ? "Selo Verificado removido."
-            : "Fornecedor marcado como Verificado.", false);
-          await carregarTudo();
-        } catch (e) {
-          avisoFornecedor("Erro ao atualizar selo.", true);
-          btn.disabled = false;
-        }
-      });
-    });
-
-    listaFornecedoresEl.querySelectorAll("[data-guardar-taxas]").forEach(function (btn) {
-      btn.addEventListener("click", async function () {
-        var id = btn.getAttribute("data-guardar-taxas");
-        var inMaputo = document.getElementById("taxa_maputo_" + id);
-        var inMatola = document.getElementById("taxa_matola_" + id);
-
-        function lerValor(inp) {
-          if (!inp) return null;
-          var v = inp.value.trim();
-          if (v === "") return null;
-          var n = Math.round(Number(v));
-          if (isNaN(n) || n < 0) return null;
-          return n;
-        }
-
-        var valMaputo = lerValor(inMaputo);
-        var valMatola = lerValor(inMatola);
-
-        btn.disabled = true;
-        btn.textContent = "A guardar...";
-
-        try {
-          var payload = [
-            { fornecedor_id: id, zona: "Maputo", valor_entrega: valMaputo },
-            { fornecedor_id: id, zona: "Matola", valor_entrega: valMatola }
-          ];
-
-          var r = await fetch(MZ.url + "/rest/v1/taxas_entrega?on_conflict=fornecedor_id,zona", {
-            method: "POST",
-            headers: cabecalhos({
-              "Content-Type": "application/json",
-              "Prefer": "resolution=merge-duplicates,return=minimal"
-            }),
-            body: JSON.stringify(payload)
-          });
-
-          if (!r.ok) {
-            var err = await r.json().catch(function () { return null; });
-            throw new Error(err && err.message ? err.message : "Erro ao guardar taxas.");
+      var prodsIds = vendas.map(v => v.produto_id).filter(id => id);
+      var mapProds = {};
+      
+      if (prodsIds.length > 0) {
+          var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + prodsIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key } });
+          if (rProds.ok) {
+              var prods = await rProds.json();
+              prods.forEach(p => mapProds[p.id] = p.tipo);
           }
+      }
 
-          avisoFornecedor("Taxas guardadas com sucesso.", false);
-          await carregarTudo();
-        } catch (e) {
-          avisoFornecedor(e.message || "Erro ao guardar taxas.", true);
-          btn.disabled = false;
-          btn.textContent = "Guardar taxas";
-        }
+      var html = `<table><tr><th>Produto</th><th>Valor Total</th><th>Comprovativo</th><th>Ação</th></tr>`;
+      
+      vendas.forEach(v => {
+          var nomeProduto = mapProds[v.produto_id] || "Produto #" + v.produto_id;
+          html += `<tr>
+              <td style="font-weight:bold;">${esc(nomeProduto)}</td>
+              <td style="color:var(--green); font-weight:bold;">${Math.round(v.valor_total)} MT</td>
+              <td style="color:var(--gold); font-family:monospace;">${esc(v.comprovativo)}</td>
+              <td>
+                  <button class="btn-acao btn-verde" onclick="window.aprovarPagamento('${v.id}')">Confirmar</button>
+                  <button class="btn-acao btn-vermelho" onclick="window.cancelarPagamento('${v.id}')">Cancelar</button>
+              </td>
+          </tr>`;
       });
-    });
+      div.innerHTML = html + `</table>`;
+
+  } catch (e) { 
+      console.error("Erro pagamentos:", e);
+      div.innerHTML = "<p style='color:red; font-weight:bold;'>Erro ao carregar. Recarrega a página.</p>";
+      if (dot) dot.style.display = "none";
+  }
+}
+
+window.aprovarPagamento = async function(vendaId) {
+  if (!confirm("Confirmas que o SMS é válido e o dinheiro entrou na conta?")) return;
+  var sessao = await MZ.sessaoValida();
+  
+  try {
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+          method: "PATCH", 
+          headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "pago" })
+      });
+
+      if (r.ok) {
+          alert("✅ Pagamento confirmado!");
+          location.reload();
+      } else { alert("Erro ao confirmar."); }
+  } catch (e) { alert("Erro de ligação."); }
+};
+
+window.cancelarPagamento = async function(vendaId) {
+  if (!confirm("Cancelar este pedido? O stock será devolvido ao vendedor.")) return;
+  var sessao = await MZ.sessaoValida();
+  
+  try {
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+          method: "PATCH", 
+          headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "cancelado" })
+      });
+
+      if (r.ok) {
+          alert("Pedido cancelado e stock devolvido.");
+          location.reload();
+      } else { alert("Erro ao cancelar."); }
+  } catch (e) { alert("Erro de ligação."); }
+};
+
+// ===== DISPUTAS =====
+async function carregarDisputas() {
+  var div = document.getElementById("listaDisputas"); 
+  var dot = document.getElementById("dotDisputas");
+  if (!div) return;
+
+  try {
+      var sessao = await MZ.sessaoValida();
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.disputa&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+      
+      if (!r.ok) throw new Error();
+      
+      var vendas = await r.json();
+      if (!Array.isArray(vendas)) vendas = [];
+
+      if (vendas.length === 0) { 
+          if (dot) dot.style.display = "none";
+          div.innerHTML = "<p style='color:var(--green); font-weight:bold;'>Nenhuma disputa em aberto.</p>"; 
+          return; 
+      }
+
+      if (dot) dot.style.display = "block";
+
+      var prodsIds = vendas.map(v => v.produto_id).filter(id => id);
+      var mapProds = {};
+      
+      if (prodsIds.length > 0) {
+          var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + prodsIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key } });
+          if (rProds.ok) {
+              var prods = await rProds.json();
+              prods.forEach(p => mapProds[p.id] = p.tipo);
+          }
+      }
+
+      var html = `<table><tr><th>Produto</th><th>Motivo</th><th>Valor</th><th>Ação</th></tr>`;
+      
+      vendas.forEach(v => {
+          var nomeProduto = mapProds[v.produto_id] || "Produto #" + v.produto_id;
+          var motivo = v.comprovativo.startsWith("DISPUTA:") ? v.comprovativo.replace("DISPUTA: ", "") : v.comprovativo;
+          
+          html += `<tr>
+              <td style="font-weight:bold;">${esc(nomeProduto)}<br><small style="color:var(--text-muted);">#${v.id}</small></td>
+              <td style="color:var(--red); font-size:0.8rem; max-width:150px;">${esc(motivo)}</td>
+              <td style="color:var(--blue); font-weight:bold;">${Math.round(v.valor_total)} MT</td>
+              <td>
+                  <button class="btn-acao btn-vermelho" onclick="window.reembolsarComprador('${v.id}')" style="margin-bottom:5px;">Reembolsar</button>
+                  <button class="btn-acao btn-verde" onclick="window.libertarPagamento('${v.id}', '${v.whatsapp_vendedor}')">Pagar Vendedor</button>
+              </td>
+          </tr>`;
+      });
+      div.innerHTML = html + `</table>`;
+
+  } catch (e) { 
+      div.innerHTML = "<p style='color:red;'>Erro ao carregar disputas.</p>";
+      if (dot) dot.style.display = "none";
+  }
+}
+
+window.reembolsarComprador = async function(vendaId) {
+  if (!confirm("Confirmas o reembolso? O dinheiro volta ao comprador e o stock é devolvido.")) return;
+  var sessao = await MZ.sessaoValida();
+  
+  try {
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+          method: "PATCH", 
+          headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "cancelado" })
+      });
+
+      if (r.ok) {
+          alert("Reembolso efetuado! O stock foi devolvido.");
+          location.reload();
+      } else { alert("Erro ao reembolsar."); }
+  } catch (e) { alert("Erro de ligação."); }
+};
+
+   // ===== VENDAS PROTEGIDAS (A LIBERTAR) =====
+async function carregarVendasProtegidas() {
+  var divVendas = document.getElementById("listaVendasProtegidas");
+  var divSaldo = document.getElementById("saldoMZLink");
+  var dot = document.getElementById("dotVendas");
+
+  try {
+      var sessao = await MZ.sessaoValida();
+
+      var rSaldo = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=eq.concluido&select=taxa_mzlink", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+      if (rSaldo.ok) {
+          var vc = await rSaldo.json();
+          var saldoTotal = 0;
+          vc.forEach(v => saldoTotal += Number(v.taxa_mzlink));
+          if (divSaldo) divSaldo.innerText = Math.round(saldoTotal) + " MT";
+      }
+
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?status=in.(pago,enviado,entregue)&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+      var vendas = await r.json();
+
+      if (vendas.length > 0 && dot) dot.style.display = "block"; else if (dot) dot.style.display = "none";
+      if (vendas.length === 0) { divVendas.innerHTML = "<p style='color:var(--green);'>Nenhuma venda pendente.</p>"; return; }
+
+      var produtosIds = vendas.map(v => v.produto_id).filter(id => id);
+      var vendedoresIds = vendas.map(v => v.vendedor_id).filter(id => id);
+      var mapProdutos = {}; var mapVendedores = {};
+
+      if (produtosIds.length > 0) {
+          var rProds = await fetch(MZ.url + "/rest/v1/profissionais?id=in.(" + produtosIds.join(',') + ")&select=id,tipo", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+          if (rProds.ok) { var prods = await rProds.json(); prods.forEach(p => mapProdutos[p.id] = p.tipo); }
+      }
+      if (vendedoresIds.length > 0) {
+          var rVends = await fetch(MZ.url + "/rest/v1/profissionais?user_id=in.(" + vendedoresIds.join(',') + ")&select=user_id,nome", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+          if (rVends.ok) { var vends = await rVends.json(); vends.forEach(v => mapVendedores[v.user_id] = v.nome); }
+      }
+
+      var html = `<table><tr><th>Produto</th><th>Vendedor</th><th>Valor</th><th>Ação</th></tr>`;
+      vendas.forEach(function(v) {
+          var nomeProduto = mapProdutos[v.produto_id] || "Produto #" + v.produto_id;
+          var nomeVendedor = mapVendedores[v.vendedor_id] || "Vendedor";
+          
+          let avisoCliente = v.status === 'entregue' ? '<br><small style="color:var(--green); font-weight:bold;">CLIENTE CONFIRMOU RECEÇÃO</small>' : '';
+
+          html += `<tr>
+              <td style="font-weight: 700;">${esc(nomeProduto)}<br><small style="color: var(--green);">#${v.id}</small>${avisoCliente}</td>
+              <td><div style="font-weight: 600;">${esc(nomeVendedor)}</div><small style="color: var(--text-muted); font-size: 0.7rem;">${esc(v.whatsapp_vendedor)}</small></td>
+              <td style="font-weight: 700; color: var(--blue);">${Math.round(v.valor_produto)} MT</td>
+              <td style="text-align:center;"><button class="btn-acao btn-verde" onclick="window.libertarPagamento('${v.id}', '${v.whatsapp_vendedor}')">Pago</button></td>
+          </tr>`;
+      });
+      html += `</table>`;
+      divVendas.innerHTML = html;
+
+  } catch (e) { }
+}
+
+window.libertarPagamento = async function(vendaId, whatsappVendedor) {
+  if (!confirm("Confirmas que já enviaste o dinheiro ao vendedor? Isto conclui a venda.")) return;
+  var sessao = await MZ.sessaoValida();
+  
+  try {
+      var r = await fetch(MZ.url + "/rest/v1/vendas_protegidas?id=eq." + vendaId, {
+          method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "concluido" })
+      });
+
+      if (r.ok) {
+          if (whatsappVendedor) {
+              let numLimpo = String(whatsappVendedor).replace(/\D/g, "");
+              if (numLimpo && !numLimpo.startsWith("258")) numLimpo = "258" + numLimpo;
+              const msgZap = encodeURIComponent(`MZLINK: Venda #${vendaId} concluida! O teu dinheiro foi enviado. Obrigado!`);
+              const usarWhatsApp = confirm("Pagamento libertado!\n\nNotificar vendedor via WhatsApp?");
+              if (usarWhatsApp) window.open(`https://wa.me/${numLimpo}?text=${msgZap}`, "_blank");
+          } else {
+              alert("Pagamento libertado!");
+          }
+          location.reload();
+      } else { alert("Erro."); }
+  } catch (e) { alert("Erro de ligação."); }
+};
+
+// ===== SAQUE =====
+window.abrirModalSaque = async function() {
+    var valorStr = prompt("Quanto queres sacar? (MT)");
+    if (!valorStr || isNaN(valorStr) || Number(valorStr) <= 0) return;
+    var numero = prompt("Para que número vais receber? (M-Pesa/e-Mola)");
+    if (!numero) return;
+
+    var valor = Math.round(Number(valorStr));
+    var sessao = await MZ.sessaoValida();
+    
+    try {
+        var r = await fetch(MZ.url + "/rest/v1/saques_mzlink", {
+            method: "POST", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ valor: valor, metodo: "M-Pesa", numero: numero, status: "pendente" })
+        });
+        if (r.ok) { alert("✅ Saque de " + valor + " MT registado para o número " + numero); } 
+        else { alert("❌ Erro ao registar saque."); }
+    } catch (e) { alert("❌ Erro de ligação."); }
+};
+
+       // ===== ANÚNCIOS =====
+  async function carregarAnuncios() {
+    var div = document.getElementById("listaAnuncios");
+    try {
+        var sessao = await MZ.sessaoValida();
+        var r = await fetch(MZ.url + "/rest/v1/profissionais?select=id, nome, preco, stock, criado_em&order=criado_em.desc&limit=20", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        var anuncios = await r.json();
+        if (anuncios.length === 0) { div.innerHTML = "<p>Nenhum anúncio.</p>"; return; }
+        var html = `<table><tr><th>Título</th><th>Preço</th><th>Stock</th><th>Ação</th></tr>`;
+        anuncios.forEach(a => {
+            html += `<tr><td>${esc(a.nome)}</td><td style="color:var(--green); font-weight:bold;">${Math.round(a.preco || 0)} MT</td><td>${a.stock || 0}</td>
+            <td><button class="btn-acao btn-vermelho" onclick="window.apagarAnuncio('${a.id}')">Apagar</button></td></tr>`;
+        });
+        div.innerHTML = html + `</table>`;
+    } catch (e) { div.innerHTML = "Erro."; }
   }
 
-  window.abrirFotoAdmin = function (url, ev) {
-    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-    if (!url) return false;
-    var modal = document.getElementById("modalFotoAdmin");
-    var img = document.getElementById("imgFotoAdmin");
-    if (!modal || !img) return false;
-    img.src = url;
-    modal.classList.add("visivel");
-    return false;
+  window.apagarAnuncio = async function(id) {
+    if (!confirm("Apagar este anúncio?")) return;
+    var sessao = await MZ.sessaoValida();
+    var r = await fetch(MZ.url + "/rest/v1/profissionais?id=eq." + id, { method: "DELETE", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+    if (r.ok) { carregarAnuncios(); carregarTudo(); }
   };
 
-  window.fecharFotoAdmin = function (ev) {
-    if (ev) ev.stopPropagation();
-    var modal = document.getElementById("modalFotoAdmin");
-    if (modal) modal.classList.remove("visivel");
+  // ===== PEDIDOS PREMIUM =====
+  async function carregarPendentes() {
+    var div = document.getElementById("tabelaPendentes"); var dot = document.getElementById("dotPendentes");
+    try {
+      var sessao = await MZ.sessaoValida();
+      var r = await fetch(MZ.url + "/rest/v1/pedidos_premium?status=eq.pendente&select=*", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+      var pedidos = await r.json();
+      if (pedidos.length > 0 && dot) dot.style.display = "block"; else if (dot) dot.style.display = "none";
+      if (pedidos.length === 0) { div.innerHTML = "<p style='color:var(--green);'>Nenhum pedido.</p>"; return; }
+      var html = `<table><tr><th>Loja</th><th>Comprovativo</th><th>Ação</th></tr>`;
+      pedidos.forEach(p => {
+          html += `<tr><td>${esc(p.nome_loja)}</td><td style="color:var(--gold); font-weight:bold;">${esc(p.numero_comprovativo)}</td>
+          <td><button class="btn-acao btn-verde" onclick="window.aprovarPremium('${p.id}', '${p.user_id}')">Aprovar</button></td></tr>`;
+      });
+      div.innerHTML = html + `</table>`;
+    } catch (e) { }
+  }
+
+  window.aprovarPremium = async function(idPedido, userId) {
+    if (!confirm("Ativar Premium?")) return;
+    var sessao = await MZ.sessaoValida();
+    await fetch(MZ.url + "/rest/v1/pedidos_premium?id=eq." + idPedido, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ status: "aprovado" }) });
+    var d = new Date(); d.setDate(d.getDate() + 30);
+    await fetch(MZ.url + "/rest/v1/profissionais?user_id=eq." + userId, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ plano: "premium", premium_ate: d.toISOString() }) });
+    alert("Promovido!"); carregarTudo(); carregarPendentes(); 
   };
 
-  document.addEventListener("keydown", function (e) {
-    var modal = document.getElementById("modalFotoAdmin");
-    if (!modal || !modal.classList.contains("visivel")) return;
-    if (e.key === "Escape") fecharFotoAdmin();
-  });
+  // ===== SUPORTE =====
+  async function carregarSuporte() {
+    var div = document.getElementById("listaSuporte"); var dot = document.getElementById("dotSuporte");
+    try {
+        var sessao = await MZ.sessaoValida();
+        var r = await fetch(MZ.url + "/rest/v1/suporte?status=eq.pendente&order=criado_em.desc", { headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token } });
+        var tickets = await r.json();
+        if (tickets.length > 0 && dot) dot.style.display = "block"; else if (dot) dot.style.display = "none";
+        if (tickets.length === 0) { div.innerHTML = "<p style='color:var(--green);'>Nenhuma mensagem.</p>"; return; }
+        var html = `<table><tr><th>Email</th><th>Mensagem</th><th>Ação</th></tr>`;
+        tickets.forEach(t => {
+            html += `<tr><td style="font-size:0.75rem;">${esc(t.email)}</td><td>${esc(t.mensagem)}</td>
+            <td><button class="btn-acao btn-verde" onclick="window.resolverTicket('${t.id}')">Resolver</button></td></tr>`;
+        });
+        div.innerHTML = html + `</table>`;
+    } catch (e) { }
+  }
 
-  await iniciar();
+  window.resolverTicket = async function(id) {
+    if (!confirm("Marcar como resolvido?")) return;
+    var sessao = await MZ.sessaoValida();
+    await fetch(MZ.url + "/rest/v1/suporte?id=eq." + id, { method: "PATCH", headers: { apikey: MZ.key, Authorization: "Bearer " + sessao.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolvido" }) });
+    carregarSuporte();
+  };
+
+  function esc(t) { var d = document.createElement("div"); d.textContent = String(t == null ? "" : t); return d.innerHTML; }
+
+  var btnSair = $("#btnSair");
+  if (btnSair) { btnSair.addEventListener("click", function (e) { e.preventDefault(); if (typeof MZ.limparSessao === "function") MZ.limparSessao(); localStorage.removeItem("mzlink_sessao"); window.location.href = "index.html"; }); }
 
 })();
